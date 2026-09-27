@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nom de la Salle - Ajout</title>
+    <link rel="stylesheet" href="Ajouter_inventaire.css">
+</head>
+<body>
+
+    <div class="conteneur-principal">
+
+        <!-- En-tête -->
+        <header class="en-tete-salle">
+            <h1 class="titre-salle">Nom de la Salle — Ajout</h1>
+        </header>
+
+        <!-- Grille principale -->
+        <div class="grille-principale">
+
+            <!-- Colonne Gauche : (1) Liste des matériels disponibles -->
+            <div class="colonne-liste">
+                <span class="titre-section">Liste des matériels (1)</span>
+
+                <div class="liste-materiels">
+                    <div class="carte-materiel">
+                        <h3 class="nom-materiel">Queue de billard Pro</h3>
+                        <p class="details-materiel">Queues — 45.00 €</p>
+                    </div>
+
+                    <div class="carte-materiel">
+                        <h3 class="nom-materiel">Table Brunswick</h3>
+                        <p class="details-materiel">Tables — 1200.00 €</p>
+                    </div>
+
+                    <div class="carte-materiel">
+                        <h3 class="nom-materiel">Jeu de boules Aramith</h3>
+                        <p class="details-materiel">Boules — 150.00 €</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne Droite : (2) Formulaire d'ajout -->
+            <div class="colonne-formulaire">
+                <span class="titre-section">Formulaire d'ajout (2)</span>
+
+                <form class="formulaire-ajout" onsubmit="event.preventDefault();">
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">Nom de l'objet</label>
+                        <input type="text" class="champ-saisie" placeholder="Ex: Queue custom">
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">Catégorie</label>
+                        <input type="text" class="champ-saisie" placeholder="Ex: Queues, Tables, Boules">
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">Prix (€)</label>
+                        <input type="text" class="champ-saisie" placeholder="Ex: 50.00">
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">Informations / État</label>
+                        <input type="text" class="champ-saisie" placeholder="Ex: Neuf, Bon état...">
+                    </div>
+
+                    <button type="submit" class="bouton-envoyer">Envoyer</button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
