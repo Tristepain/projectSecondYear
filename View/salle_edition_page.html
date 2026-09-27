@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Compagnon Billard - Édition de salle</title>
+    <link rel="stylesheet" href="salle_edition_page.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-title">Compagnon billard</div>
+        <div class="user-profile">
+            <span>Laurent Provot</span>
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="club-banner">
+            <button class="back-btn" aria-label="Retour">←</button>
+            <div class="club-info">
+                <h1>Club Billard 63</h1>
+                <p>Maison des Sports, Pl. des Bughes entrée nord, 63000 Clermont-Ferrand</p>
+            </div>
+            <div class="room-select">
+                <label for="room-select-input">Salle</label>
+                <select id="room-select-input">
+                    <option>Salle du Puy-en-Velay</option>
+                    <option>+ Nouvelle salle</option>
+                </select>
+                <button class="save-btn">Enregistrer</button>
+            </div>
+        </div>
+
+        <div class="workspace-layout">
+            <div class="sidebar-menu">
+                <div class="tool-panel">
+                    <h2>1 — Tracer la forme</h2>
+                    <p class="tool-hint">Cliquez sur l'espace de dessin pour placer des points. Chaque point est relié au précédent.</p>
+                    <div class="tool-actions">
+                        <button class="menu-item valid-action">Valider <span class="key-hint">(Entrée)</span></button>
+                        <button class="menu-item cancel-action">Annuler <span class="key-hint">(Échap)</span></button>
+                    </div>
+                </div>
+
+                <div class="tool-panel">
+                    <h2>2 — Ajouter des tables</h2>
+                    <p class="tool-hint">Glissez un type de table sur le plan.</p>
+                    <div class="table-chips">
+                        <div class="table-chip">Black Ball</div>
+                        <div class="table-chip">Snooker</div>
+                        <div class="table-chip">Bill. américain</div>
+                        <div class="table-chip">Bill. français</div>
+                    </div>
+                </div>
+
+                <div class="tool-panel">
+                    <h2>Horaires d'ouverture</h2>
+                    <div class="hours-row">
+                        <span>Lun – Ven</span>
+                        <input type="text" value="10h – 23h">
+                    </div>
+                    <div class="hours-row">
+                        <span>Sam – Dim</span>
+                        <input type="text" value="9h – 20h">
+                    </div>
+                </div>
+            </div>
+
+            <div class="room-container">
+                <div class="room-header-tab">
+                    <span class="room-name">Salle du Puy-en-Velay</span>
+                    <button class="add-room-btn">+</button>
+                </div>
+                <p class="canvas-hint">Forme validée. Glissez des tables depuis le panneau de gauche.</p>
+                <div class="room-canvas">
+                    <svg class="room-shape" viewBox="0 0 540 350" preserveAspectRatio="none">
+                        <polygon points="20,20 500,20 500,260 300,330 20,260" />
+                    </svg>
+                    <div class="billiard-table" style="top: 40px; left: 40px;">Snooker</div>
+                    <div class="billiard-table" style="top: 150px; left: 40px;">Américain</div>
+                    <div class="billiard-table" style="top: 260px; left: 40px;">Black ball</div>
+                    <div class="billiard-table" style="top: 220px; left: 220px;">Français</div>
+                </div>
+            </div>
+
+            <div class="sidebar-menu placed-panel">
+                <div class="tool-panel">
+                    <h2>Tables placées</h2>
+                    <ul class="placed-list">
+                        <li>
+                            <span><strong>T1</strong> — Snooker</span>
+                            <button class="remove-btn">Retirer</button>
+                        </li>
+                        <li>
+                            <span><strong>T2</strong> — Bill. américain</span>
+                            <button class="remove-btn">Retirer</button>
+                        </li>
+                        <li>
+                            <span><strong>T3</strong> — Black Ball</span>
+                            <button class="remove-btn">Retirer</button>
+                        </li>
+                        <li>
+                            <span><strong>T4</strong> — Bill. français</span>
+                            <button class="remove-btn">Retirer</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
