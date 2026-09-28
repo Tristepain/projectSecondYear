@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nom de la salle - Consultation de l'inventaire</title>
+    <link rel="stylesheet" href="consultation_inventaire.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="conteneur-principal">
+
+        <header class="en-tete-salle">
+            <h1 class="titre-salle">Nom de la salle</h1>
+        </header>
+
+        <div class="grille-principale">
+
+            <div class="colonne-liste">
+                <span class="titre-section">Inventaire du matériel</span>
+
+                <div class="liste-materiels">
+                    
+                    <div class="carte-materiel element-defectueux">
+                        <div class="info-materiel">
+                            <h3 class="nom-materiel">Queue de billard cassée</h3>
+                            <p class="details-materiel">Queues — État : Défectueux</p>
+                        </div>
+                        <span class="badge-quantite">Qté : 2</span>
+                    </div>
+
+                    <div class="carte-materiel element-defectueux">
+                        <div class="info-materiel">
+                            <h3 class="nom-materiel">Table de billard endommagée</h3>
+                            <p class="details-materiel">Tables — État : À réparer</p>
+                        </div>
+                        <span class="badge-quantite">Qté : 1</span>
+                    </div>
+
+                    <div class="carte-materiel">
+                        <div class="info-materiel">
+                            <h3 class="nom-materiel">Queues de billard standard</h3>
+                            <p class="details-materiel">Queues — Bon état</p>
+                        </div>
+                        <span class="badge-quantite">Qté : 12</span>
+                    </div>
+
+                    <div class="carte-materiel">
+                        <div class="info-materiel">
+                            <h3 class="nom-materiel">Tables Brunswick</h3>
+                            <p class="details-materiel">Tables — Bon état</p>
+                        </div>
+                        <span class="badge-quantite">Qté : 4</span>
+                    </div>
+
+                    <div class="carte-materiel">
+                        <div class="info-materiel">
+                            <h3 class="nom-materiel">Jeux de boules Aramith</h3>
+                            <p class="details-materiel">Boules — Neuf</p>
+                        </div>
+                        <span class="badge-quantite">Qté : 6</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="colonne-actions">
+                <button class="bouton-action bouton-principal">
+                    Ajouter du matériel
+                </button>
+                <button class="bouton-action bouton-secondaire">
+                    Retirer du matériel
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

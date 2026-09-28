@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nom de la Salle - Suppression & Modification</title>
+    <link rel="stylesheet" href="suppression_modification_inventaire.css">
+</head>
+<body>
+
+    <div class="conteneur-principal">
+
+        <header class="en-tete-salle">
+            <h1 class="titre-salle">Nom de la Salle — Suppression & Modification</h1>
+        </header>
+
+        <div class="grille-principale">
+
+            <div class="colonne-liste">
+                <span class="titre-section">Liste & Filtres</span>
+
+                <div class="conteneur-filtres">
+                    <button class="btn-filtre btn-filtre-actif">Tous</button>
+                    <button class="btn-filtre">Queues</button>
+                    <button class="btn-filtre">Tables</button>
+                    <button class="btn-filtre">Boules</button>
+                </div>
+
+                <div class="liste-materiels">
+                    
+                    <label style="cursor: pointer; display: block;">
+                        <input type="radio" name="selection-materiel" class="element-radio">
+                        <div class="carte-materiel element-defectueux">
+                            <div>
+                                <h3 class="nom-materiel">Table Brunswick</h3>
+                                <p class="details-materiel">Tables — À réviser</p>
+                            </div>
+                            <span class="badge-categorie">Tables</span>
+                        </div>
+                    </label>
+
+                    <label style="cursor: pointer; display: block;">
+                        <input type="radio" name="selection-materiel" class="element-radio">
+                        <div class="carte-materiel element-defectueux">
+                            <div>
+                                <h3 class="nom-materiel">Queue de billard Pro 1</h3>
+                                <p class="details-materiel">Queues — Signalée</p>
+                            </div>
+                            <span class="badge-categorie">Queues</span>
+                        </div>
+                    </label>
+
+                    <label style="cursor: pointer; display: block;">
+                        <input type="radio" name="selection-materiel" class="element-radio">
+                        <div class="carte-materiel">
+                            <div>
+                                <h3 class="nom-materiel">Jeu de boules Aramith</h3>
+                                <p class="details-materiel">Boules — Neuf</p>
+                            </div>
+                            <span class="badge-categorie">Boules</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="colonne-formulaire">
+                <span class="titre-section">Formulaire</span>
+
+                <form class="formulaire-modification" onsubmit="event.preventDefault();">
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">Nom / Référence</label>
+                        <input type="text" class="champ-saisie">
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">Catégorie</label>
+                        <input type="text" class="champ-saisie">
+                    </div>
+
+                    <div class="groupe-champ">
+                        <label class="libelle-champ">État / Remarques</label>
+                        <input type="text" class="champ-saisie">
+                    </div>
+
+                    <div class="conteneur-boutons-action">
+                        <button type="button" class="bouton-action">Supprimer</button>
+                        <button type="submit" class="bouton-action bouton-modifier">Modifier</button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
