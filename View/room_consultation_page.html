@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Compagnon Billard - Consultation de salle</title>
+    <link rel="stylesheet" href="room_consultation_page.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-title">Compagnon billard</div>
+        <div class="user-profile">
+            <span>John Doe</span>
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="club-banner">
+            <button class="back-btn" aria-label="Retour">←</button>
+            <div class="club-info">
+                <h1>Club Billard 63</h1>
+                <p>Maison des Sports, Pl. des Bughes entrée nord, 63000 Clermont-Ferrand</p>
+            </div>
+        </div>
+
+        <div class="workspace-layout">
+            <div class="sidebar-menu">
+                <button class="menu-item active">Créer une salle</button>
+                <button class="menu-item">Supprimer une salle</button>
+                <button class="menu-item">Modifier les tables</button>
+            </div>
+
+            <div class="room-container">
+                <div class="room-header-tab">
+                    <span class="room-name">Salle 1</span>
+                    <button class="add-room-btn">+</button>
+                </div>
+                <div class="room-canvas">
+                    <div class="billiard-table" style="top: 40px; left: 40px;">Snooker</div>
+                    <div class="billiard-table" style="top: 150px; left: 40px;">Américain</div>
+                    <div class="billiard-table" style="top: 260px; left: 40px;">Black ball</div>
+                    <div class="billiard-table" style="top: 220px; left: 220px;">Français</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

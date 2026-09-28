@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Compagnon Billard - Supprimer une salle</title>
+    <link rel="stylesheet" href="room_suppr.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-title">Compagnon billard</div>
+        <div class="user-profile">
+            <span>John Doe</span>
+            <div class="avatar"></div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="club-banner">
+            <button class="back-btn" aria-label="Retour">←</button>
+            <div class="club-info">
+                <h1>Club Billard 63</h1>
+                <p>Maison des Sports, Pl. des Bughes entrée nord, 63000 Clermont-Ferrand</p>
+            </div>
+        </div>
+
+        <div class="workspace-layout">
+            <div class="sidebar-menu">
+                <button class="menu-item">Créer une salle</button>
+                <button class="menu-item active">Supprimer une salle</button>
+                <button class="menu-item">Modifier les tables</button>
+            </div>
+
+            <div class="room-container">
+                <div class="room-header-tab">
+                    <span class="room-name">Salle 1</span>
+                    <button class="add-room-btn">+</button>
+                </div>
+                <div class="room-canvas"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay">
+        <div class="modal-box">
+            <h2>Suppression</h2>
+            <div class="form-group">
+                <label for="salle-select">Salle à supprimer</label>
+                <select id="salle-select">
+                    <option value="">Salle n°</option>
+                </select>
+            </div>
+            <button class="submit-btn">Valider</button>
+        </div>
+    </div>
+</body>
+</html>
