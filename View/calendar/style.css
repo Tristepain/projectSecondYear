@@ -11,7 +11,7 @@
     --primary-color: #4F5E50;
     --secondary-color: #D1D7C3;
 }
- 
+
 html, * {
     margin: 0;
     padding: 0;
@@ -110,8 +110,16 @@ nav {
     border-radius: 6px;
     background-color: var(--bg-dark);
 
+    cursor: pointer;
+    transition: all 250ms ease-in-out;
+
     &.selected {
         background-color: var(--secondary-color);
+    }
+
+    &:hover {
+        background-color: var(--secondary-color);
+        transition: all 150ms ease-in-out;
     }
 }
 
