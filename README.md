@@ -1,93 +1,142 @@
-# Application Web
+## 📖 Présentation
 
+**Compagnon Billard** est une application destinée au **Billiard Club 63** afin de faciliter la gestion du club et l'utilisation de ses ressources par les adhérents.
 
+Le projet est composé de plusieurs applications complémentaires :
 
-## Getting started
+- une **application web** destinée principalement aux membres du bureau
+- une **application mobile Android** destinée principalement aux adhérents
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Ce dépôt contient l'**application web** du projet **Compagnon Billard**.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+La fonctionnalité principale de l'application est la **gestion des salles et la réservation des tables de billard**.
 
-## Add your files
+---
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🎯 Objectifs de l'application web
 
-```
-cd existing_repo
-git remote add origin https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web.git
-git branch -M main
-git push -uf origin main
-```
+L'application web a pour objectifs de fournir aux membres du bureau une interface permettant de :
 
-## Integrate with your tools
+- gérer les membres et leurs adhésions
+- gérer les salles et les tables de billard
+- consulter l'état des tables
+- gérer les réservations
+- consulter et gérer le calendrier et le planning
+- gérer le matériel du club
+- traiter les signalements de problèmes
+- gérer les événements et les assemblées générales
+- organiser de petits tournois
+- gérer les notifications
+- administrer les rôles et les droits des utilisateurs
 
-* [Set up project integrations](https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web/-/settings/integrations)
+L'application web constitue ainsi un outil central pour la **gestion administrative et opérationnelle du Billiard Club 63**.
 
-## Collaborate with your team
+---
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## ⚙️ Fonctionnalités
 
-## Test and Deploy
+Les principales fonctionnalités prévues pour l'application web sont :
 
-Use the built-in continuous integration in GitLab.
+### 👥 Gestion des membres
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+- Consultation des membres
+- Gestion des informations des adhérents
+- Gestion des adhésions
+- Gestion des rôles et des droits
 
-***
+### 🎱 Gestion des salles et des tables
 
-# Editing this README
+- Gestion des différentes salles
+- Gestion des tables de billard
+- Visualisation de l'état des tables
+- Suivi de la disponibilité des tables
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 📅 Gestion des réservations
 
-## Suggestions for a good README
+- Consultation des réservations
+- Création de réservations
+- Modification et annulation de réservations
+- Visualisation du planning
+- Gestion des disponibilités
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### 🧰 Gestion du matériel
 
-## Name
-Choose a self-explaining name for your project.
+- Inventaire du matériel
+- Suivi de l'état du matériel
+- Gestion des équipements du club
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### 🚨 Signalement de problèmes
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- Création de signalements
+- Consultation des problèmes signalés
+- Suivi de leur résolution
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### 🎉 Événements et tournois
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- Gestion des événements du club
+- Organisation des assemblées générales
+- Organisation de petits tournois
+- Gestion des participants
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### 🔔 Notifications
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- Gestion des notifications
+- Information des utilisateurs concernant les événements, réservations ou problèmes
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## 📁 Organisation du projet
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Ce dépôt contient le code source de l'**application web Compagnon Billard**.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+L'organisation du projet a pour objectif de séparer les différents éléments de l'application afin de faciliter :
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- le développement
+- la maintenance
+- les tests
+- l'évolution des fonctionnalités
+- le travail collaboratif entre les membres de l'équipe
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
 
-## License
-For open source projects, say how it is licensed.
+## 🚀 Installation et lancement
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Prérequis
+
+Avant de lancer l'application, il est nécessaire d'installer les outils et dépendances nécessaires au fonctionnement du projet.
+
+### Installation
+
+Cloner le dépôt puis installer les dépendances du projet :
+
+```bash
+git clone <URL_DU_DEPOT>
+cd <DOSSIER_DU_PROJET>
+````
+
+ Installer ensuite les dépendances selon la technologie utilisée par l'application.
+
+ ### Lancement
+
+ L'application peut ensuite être lancée en environnement de développement à l'aide de la commande prévue par le projet.
+
+ > Les commandes d'installation et de lancement seront précisées et mises à jour au fur et à mesure de l'avancement du développement.
+
+---
+
+ ## 👥 Équipe
+
+ Le projet est réalisé par :
+
+ - Alexis PAVION
+- Anis YOUNES
+- Axel DE GOUYON
+- Clément RICHARD
+- Houari BEY
+- Maxime GALLI
+- Robin WERNER
+- Victor GARBUGLI
+
+---
+
+ ## 🤝 Client
+
+ Le client du projet est **Laurent PROVOT** et représente **Billiard Club 63**.
