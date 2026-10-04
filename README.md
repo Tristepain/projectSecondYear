@@ -110,15 +110,7 @@ Cloner le dépôt puis installer les dépendances du projet :
 ```bash
 git clone <URL_DU_DEPOT>
 cd <DOSSIER_DU_PROJET>
-````
-
- Installer ensuite les dépendances selon la technologie utilisée par l'application.
-
- ### Lancement
-
- L'application peut ensuite être lancée en environnement de développement à l'aide de la commande prévue par le projet.
-
- > Les commandes d'installation et de lancement seront précisées et mises à jour au fur et à mesure de l'avancement du développement.
+```
 
 ---
 

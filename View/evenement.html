@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Créer un événement — Compagnon Billard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            felt: { DEFAULT: '#1F4D3D', light: '#2C6650', dark: '#153A2D' },
+            brass: { DEFAULT: '#C69B3D', light: '#E2C784' },
+            wood: '#7A4B28',
+            ink: '#1C1F1D',
+            paper: '#FAF9F5',
+            line: '#E4E1D8',
+            available: '#2F8F5B',
+            occupied: '#C0392B',
+            pending: '#C69B3D',
+            outoforder: '#8C8C88'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-paper text-ink">
+  <div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none lg:hidden" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0">
+    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+
+    <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
+      <a href="salle-consultation.html" class="flex items-center gap-3">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
+          <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
+        </svg>
+        <div>
+          <p class="font-display text-lg leading-none text-white">Compagnon Billard</p>
+          <p class="mt-1 text-xs text-paper/60">Billiard Club 63</p>
+        </div>
+      </a>
+    </div>
+
+    <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
+      <div>
+        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40">Club</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="salle-consultation.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Salles &amp; tables</a></li>
+          <li><a href="reservation.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Réservations</a></li>
+          <li><a href="calendrier.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Calendrier</a></li>
+          <li><a href="evenement.html" aria-current="page" class="flex items-center rounded-md bg-white/10 px-3 py-2 font-medium text-white">Événements</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40">Administration</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="adherents.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Adhérents</a></li>
+          <li><a href="signalements.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Signalements</a></li>
+          <li><a href="inventaire.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Inventaire</a></li>
+          <li><a href="salle-edition.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Éditer une salle</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="relative border-t border-white/10 px-4 py-4">
+      <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
+        <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <p class="text-sm font-medium">Notifications</p>
+          <button id="notifications-read" type="button" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
+        </div>
+        <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
+          <li>
+            <a href="adherents.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+              <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
+              <span>
+                <span class="block font-medium">2 adhésions en attente</span>
+                <span class="block text-xs text-ink/50">Paiements à vérifier par le trésorier</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="signalements.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+              <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
+              <span>
+                <span class="block font-medium">Nouveau signalement</span>
+                <span class="block text-xs text-ink/50">Table 4 — Tapis déchiré</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="inventaire.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+              <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
+              <span>
+                <span class="block font-medium">Seuil de stock atteint</span>
+                <span class="block text-xs text-ink/50">Bleus de queue, tapis de rechange</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
+          <span class="truncate text-xs text-white">Laurent Provot</span>
+        </a>
+        <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel" aria-expanded="false" class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="lg:pl-64">
+    <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
+      <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
+        <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
+      </svg>
+      <span class="font-display text-lg leading-none">Compagnon Billard</span>
+    </div>
+
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-5 sm:px-8">
+      <div>
+        <h1 class="font-display text-2xl">Créer un événement</h1>
+        <p class="mt-0.5 text-sm text-ink/45">Organisez un tournoi ou une assemblée générale. L'événement est ajouté automatiquement au calendrier.</p>
+      </div>
+    </header>
+
+    <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_320px]">
+      <form id="event-form" class="rounded-xl border border-line bg-white space-y-8 p-6">
+        <fieldset>
+          <legend class="mb-3 text-sm font-medium text-ink/80">Type d'événement</legend>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
+              <input type="radio" name="event-type" value="tournament" checked class="mt-0.5 accent-felt">
+              <span>
+                <span class="block text-sm font-medium">Tournoi</span>
+                <span class="block text-xs text-ink/50">Ouvert à tous les adhérents validés.</span>
+              </span>
+            </label>
+            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
+              <input type="radio" name="event-type" value="assembly" class="mt-0.5 accent-felt">
+              <span>
+                <span class="block text-sm font-medium">Assemblée générale</span>
+                <span class="block text-xs text-ink/50">Réservé au droit administratif.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-4 sm:grid-cols-2">
+          <legend class="sr-only">Informations générales</legend>
+          <div class="sm:col-span-2">
+            <label for="event-title" class="mb-1.5 block text-sm font-medium text-ink/80">Titre</label>
+            <input id="event-title" type="text" placeholder="Ex. Tournoi amical Snooker" required class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="event-room" class="mb-1.5 block text-sm font-medium text-ink/80">Salle</label>
+            <select id="event-room" class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30">
+              <option>Salle du Puy-en-Velay</option>
+              <option>Salle d'Yssingeaux</option>
+            </select>
+          </div>
+          <div>
+            <label for="event-date" class="mb-1.5 block text-sm font-medium text-ink/80">Date</label>
+            <input id="event-date" type="date" required class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="event-start" class="mb-1.5 block text-sm font-medium text-ink/80">Début</label>
+              <input id="event-start" type="time" value="19:00" required class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30">
+            </div>
+            <div>
+              <label for="event-duration" class="mb-1.5 block text-sm font-medium text-ink/80">Durée</label>
+              <select id="event-duration" class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30">
+                <option value="60">1 h</option>
+                <option value="120">2 h</option>
+                <option value="180" selected>3 h</option>
+                <option value="240">4 h</option>
+                <option value="360">6 h</option>
+                <option value="480">8 h</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset data-event-type="tournament" class="space-y-4 border-t border-line pt-6">
+          <legend class="sr-only">Tournoi</legend>
+          <div>
+            <label for="tournament-format" class="mb-1.5 block text-sm font-medium text-ink/80">Format</label>
+            <select id="tournament-format" class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30">
+              <option>Poules</option>
+              <option>Phases finales</option>
+              <option>Poules puis phases finales</option>
+            </select>
+          </div>
+          <div>
+            <p class="mb-1.5 block text-sm font-medium text-ink/80">Tables utilisées</p>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <label class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+                <input type="checkbox" name="tables" value="1" class="accent-felt">
+                T1 · Black Ball
+              </label>
+              <label class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+                <input type="checkbox" name="tables" value="2" class="accent-felt">
+                T2 · Black Ball
+              </label>
+              <label class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+                <input type="checkbox" name="tables" value="3" class="accent-felt">
+                T3 · Snooker
+              </label>
+              <label class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm text-ink/40">
+                <input type="checkbox" name="tables" value="4" disabled class="accent-felt">
+                T4 · Hors service
+              </label>
+              <label class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+                <input type="checkbox" name="tables" value="5" class="accent-felt">
+                T5 · Bill. français
+              </label>
+              <label class="flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+                <input type="checkbox" name="tables" value="6" class="accent-felt">
+                T6 · Black Ball
+              </label>
+            </div>
+            <p class="mt-2 text-xs text-ink/45">Les tables cochées sont réservées automatiquement sur le créneau du tournoi.</p>
+          </div>
+        </fieldset>
+
+        <fieldset data-event-type="assembly" class="hidden space-y-4 border-t border-line pt-6" disabled>
+          <legend class="sr-only">Assemblée générale</legend>
+          <div>
+            <label for="assembly-agenda" class="mb-1.5 block text-sm font-medium text-ink/80">Ordre du jour</label>
+            <textarea id="assembly-agenda" rows="5" placeholder="1. Rapport moral&#10;2. Rapport financier&#10;3. Élection du bureau" class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30"></textarea>
+          </div>
+          <div>
+            <label for="assembly-details" class="mb-1.5 block text-sm font-medium text-ink/80">Informations complémentaires</label>
+            <textarea id="assembly-details" rows="3" class="w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30"></textarea>
+          </div>
+          <div class="space-y-2">
+            <p class="text-sm font-medium text-ink/80">Informer les adhérents</p>
+            <label class="flex items-center gap-2 text-sm text-ink/70">
+              <input type="checkbox" checked class="accent-felt">
+              Notification sur l'application mobile
+            </label>
+            <label class="flex items-center gap-2 text-sm text-ink/70">
+              <input type="checkbox" checked class="accent-felt">
+              E-mail (adhérents ayant accepté les e-mails)
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
+          <a href="calendrier.html" class="rounded-lg border border-line bg-white px-5 py-2.5 text-sm font-medium transition-colors hover:bg-paper">Annuler</a>
+          <button type="submit" class="rounded-lg bg-felt px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-felt-dark disabled:cursor-not-allowed disabled:opacity-40">Créer l'événement</button>
+        </div>
+      </form>
+
+      <section class="rounded-xl border border-line bg-white xl:sticky xl:top-6">
+        <div class="border-b border-line px-5 py-4">
+          <h2 class="font-display text-lg">Prochains événements</h2>
+        </div>
+        <ul class="divide-y divide-line">
+          <li class="flex gap-3 px-5 py-4">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brass"></span>
+            <div>
+              <p class="text-sm font-medium">Tournoi Black Ball d'automne</p>
+              <p class="text-xs text-ink/50">Sam. 17 oct. 2026 · 14h00 – 20h00</p>
+            </div>
+          </li>
+          <li class="flex gap-3 px-5 py-4">
+            <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-wood"></span>
+            <div>
+              <p class="text-sm font-medium">Assemblée générale ordinaire</p>
+              <p class="text-xs text-ink/50">Ven. 6 nov. 2026 · 19h00 – 21h00</p>
+            </div>
+          </li>
+        </ul>
+        <a href="calendrier.html" class="block border-t border-line px-5 py-3 text-sm text-felt hover:underline">Voir le calendrier</a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const typeInputs = document.querySelectorAll('input[name="event-type"]');
+    const typeFieldsets = document.querySelectorAll('fieldset[data-event-type]');
+
+    /**
+     * Shows the fields specific to the chosen event type.
+     *
+     * @param {string} eventType - "tournament" or "assembly".
+     * @returns {void}
+     * Hidden fieldsets are also disabled so their fields are not submitted with the form.
+     */
+    function showFieldsFor(eventType) {
+      typeFieldsets.forEach(fieldset => {
+        const isActive = fieldset.dataset.eventType === eventType;
+        fieldset.classList.toggle('hidden', !isActive);
+        fieldset.disabled = !isActive;
+      });
+    }
+
+    typeInputs.forEach(input => {
+      input.addEventListener('change', () => showFieldsFor(input.value));
+    });
+
+    showFieldsFor(document.querySelector('input[name="event-type"]:checked').value);
+  </script>
+
+  <script>
+    (function () {
+      const DESKTOP_MIN_WIDTH = 1024;
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('menu-overlay');
+      const menuOpenButton = document.getElementById('menu-open');
+      const menuCloseButton = document.getElementById('menu-close');
+      const notificationsToggle = document.getElementById('notifications-toggle');
+      const notificationsPanel = document.getElementById('notifications-panel');
+      const notificationsCount = document.getElementById('notifications-count');
+      const notificationsReadButton = document.getElementById('notifications-read');
+
+      /**
+       * Checks whether the viewport uses the desktop layout.
+       *
+       * @returns {boolean} True when the sidebar is permanently visible.
+       */
+      function isDesktop() {
+        return window.innerWidth >= DESKTOP_MIN_WIDTH;
+      }
+
+      /**
+       * Checks whether the mobile side menu is currently open.
+       *
+       * @returns {boolean} True when the sidebar is slid in on mobile.
+       */
+      function isMenuOpen() {
+        return !sidebar.classList.contains('-translate-x-full');
+      }
+
+      /**
+       * Opens or closes the mobile side menu.
+       *
+       * @param {boolean} isOpen - Whether the menu should be visible.
+       * @returns {void}
+       * Slides the sidebar, toggles the overlay, syncs the ARIA state
+       * and locks page scroll while the menu is open.
+       */
+      function setMenuOpen(isOpen) {
+        sidebar.classList.toggle('-translate-x-full', !isOpen);
+        overlay.classList.toggle('opacity-0', !isOpen);
+        overlay.classList.toggle('pointer-events-none', !isOpen);
+        menuOpenButton.setAttribute('aria-expanded', String(isOpen));
+        document.body.classList.toggle('overflow-hidden', isOpen && !isDesktop());
+
+        if (isOpen) {
+          menuCloseButton.focus();
+        } else if (document.activeElement === menuCloseButton) {
+          menuOpenButton.focus();
+        }
+      }
+
+      /**
+       * Shows or hides the notifications panel.
+       *
+       * @param {boolean} isOpen - Whether the panel should be visible.
+       * @returns {void}
+       */
+      function setNotificationsOpen(isOpen) {
+        notificationsPanel.classList.toggle('hidden', !isOpen);
+        notificationsToggle.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      /**
+       * Marks every notification as read.
+       *
+       * @returns {void}
+       * Hides the unread counter and the unread dots of the list.
+       */
+      function markNotificationsAsRead() {
+        notificationsCount.classList.add('hidden');
+        notificationsPanel.querySelectorAll('.notification-dot').forEach(dot => dot.classList.add('invisible'));
+      }
+
+      menuOpenButton.addEventListener('click', () => setMenuOpen(true));
+      menuCloseButton.addEventListener('click', () => setMenuOpen(false));
+      overlay.addEventListener('click', () => setMenuOpen(false));
+      sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+
+      notificationsToggle.addEventListener('click', event => {
+        event.stopPropagation();
+        setNotificationsOpen(notificationsPanel.classList.contains('hidden'));
+      });
+      notificationsReadButton.addEventListener('click', markNotificationsAsRead);
+
+      document.addEventListener('click', event => {
+        if (!notificationsPanel.contains(event.target)) {
+          setNotificationsOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') {
+          return;
+        }
+        setNotificationsOpen(false);
+        if (!isDesktop() && isMenuOpen()) {
+          setMenuOpen(false);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (isDesktop() && isMenuOpen()) {
+          setMenuOpen(false);
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>
