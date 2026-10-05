@@ -32,18 +32,122 @@
       }
     };
   </script>
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
+  <style type="text/tailwindcss">
+    @layer components {
+      .nav-group-title {
+        @apply mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40;
+      }
+
+      .nav-link {
+        @apply flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white;
+      }
+
+      .nav-link-active {
+        @apply flex items-center rounded-md bg-white/10 px-3 py-2 font-medium text-white;
+      }
+
+      .page-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-5 sm:px-8;
+      }
+
+      .page-title {
+        @apply font-display text-2xl;
+      }
+
+      .page-subtitle {
+        @apply mt-0.5 text-sm text-ink/45;
+      }
+
+      .card {
+        @apply rounded-xl border border-line bg-white;
+      }
+
+      .card-title {
+        @apply font-display text-lg;
+      }
+
+      .section-label {
+        @apply mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40;
+      }
+
+      .form-label {
+        @apply mb-1.5 block text-sm font-medium text-ink/80;
+      }
+
+      .form-input {
+        @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-none focus:ring-2 focus:ring-felt/30;
+      }
+
+      .form-input-compact {
+        @apply rounded-lg border border-line bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30;
+      }
+
+      .form-choice {
+        @apply flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm;
+      }
+
+      .filter-tab {
+        @apply rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink/60 hover:bg-paper;
+      }
+
+      .filter-tab-active {
+        @apply rounded-full border border-felt bg-felt px-3 py-1.5 text-xs font-medium text-white;
+      }
+
+      .switch {
+        @apply relative h-6 w-11 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-felt peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-felt/30;
+      }
+
+      .btn-primary {
+        @apply rounded-lg bg-felt px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-felt-dark disabled:cursor-not-allowed disabled:opacity-40;
+      }
+
+      .btn-secondary {
+        @apply rounded-lg border border-line bg-white px-5 py-2.5 text-sm font-medium transition-colors hover:bg-paper;
+      }
+
+      .btn-danger {
+        @apply rounded-lg bg-occupied px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-occupied/90 disabled:cursor-not-allowed disabled:opacity-40;
+      }
+
+      .btn-edit {
+        @apply rounded-md border border-felt/30 px-3 py-1.5 text-xs font-medium text-felt hover:bg-felt/5;
+      }
+
+      .btn-delete {
+        @apply rounded-md border border-occupied/30 px-3 py-1.5 text-xs font-medium text-occupied hover:bg-occupied/5;
+      }
+
+      .badge {
+        @apply whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium;
+      }
+
+      .table-head {
+        @apply whitespace-nowrap bg-paper text-left text-xs uppercase tracking-wide text-ink/40;
+      }
+
+      .table-header-cell {
+        @apply px-6 py-3 font-medium;
+      }
+
+      .table-cell {
+        @apply px-6 py-3.5;
+      }
+    }
+  </style>
+  <style type="text/tailwindcss">
+    .table-chip {
+      @apply cursor-grab rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt;
     }
 
-    .table-chip {
-      cursor: grab;
+    .opening-hours-input {
+      @apply w-24 rounded-md border border-line px-2 py-1 text-right;
     }
   </style>
 </head>
 
 <body class="bg-paper text-ink">
+  <!-- MENU -->
   <div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none lg:hidden" aria-hidden="true"></div>
 
   <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0">
@@ -54,7 +158,7 @@
     </button>
 
     <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
-      <a href="salle-consultation.html" class="flex items-center gap-3">
+      <a href="room-view.html" class="flex items-center gap-3">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
           <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
           <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
@@ -68,25 +172,26 @@
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
       <div>
-        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40">Club</p>
+        <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="salle-consultation.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Salles &amp; tables</a></li>
-          <li><a href="reservation.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Réservations</a></li>
-          <li><a href="calendrier.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Calendrier</a></li>
-          <li><a href="evenement.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Événements</a></li>
+          <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
+          <li><a href="reservations.html" class="nav-link">Réservations</a></li>
+          <li><a href="events.html" class="nav-link">Événements</a></li>
         </ul>
       </div>
       <div>
-        <p class="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40">Administration</p>
+        <p class="nav-group-title">Administration</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="adherents.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Adhérents</a></li>
-          <li><a href="signalements.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Signalements</a></li>
-          <li><a href="inventaire.html" class="flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white">Inventaire</a></li>
-          <li><a href="salle-edition.html" aria-current="page" class="flex items-center rounded-md bg-white/10 px-3 py-2 font-medium text-white">Éditer une salle</a></li>
+          <li><a href="members.html" class="nav-link">Adhérents</a></li>
+          <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
+          <li><a href="reports.html" class="nav-link">Signalements</a></li>
+          <li><a href="room-editor.html" aria-current="page" class="nav-link-active">Éditer une salle</a></li>
         </ul>
       </div>
     </nav>
 
+    <!-- PROFILE & NOTIFICATIONS -->
     <div class="relative border-t border-white/10 px-4 py-4">
       <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
@@ -95,30 +200,21 @@
         </div>
         <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
           <li>
-            <a href="adherents.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span>
-                <span class="block font-medium">2 adhésions en attente</span>
-                <span class="block text-xs text-ink/50">Paiements à vérifier par le trésorier</span>
-              </span>
+              <span class="block font-medium">2 adhésions en attente</span>
             </a>
           </li>
           <li>
-            <a href="signalements.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span>
-                <span class="block font-medium">Nouveau signalement</span>
-                <span class="block text-xs text-ink/50">Table 4 — Tapis déchiré</span>
-              </span>
+              <span class="block font-medium">Nouveau signalement</span>
             </a>
           </li>
           <li>
-            <a href="inventaire.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span>
-                <span class="block font-medium">Seuil de stock atteint</span>
-                <span class="block text-xs text-ink/50">Bleus de queue, tapis de rechange</span>
-              </span>
+              <span class="block font-medium">Seuil de stock atteint</span>
             </a>
           </li>
         </ul>
@@ -141,6 +237,7 @@
   </aside>
 
   <div class="lg:pl-64">
+    <!-- MOBILE BAR -->
     <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
       <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -154,21 +251,23 @@
       <span class="font-display text-lg leading-none">Compagnon Billard</span>
     </div>
 
-    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-5 sm:px-8">
+    <!-- HEADER -->
+    <header class="page-header">
       <div>
-        <h1 class="font-display text-2xl">Éditer une salle</h1>
-        <p class="mt-0.5 text-sm text-ink/45">Dessinez le plan de la salle puis positionnez les tables.</p>
+        <h1 class="page-title">Éditer une salle</h1>
+        <p class="page-subtitle">Dessinez le plan de la salle puis positionnez les tables.</p>
       </div>
-      <select aria-label="Salle" class="rounded-lg border border-line bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30">
+      <select aria-label="Salle" class="form-input-compact">
         <option>Salle du Puy-en-Velay</option>
         <option>+ Nouvelle salle</option>
       </select>
     </header>
 
     <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[260px_1fr_260px]">
+      <!-- TOOLS -->
       <div class="space-y-5">
-        <section class="rounded-xl border border-line bg-white p-5">
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40">1 — Tracer la forme</h2>
+        <section class="card p-5">
+          <h2 class="section-label">1 — Tracer la forme</h2>
           <p class="mb-3 text-xs leading-relaxed text-ink/50">Cliquez sur l'espace de dessin pour placer des points. Chaque point est relié au précédent.</p>
           <div class="flex gap-2">
             <button id="validate-shape" type="button" class="flex-1 rounded-md bg-felt py-2 text-xs font-medium text-white hover:bg-felt-dark">
@@ -180,33 +279,54 @@
           </div>
         </section>
 
-        <section class="rounded-xl border border-line bg-white p-5">
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40">2 — Ajouter des tables</h2>
+        <section class="card p-5">
+          <h2 class="section-label">2 — Ajouter des tables</h2>
           <p class="mb-3 text-xs text-ink/50">Glissez un type de table sur le plan.</p>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <div draggable="true" data-style="Black Ball" class="table-chip rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt">Black Ball</div>
-            <div draggable="true" data-style="Snooker" class="table-chip rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt">Snooker</div>
-            <div draggable="true" data-style="Billard américain" class="table-chip rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt">Bill. américain</div>
-            <div draggable="true" data-style="Billard français" class="table-chip rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt">Bill. français</div>
+            <div draggable="true" data-style="Black Ball" class="table-chip">Black Ball</div>
+            <div draggable="true" data-style="Snooker" class="table-chip">Snooker</div>
+            <div draggable="true" data-style="Billard américain" class="table-chip">Billard américain</div>
+            <div draggable="true" data-style="Billard français" class="table-chip">Billard français</div>
           </div>
         </section>
 
-        <section class="rounded-xl border border-line bg-white p-5">
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40">Horaires d'ouverture</h2>
+        <section class="card p-5">
+          <h2 class="section-label">Horaires d'ouverture</h2>
           <div class="space-y-2 text-xs">
             <div class="flex items-center justify-between">
-              <label for="hours-week" class="text-ink/60">Lun – Ven</label>
-              <input id="hours-week" type="text" value="10h – 23h" class="w-24 rounded-md border border-line px-2 py-1 text-right">
+              <label for="hours-monday" class="text-ink/60">Lundi</label>
+              <input id="hours-monday" type="text" value="10h – 23h" class="opening-hours-input">
             </div>
             <div class="flex items-center justify-between">
-              <label for="hours-weekend" class="text-ink/60">Sam – Dim</label>
-              <input id="hours-weekend" type="text" value="9h – 20h" class="w-24 rounded-md border border-line px-2 py-1 text-right">
+              <label for="hours-tuesday" class="text-ink/60">Mardi</label>
+              <input id="hours-tuesday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-wednesday" class="text-ink/60">Mercredi</label>
+              <input id="hours-wednesday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-thursday" class="text-ink/60">Jeudi</label>
+              <input id="hours-thursday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-friday" class="text-ink/60">Vendredi</label>
+              <input id="hours-friday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-saturday" class="text-ink/60">Samedi</label>
+              <input id="hours-saturday" type="text" value="9h – 20h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-sunday" class="text-ink/60">Dimanche</label>
+              <input id="hours-sunday" type="text" value="9h – 20h" class="opening-hours-input">
             </div>
           </div>
         </section>
       </div>
 
-      <section class="rounded-xl border border-line bg-white p-6">
+      <!-- DRAWING CANVAS -->
+      <section class="card p-6">
         <p id="canvas-hint" class="mb-3 text-xs text-ink/40"></p>
         <div id="canvas" class="relative h-[480px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-paper">
           <svg class="pointer-events-none absolute inset-0 h-full w-full">
@@ -217,38 +337,39 @@
       </section>
 
       <div class="space-y-5">
-        <section class="rounded-xl border border-line bg-white p-5">
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40">Informations de la salle</h2>
+        <!-- ROOM INFORMATION -->
+        <section class="card p-5">
+          <h2 class="section-label">Informations de la salle</h2>
           <div class="space-y-3">
             <div>
-              <label for="room-name" class="mb-1 block text-xs font-medium text-ink/70">Nom</label>
-              <input id="room-name" type="text" value="Salle du Puy-en-Velay" class="w-full rounded-md border border-line px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30">
+              <label for="room-name" class="form-label">Nom</label>
+              <input id="room-name" type="text" value="Salle du Puy-en-Velay" class="form-input">
             </div>
             <div>
-              <label for="room-street" class="mb-1 block text-xs font-medium text-ink/70">Rue</label>
-              <input id="room-street" type="text" value="12 rue des Tanneries" class="w-full rounded-md border border-line px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30">
+              <label for="room-street" class="form-label">Rue</label>
+              <input id="room-street" type="text" value="12 rue des Tanneries" class="form-input">
             </div>
-            <div class="grid grid-cols-[1fr_88px] gap-2">
-              <div>
-                <label for="room-city" class="mb-1 block text-xs font-medium text-ink/70">Ville</label>
-                <input id="room-city" type="text" value="Le Puy-en-Velay" class="w-full rounded-md border border-line px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30">
-              </div>
-              <div>
-                <label for="room-postal-code" class="mb-1 block text-xs font-medium text-ink/70">Code postal</label>
-                <input id="room-postal-code" type="text" value="43000" class="w-full rounded-md border border-line px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30">
-              </div>
+            <div>
+              <label for="room-city" class="form-label">Ville</label>
+              <input id="room-city" type="text" value="Le Puy-en-Velay" class="form-input">
+            </div>
+            <div>
+              <label for="room-postal-code" class="form-label">Code postal</label>
+              <input id="room-postal-code" type="text" inputmode="numeric" value="43000" class="form-input">
             </div>
           </div>
         </section>
 
-        <section class="rounded-xl border border-line bg-white p-5">
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40">Tables placées</h2>
+        <!-- PLACED TABLES -->
+        <section class="card p-5">
+          <h2 class="section-label">Tables placées</h2>
           <ul id="placed-list" class="space-y-2 text-sm"></ul>
         </section>
       </div>
     </main>
   </div>
 
+  <!-- ROOM EDITOR SCRIPT -->
   <script>
     const TABLE_WIDTH = 64;
     const TABLE_HEIGHT = 36;
@@ -491,6 +612,7 @@
     renderEmptyListIfNeeded();
   </script>
 
+  <!-- MENU & NOTIFICATIONS SCRIPT -->
   <script>
     (function () {
       const DESKTOP_MIN_WIDTH = 1024;
