@@ -102,21 +102,33 @@
             <tbody class="divide-y divide-line">
               <?php foreach ($newAdherents as $membre){?>
                   <tr>
-                  <td class="px-6 py-3.5"><p class="font-medium"><?=$membre->getName()?></p><p class="text-xs text-ink/40"><?=$membre->getEmail()?></p></td>
-                  <td class="px-6 py-3.5"><span class="text-xs font-medium px-2.5 py-1 rounded-full bg-pending/15 text-pending"><?=$membre->getStatut()?></span></td>
+                  <td class="px-6 py-3.5"><p class="font-medium"><?=$membre->getFirstName()?></p><p class="text-xs text-ink/40"><?=$membre->getEmail()?></p></td>
+                  <td class="px-6 py-3.5"><span class="text-xs font-medium px-2.5 py-1 rounded-full bg-pending/15 text-pending">En attente</span></td>
                   <td class="px-6 py-3.5 text-ink/40"><?=$membre->getRole()?></td>
-                  <td class="px-6 py-3.5 text-ink/60"><?=$membre->getDate()?></td>
+                  <!-- td class="px-6 py-3.5 text-ink/60"><?/*=$membre->getDate()*/?></td> -->
                   <td class="px-6 py-3.5 text-ink/60"><a href="./images/licence.pdf" target="_blank" class="link-to-adhesion-file">Consulter la demande d'adhésion.</a></td>
-                  <td class="px-6 py-3.5 text-right"><button class="text-xs font-medium text-white bg-felt rounded-md px-3 py-1.5 hover:bg-felt-dark">Valider</button></td>
-                  <td class="px-6 py-3.5 text-right"><button class="text-xs font-medium text-white bg-felt rounded-md px-3 py-1.5 hover:bg-felt-dark">Refuser</button></td>
+                  <td class="px-6 py-3.5 text-right">
+                    <form method="post" action="index.php">
+                      <input type="hidden" name="id" value="<?=$membre->getId()?>">
+                      <input type="hidden" name="action" value="valider">
+                      <button type="submit" class="text-xs font-medium text-white bg-felt rounded-md px-3 py-1.5 hover:bg-felt-dark">Valider</button>
+                    </form>
+                  </td>
+                  <td class="px-6 py-3.5 text-right">
+                    <form method="post" action="index.php">
+                      <input type="hidden" name="id" value="<?=$membre->getId()?>">
+                      <input type="hidden" name="action" value="refuser">
+                      <button type="submit" class="text-xs font-medium text-white bg-occupied rounded-md px-3 py-1.5 hover:opacity-90">Refuser</button>
+                    </form>
+                  </td>
                   </tr>
               <?php }?>
               <?php foreach ($adherents as $membre){?>
                   <tr>
-                  <td class="px-6 py-3.5"><p class="font-medium"><?=$membre->getName()?></p><p class="text-xs text-ink/40"><?=$membre->getEmail()?></p></td>
-                  <td class="px-6 py-3.5"><span class="text-xs font-medium px-2.5 py-1 rounded-full bg-pending/15 text-pending"><?=$membre->getStatut()?></span></td>
+                  <td class="px-6 py-3.5"><p class="font-medium"><?=$membre->getFirstName()?></p><p class="text-xs text-ink/40"><?=$membre->getEmail()?></p></td>
+                  <td class="px-6 py-3.5"><span class="text-xs font-medium px-2.5 py-1 rounded-full bg-available/15 text-available">Validé</span></td>
                   <td class="px-6 py-3.5 text-ink/40"><?=$membre->getRole()?></td>
-                  <td class="px-6 py-3.5 text-ink/60"><?=$membre->getDate()?></td>
+                  <!-- <td class="px-6 py-3.5 text-ink/60"><?/*=$membre->getDate()*/?></td> -->
                   <td class="px-6 py-3.5 text-right"></td>
                   <td class="px-6 py-3.5 text-right"></td>
                   </tr>
