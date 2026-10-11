@@ -1,0 +1,13 @@
+{
+    "autoload": {
+        "psr-4": {
+            "config\\": "config/",
+            "controllers\\": "controllers/",
+            "gateways\\": "gateways/"
+        }
+    },
+    "require": {
+        "twig/twig": "^3.30",
+        "ext-pdo": "*"
+    }
+}
