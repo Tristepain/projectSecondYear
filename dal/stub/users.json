@@ -19,21 +19,5 @@
         "email": "charlie.leroy@example.com",
         "role": "Sous-utilisateur",
         "status": "valid"
-    },
-    {
-        "id": 4,
-        "firstName": "Jean-Marc 0",
-        "email": "jean@marc0",
-        "role": "Utilisateur",
-        "status": "valid",
-        "validatedAt": "2026-10-10 10:39:23"
-    },
-    {
-        "id": 6,
-        "firstName": "Jean-Marc 2",
-        "email": "jean@marc2",
-        "role": "Utilisateur",
-        "status": "valid",
-        "validatedAt": "2026-10-10 10:39:34"
     }
 ]

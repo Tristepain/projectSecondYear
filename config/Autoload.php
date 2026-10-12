@@ -34,10 +34,9 @@ class Autoload
     {
         global $rep;
         $filename = $class . '.php';
-        $dir = array('modeles/', './', 'config/', 'controler/');
+        $dir = array('model/', './', 'config/', 'controler/');
         foreach ($dir as $d) {
             $file = $rep . $d . $filename;
-            //echo $file;
             if (file_exists($file)) {
                 include $file;
             }
