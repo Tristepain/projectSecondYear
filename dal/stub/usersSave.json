@@ -1,9 +1,51 @@
 [
-    { "id": 1, "firstName": "Alice",   "email": "alice.dupont@example.com",  "role": "Administrateur",   "status": "valid" },
-    { "id": 2, "firstName": "Bob",     "email": "bob.martin@example.com",    "role": "Sous-utilisateur", "status": "valid" },
-    { "id": 3, "firstName": "Charlie", "email": "charlie.leroy@example.com", "role": "Sous-utilisateur", "status": "valid" },
-    { "id": 4, "firstName": "Jean-Marc 0", "email": "jean@marc0", "role": "Sous-utilisateur", "status": "pending" },
-    { "id": 5, "firstName": "Jean-Marc 1", "email": "jean@marc1", "role": "Sous-utilisateur", "status": "pending" },
-    { "id": 6, "firstName": "Jean-Marc 2", "email": "jean@marc2", "role": "Sous-utilisateur", "status": "pending" },
-    { "id": 7, "firstName": "Jean-Marc 3", "email": "jean@marc3", "role": "Sous-utilisateur", "status": "pending" }
+    {
+        "id": 1,
+        "firstName": "Alice",
+        "email": "alice.dupont@example.com",
+        "role": "Administrateur",
+        "status": "valid"
+    },
+    {
+        "id": 2,
+        "firstName": "Bob",
+        "email": "bob.martin@example.com",
+        "role": "Sous-utilisateur",
+        "status": "valid"
+    },
+    {
+        "id": 3,
+        "firstName": "Charlie",
+        "email": "charlie.leroy@example.com",
+        "role": "Sous-utilisateur",
+        "status": "valid"
+    },
+    {
+        "id": 4,
+        "firstName": "Jean-Marc 0",
+        "email": "jean@marc0", "role":
+        "Sous-utilisateur",
+        "status": "pending"
+    },
+    {
+        "id": 5,
+        "firstName": "Jean-Marc 1",
+        "email": "jean@marc1",
+        "role": "Sous-utilisateur",
+        "status": "pending"
+    },
+    {
+        "id": 6,
+        "firstName": "Jean-Marc 2",
+        "email": "jean@marc2",
+        "role": "Sous-utilisateur",
+        "status": "pending"
+    },
+    {
+        "id": 7,
+        "firstName": "Jean-Marc 3",
+        "email": "jean@marc3",
+        "role": "Sous-utilisateur",
+        "status": "pending"
+    }
 ]
