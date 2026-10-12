@@ -2,12 +2,14 @@
 <html lang="fr">
 
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Connexion — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <script>
     tailwind.config = {
       theme: {
@@ -32,6 +34,7 @@
       }
     };
   </script>
+
   <style type="text/tailwindcss">
     @layer components {
       .nav-group-title {
@@ -135,10 +138,13 @@
       }
     }
   </style>
+
 </head>
 
 <body class="bg-paper text-ink">
+
   <div class="grid min-h-screen lg:grid-cols-2">
+
     <!-- BRAND PANEL -->
     <div class="relative hidden flex-col justify-between overflow-hidden bg-felt px-16 py-14 text-paper lg:flex">
       <svg class="absolute -bottom-24 -right-24 opacity-[0.08]" width="520" height="520" viewBox="0 0 520 520" aria-hidden="true">
@@ -199,6 +205,7 @@
       </div>
     </div>
   </div>
+
 </body>
 
 </html>
