@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salles &amp; tables — Compagnon Billard</title>
+  <title>Profil — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -135,40 +135,6 @@
       }
     }
   </style>
-  <style type="text/tailwindcss">
-    .table-node rect {
-      fill-opacity: 0.15;
-      stroke-width: 2;
-    }
-
-    .table-node[data-state="in-service"] rect {
-      fill: #2F8F5B;
-      stroke: #2F8F5B;
-    }
-
-    .table-node[data-state="out-of-service"] rect {
-      fill: #8C8C88;
-      stroke: #8C8C88;
-    }
-
-    .table-node.is-selected rect {
-      fill-opacity: 0.35;
-    }
-
-    .table-node:focus {
-      outline: none;
-    }
-
-    .table-node:focus-visible rect {
-      stroke: #C69B3D;
-    }
-
-    .table-node text {
-      fill: #153A2D;
-      font-size: 13px;
-      font-weight: 500;
-    }
-  </style>
 </head>
 
 <body class="bg-paper text-ink">
@@ -199,7 +165,7 @@
       <div>
         <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="room-view.html" aria-current="page" class="nav-link-active">Salles &amp; tables</a></li>
+          <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
           <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
           <li><a href="reservations.html" class="nav-link">Réservations</a></li>
           <li><a href="events.html" class="nav-link">Événements</a></li>
@@ -227,26 +193,35 @@
           <li>
             <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">2 adhésions en attente</span>
+              <span>
+                <span class="block font-medium">2 adhésions en attente</span>
+                <span class="block text-xs text-ink/45">11/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span class="block font-medium">Nouveau signalement</span>
+              <span>
+                <span class="block font-medium">Nouveau signalement</span>
+                <span class="block text-xs text-ink/45">10/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">Seuil de stock atteint</span>
+              <span>
+                <span class="block font-medium">Seuil de stock atteint</span>
+                <span class="block text-xs text-ink/45">08/10/2026</span>
+              </span>
             </a>
           </li>
         </ul>
       </div>
 
       <div class="flex items-center gap-2">
-        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
+        <a href="profile.html" aria-current="page" class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 bg-white/10">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
           <span class="truncate text-xs text-white">Laurent Provot</span>
         </a>
@@ -279,192 +254,279 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Salles &amp; tables</h1>
-        <p class="page-subtitle">Consultez l'état des tables en temps réel.</p>
+        <h1 class="page-title">Profil</h1>
+        <p class="page-subtitle">Consultez et modifiez les informations du compte.</p>
       </div>
-      <select aria-label="Salle" class="form-input-compact">
-        <option>Salle du Puy-en-Velay</option>
-        <option>Salle d'Yssingeaux</option>
-      </select>
     </header>
 
-    <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[1fr_320px]">
-      <!-- ROOM PLAN -->
-      <section class="card p-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-4 text-xs text-ink/60">
-            <span class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full bg-available"></span>
-              En service
-            </span>
-            <span class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full bg-outoforder"></span>
-              Hors service
-            </span>
-          </div>
-          <p class="text-xs text-ink/40">Ouvert aujourd'hui · 10h00 – 23h00</p>
-        </div>
-
-        <svg viewBox="0 0 640 440" class="h-auto w-full">
-          <polygon points="20,20 620,20 620,300 420,300 420,420 20,420" fill="#F3F1E9" stroke="#E4E1D8" stroke-width="2"/>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 1" transform="translate(110,100)"
-             data-number="1" data-style="Black Ball" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T1</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 2" transform="translate(280,100)"
-             data-number="2" data-style="Black Ball" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T2</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 3" transform="translate(500,110)"
-             data-number="3" data-style="Snooker" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T3</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 4" transform="translate(110,230)"
-             data-number="4" data-style="Billard américain" data-state="out-of-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T4</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 5" transform="translate(280,230)"
-             data-number="5" data-style="Billard français" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T5</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 6" transform="translate(150,370)"
-             data-number="6" data-style="Black Ball" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T6</text>
-          </g>
-        </svg>
-      </section>
-
-      <!-- TABLE PANEL -->
-      <aside class="card p-6 lg:sticky lg:top-6">
-        <p data-panel="empty" class="text-sm text-ink/45">Sélectionnez une table sur le plan pour consulter son état et ses informations.</p>
-
-        <!-- TABLE DETAILS -->
-        <div data-panel="details" class="hidden">
-          <div class="flex items-center justify-between gap-3">
-            <h2 id="table-name" class="font-display text-xl"></h2>
-            <span id="table-state" class="badge"></span>
-          </div>
-          <p id="table-style" class="mt-0.5 text-sm text-ink/50"></p>
-
-          <div class="mt-6 space-y-2">
-            <button id="reserve-button" type="button" class="w-full btn-primary">Réserver cette table</button>
-            <button id="report-button" type="button" class="w-full btn-secondary">Signaler un problème</button>
+    <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[280px_1fr]">
+      <!-- ACCOUNT SUMMARY -->
+      <aside class="card p-6 xl:sticky xl:top-6">
+        <div class="flex items-center gap-4 xl:flex-col xl:items-start">
+          <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brass/90 font-display text-xl font-semibold text-felt-dark">LP</span>
+          <div>
+            <p class="font-display text-xl">Laurent Provot</p>
+            <p class="text-sm text-ink/50">laurent.provot@mail.fr</p>
           </div>
         </div>
 
-        <!-- REPORT FORM -->
-        <form id="report-form" data-panel="report" class="hidden space-y-4">
-          <div>
-            <h2 class="font-display text-xl">Signaler un problème</h2>
-            <p id="report-table" class="mt-0.5 text-sm text-ink/50"></p>
+        <dl class="mt-6 space-y-3 text-sm">
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink/50">Statut</dt>
+            <dd><span id="membership-state-badge" class="badge bg-available/15 text-available">Validé</span></dd>
           </div>
-          <div>
-            <label for="report-description" class="form-label">Description</label>
-            <textarea id="report-description" rows="4" placeholder="Ex. Tapis déchiré près de la bande gauche" required class="form-input"></textarea>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink/50">Club</dt>
+            <dd class="font-medium">Billard Club 63</dd>
           </div>
-          <div class="flex gap-3">
-            <button id="report-cancel" type="button" class="flex-1 btn-secondary">Annuler</button>
-            <button type="submit" class="flex-1 btn-primary">Envoyer</button>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink/50">Adhésion</dt>
+            <dd class="font-medium">04/10/2026</dd>
           </div>
-        </form>
+        </dl>
       </aside>
+
+      <div class="space-y-6">
+        <!-- PERSONAL INFORMATION -->
+        <section class="card p-6">
+          <h2 class="card-title">Informations personnelles</h2>
+          <form class="mt-5 space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="last-name" class="form-label">Nom</label>
+                <input id="last-name" type="text" value="Provot" required class="form-input">
+              </div>
+              <div>
+                <label for="first-name" class="form-label">Prénom</label>
+                <input id="first-name" type="text" value="Laurent" required class="form-input">
+              </div>
+              <div>
+                <label for="birth-date" class="form-label">Date de naissance</label>
+                <input id="birth-date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" value="14/05/1978" class="form-input">
+              </div>
+              <div>
+                <label for="phone-number" class="form-label">Téléphone</label>
+                <input id="phone-number" type="tel" value="06 12 34 56 78" class="form-input">
+              </div>
+              <div class="sm:col-span-2">
+                <label for="email" class="form-label">Adresse e-mail</label>
+                <input id="email" type="email" value="laurent.provot@mail.fr" required class="form-input">
+              </div>
+              <div class="sm:col-span-2">
+                <label for="street" class="form-label">Rue</label>
+                <input id="street" type="text" value="8 place du Breuil" class="form-input">
+              </div>
+              <div>
+                <label for="city" class="form-label">Ville</label>
+                <input id="city" type="text" value="Le Puy-en-Velay" class="form-input">
+              </div>
+              <div>
+                <label for="postal-code" class="form-label">Code postal</label>
+                <input id="postal-code" type="text" inputmode="numeric" value="43000" class="form-input">
+              </div>
+            </div>
+
+            <label class="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-line px-4 py-3">
+              <span>
+                <span class="block text-sm font-medium">Recevoir les e-mails du club</span>
+                <span class="block text-xs text-ink/50">Assemblées générales, tournois et informations du bureau.</span>
+              </span>
+              <input type="checkbox" checked class="peer sr-only">
+              <span class="switch"></span>
+            </label>
+
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary">Enregistrer les modifications</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- PASSWORD -->
+        <section class="card p-6">
+          <h2 class="card-title">Mot de passe</h2>
+          <form id="password-form" class="mt-5 space-y-4">
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label for="current-password" class="form-label">Mot de passe actuel</label>
+                <input id="current-password" type="password" autocomplete="current-password" required class="form-input">
+              </div>
+              <div>
+                <label for="new-password" class="form-label">Nouveau mot de passe</label>
+                <input id="new-password" type="password" autocomplete="new-password" minlength="8" required class="form-input">
+              </div>
+              <div>
+                <label for="confirm-password" class="form-label">Confirmation</label>
+                <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required class="form-input">
+              </div>
+            </div>
+            <p id="password-message" class="hidden text-sm" role="status"></p>
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary">Modifier le mot de passe</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- MEMBERSHIP -->
+        <section class="card p-6">
+          <h2 class="card-title">Adhésion</h2>
+          <form id="membership-form" class="mt-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3.5">
+              <div>
+                <p class="text-sm font-medium">formulaire-adhesion-provot.pdf</p>
+                <p class="text-xs text-ink/40">Déposé le 04/10/2026</p>
+              </div>
+              <a href="#" target="_blank" rel="noopener" class="btn-edit">Consulter le document</a>
+            </div>
+            <div>
+              <label for="membership-state" class="form-label">État de l'adhésion</label>
+              <select id="membership-state" class="form-input">
+                <option value="valid" selected>Validé</option>
+                <option value="pending">En attente</option>
+                <option value="refused">Refusé</option>
+              </select>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="btn-primary">Enregistrer l'état</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- RIGHTS -->
+        <section class="card p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="card-title">Droits</h2>
+          </div>
+          <form class="mt-5">
+            <div class="divide-y divide-line rounded-lg border border-line">
+              <label class="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
+                <span>
+                  <span class="block text-sm font-medium">Administratif</span>
+                  <span class="block text-xs text-ink/50">Membres, assemblées générales et calendrier.</span>
+                </span>
+                <input type="checkbox" name="admin" checked class="peer sr-only">
+                <span class="switch"></span>
+              </label>
+              <label class="flex cursor-pointer items-center justify-between gap-4 px-4 py-3">
+                <span>
+                  <span class="block text-sm font-medium">Organisation de tournois</span>
+                  <span class="block text-xs text-ink/50">Retiré uniquement en cas d'abus.</span>
+                </span>
+                <input type="checkbox" name="tournament" checked class="peer sr-only">
+                <span class="switch"></span>
+              </label>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button type="submit" class="btn-primary">Enregistrer les droits</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ACCOUNT DELETION -->
+        <section id="delete-account" class="scroll-mt-20 rounded-xl border border-occupied/30 bg-white p-6">
+          <h2 class="font-display text-lg text-occupied">Supprimer le compte</h2>
+          <p class="mt-2 max-w-xl text-sm text-ink/60">La suppression est définitive : les informations du compte, son adhésion et ses réservations sont effacées.</p>
+          <button id="delete-open" type="button" class="mt-5 btn-danger">Supprimer le compte</button>
+        </section>
+      </div>
     </main>
+
+    <!-- DELETE CONFIRMATION DIALOG -->
+    <dialog id="delete-dialog" class="w-[calc(100%-2rem)] max-w-md rounded-xl p-0 backdrop:bg-ink/50">
+      <form method="dialog" class="p-6">
+        <h2 class="font-display text-xl">Supprimer ce compte ?</h2>
+        <p class="mt-2 text-sm text-ink/60">Cette action est irréversible. Saisissez <strong>SUPPRIMER</strong> pour confirmer.</p>
+        <label for="delete-confirmation" class="sr-only">Confirmation</label>
+        <input id="delete-confirmation" type="text" autocomplete="off" class="mt-4 form-input">
+        <div class="mt-6 flex justify-end gap-3">
+          <button type="submit" value="cancel" class="btn-secondary">Annuler</button>
+          <button id="delete-confirm" type="submit" value="confirm" class="btn-danger" disabled>Supprimer définitivement</button>
+        </div>
+      </form>
+    </dialog>
   </div>
 
-  <!-- ROOM PLAN SCRIPT -->
+  <!-- PROFILE SCRIPT -->
   <script>
-    const TABLE_STATES = {
-      'in-service': { label: 'En service', classes: 'bg-available/10 text-available' },
-      'out-of-service': { label: 'Hors service', classes: 'bg-outoforder/10 text-outoforder' }
+    const MEMBERSHIP_STATES = {
+      valid: { label: 'Validé', classes: 'bg-available/15 text-available' },
+      pending: { label: 'En attente', classes: 'bg-pending/15 text-pending' },
+      refused: { label: 'Refusé', classes: 'bg-occupied/15 text-occupied' }
     };
-    const tableNodes = document.querySelectorAll('.table-node');
-    const panels = document.querySelectorAll('[data-panel]');
-    const stateBadge = document.getElementById('table-state');
-    const reserveButton = document.getElementById('reserve-button');
-    const reportForm = document.getElementById('report-form');
-    let selectedNode = null;
+    const DELETE_KEYWORD = 'SUPPRIMER';
+    const passwordForm = document.getElementById('password-form');
+    const passwordMessage = document.getElementById('password-message');
+    const deleteDialog = document.getElementById('delete-dialog');
+    const deleteConfirmationInput = document.getElementById('delete-confirmation');
+    const deleteConfirmButton = document.getElementById('delete-confirm');
 
     /**
-     * Shows one panel of the side column and hides the others.
+     * Displays a feedback message under the password form.
      *
-     * @param {string} name - Value of the data-panel attribute to show ("empty", "details" or "report").
+     * @param {string} text - Message to display.
+     * @param {boolean} isError - Whether the message reports an error.
      * @returns {void}
      */
-    function showPanel(name) {
-      panels.forEach(panel => panel.classList.toggle('hidden', panel.dataset.panel !== name));
+    function showPasswordMessage(text, isError) {
+      passwordMessage.textContent = text;
+      passwordMessage.classList.remove('hidden');
+      passwordMessage.classList.toggle('text-occupied', isError);
+      passwordMessage.classList.toggle('text-available', !isError);
     }
 
     /**
-     * Fills the details panel with the data of the selected table.
+     * Checks that both new password fields match before submitting.
      *
-     * @param {SVGGElement} node - Table node holding its data in data-* attributes.
+     * @param {SubmitEvent} event - Submit event of the password form.
      * @returns {void}
-     * Unknown states fall back to "out-of-service" so a table is never shown as bookable by mistake.
      */
-    function renderTableDetails(node) {
-      const { number, style, state } = node.dataset;
-      const tableState = TABLE_STATES[state] ?? TABLE_STATES['out-of-service'];
+    function handlePasswordSubmit(event) {
+      event.preventDefault();
+      const newPassword = document.getElementById('new-password').value;
+      const confirmation = document.getElementById('confirm-password').value;
 
-      document.getElementById('table-name').textContent = `Table ${number}`;
-      document.getElementById('table-style').textContent = style;
-      stateBadge.textContent = tableState.label;
-      stateBadge.className = `badge ${tableState.classes}`;
-      reserveButton.disabled = state !== 'in-service';
+      if (newPassword !== confirmation) {
+        showPasswordMessage('Les deux mots de passe ne correspondent pas.', true);
+        return;
+      }
+      showPasswordMessage('Mot de passe modifié.', false);
+      passwordForm.reset();
     }
 
     /**
-     * Marks a table as selected on the plan and displays its details.
+     * Saves the membership state and mirrors it on the account summary badge.
      *
-     * @param {SVGGElement} node - Table node to select.
+     * @param {SubmitEvent} event - Submit event of the membership form.
      * @returns {void}
+     * Unknown states fall back to "pending" so a member is never shown as validated by mistake.
      */
-    function selectTable(node) {
-      selectedNode = node;
-      tableNodes.forEach(tableNode => tableNode.classList.toggle('is-selected', tableNode === node));
-      renderTableDetails(node);
-      showPanel('details');
+    function handleMembershipSubmit(event) {
+      event.preventDefault();
+      const state = document.getElementById('membership-state').value;
+      const membershipState = MEMBERSHIP_STATES[state] ?? MEMBERSHIP_STATES.pending;
+      const badge = document.getElementById('membership-state-badge');
+
+      badge.textContent = membershipState.label;
+      badge.className = `badge ${membershipState.classes}`;
     }
 
     /**
-     * Replaces the table details with an empty report form for the selected table.
+     * Opens the delete confirmation dialog with an empty, focused input.
      *
      * @returns {void}
      */
-    function openReportForm() {
-      const { number, style } = selectedNode.dataset;
-      document.getElementById('report-table').textContent = `Table ${number} · ${style}`;
-      reportForm.reset();
-      showPanel('report');
-      document.getElementById('report-description').focus();
+    function openDeleteDialog() {
+      deleteConfirmationInput.value = '';
+      deleteConfirmButton.disabled = true;
+      deleteDialog.showModal();
+      deleteConfirmationInput.focus();
     }
 
-    tableNodes.forEach(node => {
-      node.addEventListener('click', () => selectTable(node));
-      node.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          selectTable(node);
-        }
-      });
+    passwordForm.addEventListener('submit', handlePasswordSubmit);
+    document.getElementById('membership-form').addEventListener('submit', handleMembershipSubmit);
+    document.getElementById('delete-open').addEventListener('click', openDeleteDialog);
+    deleteConfirmationInput.addEventListener('input', () => {
+      deleteConfirmButton.disabled = deleteConfirmationInput.value.trim() !== DELETE_KEYWORD;
     });
-
-    reserveButton.addEventListener('click', () => {
-      window.location.href = `reservations.html?table=${selectedNode.dataset.number}`;
-    });
-    document.getElementById('report-button').addEventListener('click', openReportForm);
-    document.getElementById('report-cancel').addEventListener('click', () => showPanel('details'));
   </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->

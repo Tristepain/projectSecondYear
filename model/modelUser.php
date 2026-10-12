@@ -16,7 +16,9 @@ class ModelUser
         return $this->gateway->findAll();
     }
 
-    /** Adhérents en attente de validation */
+    /**
+     * Adhérents en attente de validation
+     */
     public function getPending(): array
     {
         return array_values(array_filter(
@@ -25,7 +27,9 @@ class ModelUser
         ));
     }
 
-    /** Adhérents validés, dans l'ordre donné par la gateway (derniers validés en bas) */
+    /**
+     * Adhérents validés, dans l'ordre donné par la gateway (derniers validés en bas)
+     */
     public function getValidated(): array
     {
         return array_values(array_filter(
@@ -34,7 +38,9 @@ class ModelUser
         ));
     }
 
-    /** Valide une adhésion en attente. Retourne false si l'adhérent n'existe pas ou n'est plus en attente. */
+    /**
+     * Valide une adhésion en attente. Retourne false si l'adhérent n'existe pas ou n'est plus en attente.
+     */
     public function validate(int $id): bool
     {
         $user = $this->gateway->findById($id);
@@ -44,7 +50,9 @@ class ModelUser
         return $this->gateway->validate($id);
     }
 
-    /** Refuse (supprime) une adhésion en attente. On ne supprime jamais un adhérent déjà validé. */
+    /**
+     * Refuse (supprime) une adhésion en attente. On ne supprime jamais un adhérent déjà validé.
+     */
     public function refuse(int $id): bool
     {
         $user = $this->gateway->findById($id);

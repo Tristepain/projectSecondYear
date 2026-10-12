@@ -1,11 +1,12 @@
 <?php
 
-require_once("./modeles/user.php");
-require_once("./modeles/userGatewayInterface.php");
-require_once("./modeles/modelUser.php");
-require_once("./DAL/stub/userGatewayStub.php");
+require_once("./model/user.php");
+require_once("./model/userGatewayInterface.php");
+require_once("./model/modelUser.php");
+require_once("./dal/stub/userGatewayStub.php");
 
-/*require("./modeles/user.php");
+/*
+require("./model/user.php");
 
 $newAdherents = [];
 $adherents = [];
@@ -25,11 +26,11 @@ $nbMember = count($adherents);
 
 $nbAdherents = $nbNew + $nbMember;
 
-require("./mergePHP/adherentView.php");*/
+require("./view/test/adherentView.php");
+*/
 
 $model = new ModelUser(new UserGatewayStub());
 
-// Traitement des actions Valider / Refuser
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id     = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
     $action = $_POST['action'] ?? '';
@@ -42,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // Post/Redirect/Get : évite le renvoi du formulaire au rafraîchissement
     header('Location: index.php');
     exit;
 }
@@ -54,5 +54,5 @@ $nbNew       = count($newAdherents);
 $nbMember    = count($adherents);
 $nbAdherents = $nbNew + $nbMember;
 
-require("./mergePHP/adherentView.php");
+require("./view/test/adherentView.php");
 ?>

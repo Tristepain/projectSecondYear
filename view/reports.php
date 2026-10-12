@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Réservations — Compagnon Billard</title>
+  <title>Signalements — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -167,7 +167,7 @@
         <ul class="space-y-1 text-sm">
           <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
           <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
-          <li><a href="reservations.html" aria-current="page" class="nav-link-active">Réservations</a></li>
+          <li><a href="reservations.html" class="nav-link">Réservations</a></li>
           <li><a href="events.html" class="nav-link">Événements</a></li>
         </ul>
       </div>
@@ -176,7 +176,7 @@
         <ul class="space-y-1 text-sm">
           <li><a href="members.html" class="nav-link">Adhérents</a></li>
           <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
-          <li><a href="reports.html" class="nav-link">Signalements</a></li>
+          <li><a href="reports.html" aria-current="page" class="nav-link-active">Signalements</a></li>
           <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
         </ul>
       </div>
@@ -193,19 +193,28 @@
           <li>
             <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">2 adhésions en attente</span>
+              <span>
+                <span class="block font-medium">2 adhésions en attente</span>
+                <span class="block text-xs text-ink/45">11/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span class="block font-medium">Nouveau signalement</span>
+              <span>
+                <span class="block font-medium">Nouveau signalement</span>
+                <span class="block text-xs text-ink/45">10/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">Seuil de stock atteint</span>
+              <span>
+                <span class="block font-medium">Seuil de stock atteint</span>
+                <span class="block text-xs text-ink/45">08/10/2026</span>
+              </span>
             </a>
           </li>
         </ul>
@@ -245,130 +254,87 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Réservations</h1>
-        <p class="page-subtitle">Réservez une table pour jouer ou vous entraîner.</p>
+        <h1 class="page-title">Signalements</h1>
+        <p class="page-subtitle">Problèmes remontés par les adhérents sur les tables et le matériel.</p>
       </div>
     </header>
 
-    <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_340px]">
-      <!-- RESERVATION FORM -->
-      <form class="card space-y-8 p-6">
-        <fieldset class="grid gap-4 sm:grid-cols-2">
-          <legend class="sr-only">Créneau</legend>
-          <div class="sm:col-span-2">
-            <label for="room" class="form-label">Salle</label>
-            <select id="room" class="form-input">
-              <option>Salle du Puy-en-Velay</option>
-              <option>Salle d'Yssingeaux</option>
-            </select>
+    <main class="grid gap-5 p-4 sm:p-8 md:grid-cols-3">
+        <!-- NEW REPORTS -->
+        <section>
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-sm font-semibold">
+              <span class="h-2 w-2 rounded-full bg-occupied"></span>
+              Nouveau
+            </h2>
+            <span class="text-xs text-ink/40">2</span>
           </div>
-          <div>
-            <label for="date" class="form-label">Date</label>
-            <input id="date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
+          <div class="space-y-3">
+            <article class="card p-4">
+              <p class="text-sm font-medium">Table 4</p>
+              <p class="mt-1 text-xs text-ink/50">Le tapis est déchiré près de la bande gauche, gêne le jeu.</p>
+              <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
+                <span>Nathan Blanc</span>
+                <span>03/10/2026</span>
+              </div>
+              <button type="button" class="mt-3 w-full rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</button>
+            </article>
+            <article class="card p-4">
+              <p class="text-sm font-medium">Table 2</p>
+              <p class="mt-1 text-xs text-ink/50">Il manque la bille n°7 dans le jeu de la table.</p>
+              <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
+                <span>Élodie Girard</span>
+                <span>20/09/2026</span>
+              </div>
+              <button type="button" class="mt-3 w-full rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</button>
+            </article>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="start-time" class="form-label">Début</label>
-              <input id="start-time" type="time" value="19:00" required class="form-input">
-            </div>
-            <div>
-              <label for="duration" class="form-label">Durée</label>
-              <select id="duration" class="form-input">
-                <option value="60" selected>1 h</option>
-                <option value="120">2 h</option>
-                <option value="180">3 h</option>
-                <option value="240">4 h</option>
-              </select>
-            </div>
-          </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="border-t border-line pt-6">
-          <legend class="sr-only">Table</legend>
-          <p class="form-label" aria-hidden="true">Table</p>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-            <label class="form-choice">
-              <input type="radio" name="table" value="1" class="accent-felt">
-              T1 · Black Ball
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="2" class="accent-felt">
-              T2 · Black Ball
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="3" class="accent-felt">
-              T3 · Snooker
-            </label>
-            <label class="form-choice text-ink/40">
-              <input type="radio" name="table" value="4" disabled class="accent-felt">
-              T4 · Billard américain (hors service)
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="5" class="accent-felt">
-              T5 · Billard français
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="6" class="accent-felt">
-              T6 · Black Ball
-            </label>
+        <!-- REPORTS IN PROGRESS -->
+        <section>
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-sm font-semibold">
+              <span class="h-2 w-2 rounded-full bg-pending"></span>
+              En cours
+            </h2>
+            <span class="text-xs text-ink/40">1</span>
           </div>
-          <p class="mt-2 text-xs text-ink/45">Une seule table par réservation. Les tables hors service ne peuvent pas être réservées.</p>
-        </fieldset>
+          <div class="space-y-3">
+            <article class="card p-4">
+              <p class="text-sm font-medium">Table 4</p>
+              <p class="mt-1 text-xs text-ink/50">La table bouge légèrement lors des coups appuyés.</p>
+              <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
+                <span>Marc Petit</span>
+                <span>18/09/2026</span>
+              </div>
+              <button type="button" class="mt-3 w-full rounded-md bg-felt py-1.5 text-xs font-medium text-white hover:bg-felt-dark">Marquer résolu</button>
+            </article>
+          </div>
+        </section>
 
-        <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
-          <a href="room-view.html" class="btn-secondary">Annuler</a>
-          <button type="submit" class="btn-primary">Réserver</button>
-        </div>
-      </form>
-
-      <!-- MY RESERVATIONS -->
-      <section class="card">
-        <div class="border-b border-line px-5 py-4">
-          <h2 class="card-title">Mes réservations</h2>
-        </div>
-        <ul class="divide-y divide-line">
-          <li class="flex items-start justify-between gap-3 px-5 py-4">
-            <div>
-              <p class="text-sm font-medium">Table 1 · Black Ball</p>
-              <p class="mt-0.5 text-xs text-ink/60">05/10/2026 · 18h00 – 19h00</p>
-              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
-            </div>
-            <button type="button" class="btn-delete">Annuler</button>
-          </li>
-          <li class="flex items-start justify-between gap-3 px-5 py-4">
-            <div>
-              <p class="text-sm font-medium">Table 5 · Billard français</p>
-              <p class="mt-0.5 text-xs text-ink/60">09/10/2026 · 20h00 – 22h00</p>
-              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
-            </div>
-            <button type="button" class="btn-delete">Annuler</button>
-          </li>
-        </ul>
-      </section>
+        <!-- RESOLVED REPORTS -->
+        <section>
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-sm font-semibold">
+              <span class="h-2 w-2 rounded-full bg-available"></span>
+              Résolu
+            </h2>
+            <span class="text-xs text-ink/40">1</span>
+          </div>
+          <div class="space-y-3">
+            <article class="card p-4 opacity-70">
+              <p class="text-sm font-medium">Table 6</p>
+              <p class="mt-1 text-xs text-ink/50">Queue de billard n°3 remplacée par le matériel de réserve.</p>
+              <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
+                <span>Camille Faure</span>
+                <span>12/09/2026</span>
+              </div>
+            </article>
+          </div>
+        </section>
     </main>
   </div>
-
-  <!-- RESERVATION FORM SCRIPT -->
-  <script>
-    /**
-     * Preselects the table passed in the URL (?table=…), coming from the room view.
-     *
-     * @returns {void}
-     * Disabled (out-of-service) tables are ignored so they can never be preselected.
-     */
-    function selectTableFromUrl() {
-      const tableNumber = new URLSearchParams(window.location.search).get('table');
-      if (!tableNumber) {
-        return;
-      }
-      const tableInput = document.querySelector(`input[name="table"][value="${CSS.escape(tableNumber)}"]:not(:disabled)`);
-      if (tableInput) {
-        tableInput.checked = true;
-      }
-    }
-
-    selectTableFromUrl();
-  </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->
   <script>

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calendrier — Compagnon Billard</title>
+  <title>Adhérents — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -166,7 +166,7 @@
         <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
           <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
-          <li><a href="calendar.html" aria-current="page" class="nav-link-active">Calendrier</a></li>
+          <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
           <li><a href="reservations.html" class="nav-link">Réservations</a></li>
           <li><a href="events.html" class="nav-link">Événements</a></li>
         </ul>
@@ -174,7 +174,7 @@
       <div>
         <p class="nav-group-title">Administration</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="members.html" class="nav-link">Adhérents</a></li>
+          <li><a href="members.html" aria-current="page" class="nav-link-active">Adhérents</a></li>
           <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
           <li><a href="reports.html" class="nav-link">Signalements</a></li>
           <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
@@ -193,19 +193,28 @@
           <li>
             <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">2 adhésions en attente</span>
+              <span>
+                <span class="block font-medium">2 adhésions en attente</span>
+                <span class="block text-xs text-ink/45">11/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span class="block font-medium">Nouveau signalement</span>
+              <span>
+                <span class="block font-medium">Nouveau signalement</span>
+                <span class="block text-xs text-ink/45">10/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">Seuil de stock atteint</span>
+              <span>
+                <span class="block font-medium">Seuil de stock atteint</span>
+                <span class="block text-xs text-ink/45">08/10/2026</span>
+              </span>
             </a>
           </li>
         </ul>
@@ -245,130 +254,130 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Calendrier</h1>
-        <p class="page-subtitle">Réservations, tournois et assemblées générales du club.</p>
+        <h1 class="page-title">Adhérents</h1>
+        <p class="page-subtitle">Validez les adhésions et gérez les droits des utilisateurs.</p>
       </div>
-      <select aria-label="Salle" class="form-input-compact">
-        <option>Salle du Puy-en-Velay</option>
-        <option>Salle d'Yssingeaux</option>
-      </select>
     </header>
 
     <main class="space-y-6 p-4 sm:p-8">
       <!-- FILTERS -->
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="filter-tab-active">Tous</button>
-        <button type="button" class="filter-tab">Réservations</button>
-        <button type="button" class="filter-tab">Tournois</button>
-        <button type="button" class="filter-tab">Assemblées générales</button>
+        <button type="button" class="filter-tab-active">Tous (5)</button>
+        <button type="button" class="filter-tab">En attente (2)</button>
+        <button type="button" class="filter-tab">Validés (3)</button>
+        <input type="search" aria-label="Rechercher un adhérent" placeholder="Rechercher un adhérent…" class="w-full form-input-compact sm:ml-auto sm:w-64">
       </div>
 
-      <div class="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
-        <!-- MONTH VIEW -->
-        <section class="card p-6">
-          <div class="mb-4 flex items-center justify-between">
-            <button type="button" aria-label="Mois précédent" class="h-8 w-8 rounded-md border border-line hover:bg-paper">‹</button>
-            <p class="card-title">Septembre 2026</p>
-            <button type="button" aria-label="Mois suivant" class="h-8 w-8 rounded-md border border-line hover:bg-paper">›</button>
-          </div>
-          <div class="mb-2 grid grid-cols-7 text-xs font-medium text-ink/40">
-            <div class="px-2 py-1">Lun</div>
-            <div class="px-2 py-1">Mar</div>
-            <div class="px-2 py-1">Mer</div>
-            <div class="px-2 py-1">Jeu</div>
-            <div class="px-2 py-1">Ven</div>
-            <div class="px-2 py-1">Sam</div>
-            <div class="px-2 py-1">Dim</div>
-          </div>
-          <div id="month-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
-        </section>
-
-        <!-- DAY DETAILS -->
-        <section class="card p-5">
-          <p class="section-label">22/09/2026</p>
-          <ul class="space-y-3 text-sm">
-            <li class="flex gap-2.5">
-              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-felt"></span>
-              <div>
-                <p class="font-medium">Table 1 — 18h00 · 19h00</p>
-                <p class="text-xs text-ink/45">Réservation · L. Provot</p>
-              </div>
-            </li>
-            <li class="flex gap-2.5">
-              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brass"></span>
-              <div>
-                <p class="font-medium">Tournoi amical Snooker</p>
-                <p class="text-xs text-ink/45">19h00 – 22h00 · Salle du Puy</p>
-              </div>
-            </li>
-          </ul>
-          <div class="mt-5 space-y-2 border-t border-line pt-4 text-xs text-ink/50">
-            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-felt"></span>Réservation</p>
-            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brass"></span>Tournoi</p>
-            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-wood"></span>Assemblée générale</p>
-          </div>
-        </section>
+      <!-- MEMBER LIST -->
+      <div class="card overflow-x-auto">
+        <table class="w-full min-w-[760px] text-sm">
+          <thead class="table-head">
+            <tr>
+              <th class="table-header-cell">Adhérent</th>
+              <th class="table-header-cell">Statut</th>
+              <th class="table-header-cell">Droits</th>
+              <th class="table-header-cell">Adhésion</th>
+              <th class="table-header-cell text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <tr>
+              <td class="table-cell">
+                <a href="profile.html?id=1" class="font-medium hover:underline">Camille Faure</a>
+                <p class="text-xs text-ink/40">camille.faure@mail.fr</p>
+              </td>
+              <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
+              <td class="table-cell">
+                <span class="text-ink/40">—</span>
+              </td>
+              <td class="table-cell text-ink/60">18/09/2026</td>
+              <td class="table-cell">
+                <div class="flex justify-end gap-2">
+                  <a href="profile.html?id=1" class="btn-edit">Modifier</a>
+                  <a href="profile.html?id=1#delete-account" class="btn-delete">Supprimer</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="table-cell">
+                <a href="profile.html?id=2" class="font-medium hover:underline">Nathan Blanc</a>
+                <p class="text-xs text-ink/40">n.blanc@mail.fr</p>
+              </td>
+              <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
+              <td class="table-cell">
+                <span class="text-ink/40">—</span>
+              </td>
+              <td class="table-cell text-ink/60">19/09/2026</td>
+              <td class="table-cell">
+                <div class="flex justify-end gap-2">
+                  <a href="profile.html?id=2" class="btn-edit">Modifier</a>
+                  <a href="profile.html?id=2#delete-account" class="btn-delete">Supprimer</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="table-cell">
+                <a href="profile.html?id=3" class="font-medium hover:underline">Laurent Provot</a>
+                <p class="text-xs text-ink/40">laurent.provot@mail.fr</p>
+              </td>
+              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
+              <td class="table-cell">
+                <div class="flex gap-1">
+                  <span class="rounded bg-felt/10 px-2 py-0.5 text-[11px] font-medium text-felt-dark">Admin</span>
+                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
+                </div>
+              </td>
+              <td class="table-cell text-ink/60">04/10/2026</td>
+              <td class="table-cell">
+                <div class="flex justify-end gap-2">
+                  <a href="profile.html?id=3" class="btn-edit">Modifier</a>
+                  <a href="profile.html?id=3#delete-account" class="btn-delete">Supprimer</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="table-cell">
+                <a href="profile.html?id=4" class="font-medium hover:underline">Élodie Girard</a>
+                <p class="text-xs text-ink/40">elodie.girard@mail.fr</p>
+              </td>
+              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
+              <td class="table-cell">
+                <div class="flex gap-1">
+                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
+                </div>
+              </td>
+              <td class="table-cell text-ink/60">22/09/2026</td>
+              <td class="table-cell">
+                <div class="flex justify-end gap-2">
+                  <a href="profile.html?id=4" class="btn-edit">Modifier</a>
+                  <a href="profile.html?id=4#delete-account" class="btn-delete">Supprimer</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td class="table-cell">
+                <a href="profile.html?id=5" class="font-medium hover:underline">Marc Petit</a>
+                <p class="text-xs text-ink/40">marc.petit@mail.fr</p>
+              </td>
+              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
+              <td class="table-cell">
+                <div class="flex gap-1">
+                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
+                </div>
+              </td>
+              <td class="table-cell text-ink/60">11/09/2026</td>
+              <td class="table-cell">
+                <div class="flex justify-end gap-2">
+                  <a href="profile.html?id=5" class="btn-edit">Modifier</a>
+                  <a href="profile.html?id=5#delete-account" class="btn-delete">Supprimer</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </main>
   </div>
-
-  <!-- CALENDAR SCRIPT -->
-  <script>
-    const DAYS_IN_MONTH = 30;
-    const FIRST_DAY_OFFSET = 1;
-    const SELECTED_DAY = 22;
-    const EVENT_COLORS = {
-      reservation: 'bg-felt',
-      tournament: 'bg-brass',
-      assembly: 'bg-wood'
-    };
-    const EVENTS_BY_DAY = {
-      3: ['reservation'],
-      8: ['tournament'],
-      12: ['reservation', 'reservation'],
-      18: ['assembly'],
-      22: ['reservation', 'tournament'],
-      27: ['reservation']
-    };
-    const monthGrid = document.getElementById('month-grid');
-
-    /**
-     * Builds the cell of a day with one dot per event.
-     *
-     * @param {number} day - Day of the month.
-     * @returns {HTMLDivElement} Calendar cell.
-     */
-    function createDayCell(day) {
-      const isSelected = day === SELECTED_DAY;
-      const cell = document.createElement('div');
-      const dots = (EVENTS_BY_DAY[day] ?? [])
-        .map(type => `<span class="inline-block h-1.5 w-1.5 rounded-full ${EVENT_COLORS[type]}"></span>`)
-        .join('');
-
-      cell.className = `h-12 cursor-pointer rounded-lg border px-1.5 py-1.5 text-xs sm:h-16 sm:px-2 ${isSelected ? 'border-felt bg-felt/5' : 'border-line hover:bg-paper'}`;
-      cell.innerHTML = `
-        <span class="${isSelected ? 'font-semibold text-felt-dark' : 'text-ink/70'}">${day}</span>
-        <div class="mt-1.5 flex gap-1">${dots}</div>
-      `;
-      return cell;
-    }
-
-    /**
-     * Renders the month grid, starting with empty cells for the days of the previous month.
-     *
-     * @returns {void}
-     */
-    function renderMonth() {
-      for (let index = 0; index < FIRST_DAY_OFFSET; index++) {
-        monthGrid.appendChild(document.createElement('div'));
-      }
-      for (let day = 1; day <= DAYS_IN_MONTH; day++) {
-        monthGrid.appendChild(createDayCell(day));
-      }
-    }
-
-    renderMonth();
-  </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->
   <script>

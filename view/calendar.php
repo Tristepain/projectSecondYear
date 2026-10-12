@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Événements — Compagnon Billard</title>
+  <title>Calendrier — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -166,9 +166,9 @@
         <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
           <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
-          <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
+          <li><a href="calendar.html" aria-current="page" class="nav-link-active">Calendrier</a></li>
           <li><a href="reservations.html" class="nav-link">Réservations</a></li>
-          <li><a href="events.html" aria-current="page" class="nav-link-active">Événements</a></li>
+          <li><a href="events.html" class="nav-link">Événements</a></li>
         </ul>
       </div>
       <div>
@@ -193,19 +193,28 @@
           <li>
             <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">2 adhésions en attente</span>
+              <span>
+                <span class="block font-medium">2 adhésions en attente</span>
+                <span class="block text-xs text-ink/45">11/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span class="block font-medium">Nouveau signalement</span>
+              <span>
+                <span class="block font-medium">Nouveau signalement</span>
+                <span class="block text-xs text-ink/45">10/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">Seuil de stock atteint</span>
+              <span>
+                <span class="block font-medium">Seuil de stock atteint</span>
+                <span class="block text-xs text-ink/45">08/10/2026</span>
+              </span>
             </a>
           </li>
         </ul>
@@ -245,173 +254,129 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Créer un événement</h1>
-        <p class="page-subtitle">Organisez un tournoi ou une assemblée générale.</p>
+        <h1 class="page-title">Calendrier</h1>
+        <p class="page-subtitle">Réservations, tournois et assemblées générales du club.</p>
       </div>
+      <select aria-label="Salle" class="form-input-compact">
+        <option>Salle du Puy-en-Velay</option>
+        <option>Salle d'Yssingeaux</option>
+      </select>
     </header>
 
-    <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_340px]">
-      <!-- EVENT FORM -->
-      <form class="card space-y-8 p-6">
-        <fieldset>
-          <legend class="form-label">Type d'événement</legend>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
-              <input type="radio" name="event-type" value="tournament" checked class="mt-0.5 accent-felt">
-              <span>
-                <span class="block text-sm font-medium">Tournoi</span>
-                <span class="block text-xs text-ink/50">Ouvert à tous les adhérents validés.</span>
-              </span>
-            </label>
-            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
-              <input type="radio" name="event-type" value="assembly" class="mt-0.5 accent-felt">
-              <span>
-                <span class="block text-sm font-medium">Assemblée générale</span>
-                <span class="block text-xs text-ink/50">Réservé aux administrateurs.</span>
-              </span>
-            </label>
-          </div>
-        </fieldset>
+    <main class="space-y-6 p-4 sm:p-8">
+      <!-- FILTERS -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="filter-tab-active">Tous</button>
+        <button type="button" class="filter-tab">Réservations</button>
+        <button type="button" class="filter-tab">Tournois</button>
+        <button type="button" class="filter-tab">Assemblées générales</button>
+      </div>
 
-        <fieldset class="grid gap-4 sm:grid-cols-2">
-          <legend class="sr-only">Créneau</legend>
-          <div class="sm:col-span-2">
-            <label for="room" class="form-label">Salle</label>
-            <select id="room" class="form-input">
-              <option>Salle du Puy-en-Velay</option>
-              <option>Salle d'Yssingeaux</option>
-            </select>
+      <div class="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
+        <!-- MONTH VIEW -->
+        <section class="card p-6">
+          <div class="mb-4 flex items-center justify-between">
+            <button type="button" aria-label="Mois précédent" class="h-8 w-8 rounded-md border border-line hover:bg-paper">‹</button>
+            <p class="card-title">Septembre 2026</p>
+            <button type="button" aria-label="Mois suivant" class="h-8 w-8 rounded-md border border-line hover:bg-paper">›</button>
           </div>
-          <div>
-            <label for="date" class="form-label">Date</label>
-            <input id="date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
+          <div class="mb-2 grid grid-cols-7 text-xs font-medium text-ink/40">
+            <div class="px-2 py-1">Lun</div>
+            <div class="px-2 py-1">Mar</div>
+            <div class="px-2 py-1">Mer</div>
+            <div class="px-2 py-1">Jeu</div>
+            <div class="px-2 py-1">Ven</div>
+            <div class="px-2 py-1">Sam</div>
+            <div class="px-2 py-1">Dim</div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="start-time" class="form-label">Début</label>
-              <input id="start-time" type="time" value="19:00" required class="form-input">
-            </div>
-            <div>
-              <label for="duration" class="form-label">Durée</label>
-              <select id="duration" class="form-input">
-                <option value="60">1 h</option>
-                <option value="120">2 h</option>
-                <option value="180" selected>3 h</option>
-                <option value="240">4 h</option>
-              </select>
-            </div>
-          </div>
-        </fieldset>
+          <div id="month-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+        </section>
 
-        <fieldset data-event-type="tournament" class="border-t border-line pt-6">
-          <legend class="sr-only">Tables utilisées</legend>
-          <p class="form-label" aria-hidden="true">Tables utilisées</p>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-            <label class="form-choice">
-              <input type="checkbox" name="tables" value="1" class="accent-felt">
-              T1 · Black Ball
-            </label>
-            <label class="form-choice">
-              <input type="checkbox" name="tables" value="2" class="accent-felt">
-              T2 · Black Ball
-            </label>
-            <label class="form-choice">
-              <input type="checkbox" name="tables" value="3" class="accent-felt">
-              T3 · Snooker
-            </label>
-            <label class="form-choice text-ink/40">
-              <input type="checkbox" name="tables" value="4" disabled class="accent-felt">
-              T4 · Billard américain (hors service)
-            </label>
-            <label class="form-choice">
-              <input type="checkbox" name="tables" value="5" class="accent-felt">
-              T5 · Billard français
-            </label>
-            <label class="form-choice">
-              <input type="checkbox" name="tables" value="6" class="accent-felt">
-              T6 · Black Ball
-            </label>
+        <!-- DAY DETAILS -->
+        <section class="card p-5">
+          <p class="section-label">22/09/2026</p>
+          <ul class="space-y-3 text-sm">
+            <li class="flex gap-2.5">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-felt"></span>
+              <div>
+                <p class="font-medium">Table 1 — 18h00 · 19h00</p>
+                <p class="text-xs text-ink/45">Réservation · L. Provot</p>
+              </div>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brass"></span>
+              <div>
+                <p class="font-medium">Tournoi amical Snooker</p>
+                <p class="text-xs text-ink/45">19h00 – 22h00 · Salle du Puy</p>
+              </div>
+            </li>
+          </ul>
+          <div class="mt-5 space-y-2 border-t border-line pt-4 text-xs text-ink/50">
+            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-felt"></span>Réservation</p>
+            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brass"></span>Tournoi</p>
+            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-wood"></span>Assemblée générale</p>
           </div>
-          <p class="mt-2 text-xs text-ink/45">Les tables cochées sont réservées automatiquement sur le créneau du tournoi.</p>
-        </fieldset>
-
-        <fieldset data-event-type="assembly" class="hidden space-y-4 border-t border-line pt-6" disabled>
-          <legend class="sr-only">Assemblée générale</legend>
-          <div>
-            <label for="assembly-name" class="form-label">Titre</label>
-            <input id="assembly-name" type="text" placeholder="Ex. Organisation du club" required class="form-input">
-          </div>
-          <div class="space-y-2">
-            <p class="text-sm font-medium text-ink/80">Informer les adhérents</p>
-            <label class="flex items-center gap-2 text-sm text-ink/70">
-              <input type="checkbox" checked class="accent-felt">
-              Notification sur l'application mobile
-            </label>
-            <label class="flex items-center gap-2 text-sm text-ink/70">
-              <input type="checkbox" checked class="accent-felt">
-              E-mail
-            </label>
-          </div>
-        </fieldset>
-
-        <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
-          <a href="calendar.html" class="btn-secondary">Annuler</a>
-          <button type="submit" class="btn-primary">Créer l'événement</button>
-        </div>
-      </form>
-
-      <!-- UPCOMING EVENTS -->
-      <section class="card">
-        <div class="border-b border-line px-5 py-4">
-          <h2 class="card-title">Prochains événements</h2>
-        </div>
-        <ul class="divide-y divide-line">
-          <li class="flex items-start justify-between gap-3 px-5 py-4">
-            <div>
-              <p class="text-sm font-medium">Tournoi · Tables 1, 2, 5</p>
-              <p class="mt-0.5 text-xs text-ink/60">17/10/2026 · 14h00 – 18h00</p>
-              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
-            </div>
-            <button type="button" class="btn-delete">Annuler</button>
-          </li>
-          <li class="flex items-start justify-between gap-3 px-5 py-4">
-            <div>
-              <p class="text-sm font-medium">Assemblée générale ordinaire</p>
-              <p class="mt-0.5 text-xs text-ink/60">06/11/2026 · 19h00 – 21h00</p>
-              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
-            </div>
-            <button type="button" class="btn-delete">Annuler</button>
-          </li>
-        </ul>
-      </section>
+        </section>
+      </div>
     </main>
   </div>
 
-  <!-- EVENT FORM SCRIPT -->
+  <!-- CALENDAR SCRIPT -->
   <script>
-    const typeInputs = document.querySelectorAll('input[name="event-type"]');
-    const typeFieldsets = document.querySelectorAll('fieldset[data-event-type]');
+    const DAYS_IN_MONTH = 30;
+    const FIRST_DAY_OFFSET = 1;
+    const SELECTED_DAY = 22;
+    const EVENT_COLORS = {
+      reservation: 'bg-felt',
+      tournament: 'bg-brass',
+      assembly: 'bg-wood'
+    };
+    const EVENTS_BY_DAY = {
+      3: ['reservation'],
+      8: ['tournament'],
+      12: ['reservation', 'reservation'],
+      18: ['assembly'],
+      22: ['reservation', 'tournament'],
+      27: ['reservation']
+    };
+    const monthGrid = document.getElementById('month-grid');
 
     /**
-     * Shows the fields specific to the chosen event type.
+     * Builds the cell of a day with one dot per event.
      *
-     * @param {string} eventType - "tournament" or "assembly".
-     * @returns {void}
-     * Hidden fieldsets are also disabled so their fields are not submitted with the form.
+     * @param {number} day - Day of the month.
+     * @returns {HTMLDivElement} Calendar cell.
      */
-    function showFieldsFor(eventType) {
-      typeFieldsets.forEach(fieldset => {
-        const isActive = fieldset.dataset.eventType === eventType;
-        fieldset.classList.toggle('hidden', !isActive);
-        fieldset.disabled = !isActive;
-      });
+    function createDayCell(day) {
+      const isSelected = day === SELECTED_DAY;
+      const cell = document.createElement('div');
+      const dots = (EVENTS_BY_DAY[day] ?? [])
+        .map(type => `<span class="inline-block h-1.5 w-1.5 rounded-full ${EVENT_COLORS[type]}"></span>`)
+        .join('');
+
+      cell.className = `h-12 cursor-pointer rounded-lg border px-1.5 py-1.5 text-xs sm:h-16 sm:px-2 ${isSelected ? 'border-felt bg-felt/5' : 'border-line hover:bg-paper'}`;
+      cell.innerHTML = `
+        <span class="${isSelected ? 'font-semibold text-felt-dark' : 'text-ink/70'}">${day}</span>
+        <div class="mt-1.5 flex gap-1">${dots}</div>
+      `;
+      return cell;
     }
 
-    typeInputs.forEach(input => {
-      input.addEventListener('change', () => showFieldsFor(input.value));
-    });
+    /**
+     * Renders the month grid, starting with empty cells for the days of the previous month.
+     *
+     * @returns {void}
+     */
+    function renderMonth() {
+      for (let index = 0; index < FIRST_DAY_OFFSET; index++) {
+        monthGrid.appendChild(document.createElement('div'));
+      }
+      for (let day = 1; day <= DAYS_IN_MONTH; day++) {
+        monthGrid.appendChild(createDayCell(day));
+      }
+    }
 
-    showFieldsFor(document.querySelector('input[name="event-type"]:checked').value);
+    renderMonth();
   </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->

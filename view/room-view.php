@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adhérents — Compagnon Billard</title>
+  <title>Salles &amp; tables — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -135,6 +135,40 @@
       }
     }
   </style>
+  <style type="text/tailwindcss">
+    .table-node rect {
+      fill-opacity: 0.15;
+      stroke-width: 2;
+    }
+
+    .table-node[data-state="in-service"] rect {
+      fill: #2F8F5B;
+      stroke: #2F8F5B;
+    }
+
+    .table-node[data-state="out-of-service"] rect {
+      fill: #8C8C88;
+      stroke: #8C8C88;
+    }
+
+    .table-node.is-selected rect {
+      fill-opacity: 0.35;
+    }
+
+    .table-node:focus {
+      outline: none;
+    }
+
+    .table-node:focus-visible rect {
+      stroke: #C69B3D;
+    }
+
+    .table-node text {
+      fill: #153A2D;
+      font-size: 13px;
+      font-weight: 500;
+    }
+  </style>
 </head>
 
 <body class="bg-paper text-ink">
@@ -165,7 +199,7 @@
       <div>
         <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="room-view.html" aria-current="page" class="nav-link-active">Salles &amp; tables</a></li>
           <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
           <li><a href="reservations.html" class="nav-link">Réservations</a></li>
           <li><a href="events.html" class="nav-link">Événements</a></li>
@@ -174,7 +208,7 @@
       <div>
         <p class="nav-group-title">Administration</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="members.html" aria-current="page" class="nav-link-active">Adhérents</a></li>
+          <li><a href="members.html" class="nav-link">Adhérents</a></li>
           <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
           <li><a href="reports.html" class="nav-link">Signalements</a></li>
           <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
@@ -193,19 +227,28 @@
           <li>
             <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">2 adhésions en attente</span>
+              <span>
+                <span class="block font-medium">2 adhésions en attente</span>
+                <span class="block text-xs text-ink/45">11/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span class="block font-medium">Nouveau signalement</span>
+              <span>
+                <span class="block font-medium">Nouveau signalement</span>
+                <span class="block text-xs text-ink/45">10/10/2026</span>
+              </span>
             </a>
           </li>
           <li>
             <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span class="block font-medium">Seuil de stock atteint</span>
+              <span>
+                <span class="block font-medium">Seuil de stock atteint</span>
+                <span class="block text-xs text-ink/45">08/10/2026</span>
+              </span>
             </a>
           </li>
         </ul>
@@ -245,128 +288,193 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Adhérents</h1>
-        <p class="page-subtitle">Validez les adhésions et gérez les droits des utilisateurs.</p>
+        <h1 class="page-title">Salles &amp; tables</h1>
+        <p class="page-subtitle">Consultez l'état des tables en temps réel.</p>
       </div>
+      <select aria-label="Salle" class="form-input-compact">
+        <option>Salle du Puy-en-Velay</option>
+        <option>Salle d'Yssingeaux</option>
+      </select>
     </header>
 
-    <main class="space-y-6 p-4 sm:p-8">
-      <!-- FILTERS -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="filter-tab-active">Tous (5)</button>
-        <button type="button" class="filter-tab">En attente (2)</button>
-        <button type="button" class="filter-tab">Validés (3)</button>
-        <input type="search" aria-label="Rechercher un adhérent" placeholder="Rechercher un adhérent…" class="w-full form-input-compact sm:ml-auto sm:w-64">
-      </div>
+    <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[1fr_320px]">
+      <!-- ROOM PLAN -->
+      <section class="card p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-4 text-xs text-ink/60">
+            <span class="flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-available"></span>
+              En service
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 rounded-full bg-outoforder"></span>
+              Hors service
+            </span>
+          </div>
+          <p class="text-xs text-ink/40">Ouvert aujourd'hui · 10h00 – 23h00</p>
+        </div>
 
-      <!-- MEMBER LIST -->
-      <div class="card overflow-x-auto">
-        <table class="w-full min-w-[760px] text-sm">
-          <thead class="table-head">
-            <tr>
-              <th class="table-header-cell">Adhérent</th>
-              <th class="table-header-cell">Statut</th>
-              <th class="table-header-cell">Droits</th>
-              <th class="table-header-cell">Adhésion</th>
-              <th class="table-header-cell text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-line">
-            <tr>
-              <td class="table-cell">
-                <a href="profile.html?id=1" class="font-medium hover:underline">Camille Faure</a>
-                <p class="text-xs text-ink/40">camille.faure@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-pending/15 text-pending">Paiement à vérifier</span></td>
-              <td class="table-cell">
-                <span class="text-ink/40">—</span>
-              </td>
-              <td class="table-cell text-ink/60">18/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=1" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=1#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="table-cell">
-                <a href="profile.html?id=2" class="font-medium hover:underline">Nathan Blanc</a>
-                <p class="text-xs text-ink/40">n.blanc@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-pending/15 text-pending">Paiement à vérifier</span></td>
-              <td class="table-cell">
-                <span class="text-ink/40">—</span>
-              </td>
-              <td class="table-cell text-ink/60">19/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=2" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=2#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="table-cell">
-                <a href="profile.html?id=3" class="font-medium hover:underline">Laurent Provot</a>
-                <p class="text-xs text-ink/40">laurent.provot@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <div class="flex gap-1">
-                  <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-felt/10 text-felt-dark">Admin</span>
-                  <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-brass/15 text-wood">Financier</span>
-                </div>
-              </td>
-              <td class="table-cell text-ink/60">04/10/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=3" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=3#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="table-cell">
-                <a href="profile.html?id=4" class="font-medium hover:underline">Élodie Girard</a>
-                <p class="text-xs text-ink/40">elodie.girard@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <span class="rounded bg-line px-2 py-0.5 text-[11px] font-medium text-ink/50">Aucun</span>
-              </td>
-              <td class="table-cell text-ink/60">22/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=4" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=4#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="table-cell">
-                <a href="profile.html?id=5" class="font-medium hover:underline">Marc Petit</a>
-                <p class="text-xs text-ink/40">marc.petit@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <div class="flex gap-1">
-                  <span class="rounded px-2 py-0.5 text-[11px] font-medium bg-wood/15 text-wood">Inventaire</span>
-                </div>
-              </td>
-              <td class="table-cell text-ink/60">11/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=5" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=5#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        <svg viewBox="0 0 640 440" class="h-auto w-full">
+          <polygon points="20,20 620,20 620,300 420,300 420,420 20,420" fill="#F3F1E9" stroke="#E4E1D8" stroke-width="2"/>
+
+          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 1" transform="translate(110,100)"
+             data-number="1" data-style="Black Ball" data-state="in-service">
+            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
+            <text x="0" y="5" text-anchor="middle">T1</text>
+          </g>
+
+          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 2" transform="translate(280,100)"
+             data-number="2" data-style="Black Ball" data-state="in-service">
+            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
+            <text x="0" y="5" text-anchor="middle">T2</text>
+          </g>
+
+          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 3" transform="translate(500,110)"
+             data-number="3" data-style="Snooker" data-state="in-service">
+            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
+            <text x="0" y="5" text-anchor="middle">T3</text>
+          </g>
+
+          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 4" transform="translate(110,230)"
+             data-number="4" data-style="Billard américain" data-state="out-of-service">
+            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
+            <text x="0" y="5" text-anchor="middle">T4</text>
+          </g>
+
+          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 5" transform="translate(280,230)"
+             data-number="5" data-style="Billard français" data-state="in-service">
+            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
+            <text x="0" y="5" text-anchor="middle">T5</text>
+          </g>
+
+          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 6" transform="translate(150,370)"
+             data-number="6" data-style="Black Ball" data-state="in-service">
+            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
+            <text x="0" y="5" text-anchor="middle">T6</text>
+          </g>
+        </svg>
+      </section>
+
+      <!-- TABLE PANEL -->
+      <aside class="card p-6 lg:sticky lg:top-6">
+        <p data-panel="empty" class="text-sm text-ink/45">Sélectionnez une table sur le plan pour consulter son état et ses informations.</p>
+
+        <!-- TABLE DETAILS -->
+        <div data-panel="details" class="hidden">
+          <div class="flex items-center justify-between gap-3">
+            <h2 id="table-name" class="font-display text-xl"></h2>
+            <span id="table-state" class="badge"></span>
+          </div>
+          <p id="table-style" class="mt-0.5 text-sm text-ink/50"></p>
+
+          <div class="mt-6 space-y-2">
+            <button id="reserve-button" type="button" class="w-full btn-primary">Réserver cette table</button>
+            <button id="report-button" type="button" class="w-full btn-secondary">Signaler un problème</button>
+          </div>
+        </div>
+
+        <!-- REPORT FORM -->
+        <form id="report-form" data-panel="report" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl">Signaler un problème</h2>
+            <p id="report-table" class="mt-0.5 text-sm text-ink/50"></p>
+          </div>
+          <div>
+            <label for="report-description" class="form-label">Description</label>
+            <textarea id="report-description" rows="4" placeholder="Ex. Tapis déchiré près de la bande gauche" required class="form-input"></textarea>
+          </div>
+          <div class="flex gap-3">
+            <button id="report-cancel" type="button" class="flex-1 btn-secondary">Annuler</button>
+            <button type="submit" class="flex-1 btn-primary">Envoyer</button>
+          </div>
+        </form>
+      </aside>
     </main>
   </div>
+
+  <!-- ROOM PLAN SCRIPT -->
+  <script>
+    const TABLE_STATES = {
+      'in-service': { label: 'En service', classes: 'bg-available/10 text-available' },
+      'out-of-service': { label: 'Hors service', classes: 'bg-outoforder/10 text-outoforder' }
+    };
+    const tableNodes = document.querySelectorAll('.table-node');
+    const panels = document.querySelectorAll('[data-panel]');
+    const stateBadge = document.getElementById('table-state');
+    const reserveButton = document.getElementById('reserve-button');
+    const reportForm = document.getElementById('report-form');
+    let selectedNode = null;
+
+    /**
+     * Shows one panel of the side column and hides the others.
+     *
+     * @param {string} name - Value of the data-panel attribute to show ("empty", "details" or "report").
+     * @returns {void}
+     */
+    function showPanel(name) {
+      panels.forEach(panel => panel.classList.toggle('hidden', panel.dataset.panel !== name));
+    }
+
+    /**
+     * Fills the details panel with the data of the selected table.
+     *
+     * @param {SVGGElement} node - Table node holding its data in data-* attributes.
+     * @returns {void}
+     * Unknown states fall back to "out-of-service" so a table is never shown as bookable by mistake.
+     */
+    function renderTableDetails(node) {
+      const { number, style, state } = node.dataset;
+      const tableState = TABLE_STATES[state] ?? TABLE_STATES['out-of-service'];
+
+      document.getElementById('table-name').textContent = `Table ${number}`;
+      document.getElementById('table-style').textContent = style;
+      stateBadge.textContent = tableState.label;
+      stateBadge.className = `badge ${tableState.classes}`;
+      reserveButton.disabled = state !== 'in-service';
+    }
+
+    /**
+     * Marks a table as selected on the plan and displays its details.
+     *
+     * @param {SVGGElement} node - Table node to select.
+     * @returns {void}
+     */
+    function selectTable(node) {
+      selectedNode = node;
+      tableNodes.forEach(tableNode => tableNode.classList.toggle('is-selected', tableNode === node));
+      renderTableDetails(node);
+      showPanel('details');
+    }
+
+    /**
+     * Replaces the table details with an empty report form for the selected table.
+     *
+     * @returns {void}
+     */
+    function openReportForm() {
+      const { number, style } = selectedNode.dataset;
+      document.getElementById('report-table').textContent = `Table ${number} · ${style}`;
+      reportForm.reset();
+      showPanel('report');
+      document.getElementById('report-description').focus();
+    }
+
+    tableNodes.forEach(node => {
+      node.addEventListener('click', () => selectTable(node));
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectTable(node);
+        }
+      });
+    });
+
+    reserveButton.addEventListener('click', () => {
+      window.location.href = `reservations.html?table=${selectedNode.dataset.number}`;
+    });
+    document.getElementById('report-button').addEventListener('click', openReportForm);
+    document.getElementById('report-cancel').addEventListener('click', () => showPanel('details'));
+  </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->
   <script>

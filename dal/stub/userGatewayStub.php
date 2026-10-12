@@ -32,7 +32,7 @@ class UserGatewayStub implements UserGatewayInterface
             $row['firstName'],
             $row['email'],
             $row['role'] ?? 'Sous-utilisateur',
-            $row['status'] ?? 'valid'   // une entrée sans statut est considérée comme déjà validée
+            $row['status'] ?? 'valid'
         );
     }
 
@@ -111,7 +111,7 @@ class UserGatewayStub implements UserGatewayInterface
                 $row['validatedAt'] = date('Y-m-d H:i:s');
 
                 unset($users[$key]);
-                $users[] = $row;            // remis à la fin de la liste
+                $users[] = $row;
                 $this->writeData($users);
                 return true;
             }
