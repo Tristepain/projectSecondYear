@@ -4,7 +4,7 @@ class UserGatewayStub implements UserGatewayInterface
 {
     private string $jsonFilePath;
 
-    public function __construct(string $jsonFilePath = './DAL/stub/users.json')
+    public function __construct(string $jsonFilePath = './dal/stub/users.json')
     {
         $this->jsonFilePath = $jsonFilePath;
     }
