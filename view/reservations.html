@@ -5,7 +5,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inventaire — Compagnon Billard</title>
+  <title>Réservations — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -121,6 +121,10 @@
         @apply rounded-md border border-occupied/30 px-3 py-1.5 text-xs font-medium text-occupied hover:bg-occupied/5;
       }
 
+      .btn-validate {
+        @apply rounded-md border border-felt bg-felt px-3 py-1.5 text-xs font-medium text-white hover:bg-felt-dark;
+      }
+
       .badge {
         @apply whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium;
       }
@@ -172,7 +176,7 @@
         <ul class="space-y-1 text-sm">
           <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
           <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
-          <li><a href="reservations.html" class="nav-link">Réservations</a></li>
+          <li><a href="reservations.html" aria-current="page" class="nav-link-active">Réservations</a></li>
           <li><a href="events.html" class="nav-link">Événements</a></li>
         </ul>
       </div>
@@ -180,14 +184,14 @@
         <p class="nav-group-title">Administration</p>
         <ul class="space-y-1 text-sm">
           <li><a href="members.html" class="nav-link">Adhérents</a></li>
-          <li><a href="inventory.html" aria-current="page" class="nav-link-active">Inventaire</a></li>
+          <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
           <li><a href="reports.html" class="nav-link">Signalements</a></li>
           <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
         </ul>
       </div>
     </nav>
 
-    <!-- PROFILE & NOTIFICATIONS -->
+    <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div class="relative border-t border-white/10 px-4 py-4">
       <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
@@ -225,8 +229,8 @@
         </ul>
       </div>
 
-      <div class="flex items-center gap-2">
-        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
+      <div class="flex items-center gap-1">
+        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
           <span class="truncate text-xs text-white">Laurent Provot</span>
         </a>
@@ -237,6 +241,13 @@
           </svg>
           <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
+        <a href="login.html" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+        </a>
       </div>
     </div>
   </aside>
@@ -259,226 +270,129 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Inventaire</h1>
-        <p class="page-subtitle">Matériel, stocks et seuils d'alerte du club.</p>
+        <h1 class="page-title">Réservations</h1>
+        <p class="page-subtitle">Réservez une table pour jouer ou vous entraîner.</p>
       </div>
     </header>
 
     <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_340px]">
-      <!-- INVENTORY LIST -->
-      <section class="card overflow-x-auto">
-        <table class="w-full min-w-[560px] text-sm">
-          <thead class="table-head">
-            <tr>
-              <th class="table-header-cell">Article</th>
-              <th class="table-header-cell">Stock</th>
-              <th class="table-header-cell">Prix d'achat</th>
-              <th class="table-header-cell text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="inventory-rows" class="divide-y divide-line">
-            <tr data-name="Boules de billard américain" data-category="Boules" data-quantity="8" data-minimum="2">
-              <td class="table-cell">
-                <p class="font-medium">Boules de billard américain</p>
-                <p class="text-xs text-ink/45">Boules</p>
-              </td>
-              <td class="table-cell text-ink/60">8</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">45,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
-            </tr>
-            <tr data-name="Bleus de queue" data-category="Accessoires" data-quantity="3" data-minimum="5">
-              <td class="table-cell">
-                <p class="font-medium">Bleus de queue</p>
-                <p class="text-xs text-ink/45">Accessoires</p>
-              </td>
-              <td class="table-cell text-ink/60">3</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">0,80 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
-            </tr>
-            <tr data-name="Tapis de billard américain" data-category="Tapis" data-quantity="1" data-minimum="1">
-              <td class="table-cell">
-                <p class="font-medium">Tapis de billard américain</p>
-                <p class="text-xs text-ink/45">Tapis</p>
-              </td>
-              <td class="table-cell text-ink/60">1</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">180,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
-            </tr>
-            <tr data-name="Billard américain" data-category="Tables" data-quantity="1" data-minimum="0">
-              <td class="table-cell">
-                <p class="font-medium">Billard américain</p>
-                <p class="text-xs text-ink/45">Tables</p>
-              </td>
-              <td class="table-cell text-ink/60">1</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">2 400,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
-            </tr>
-            <tr data-name="Queues de billard" data-category="Accessoires" data-quantity="14" data-minimum="4">
-              <td class="table-cell">
-                <p class="font-medium">Queues de billard</p>
-                <p class="text-xs text-ink/45">Accessoires</p>
-              </td>
-              <td class="table-cell text-ink/60">14</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">38,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <!-- INVENTORY FORM (add / edit) -->
-      <section class="card p-6 xl:sticky xl:top-6">
-        <h2 id="item-form-title" class="card-title">Ajouter du matériel</h2>
-        <form id="item-form" class="mt-5 space-y-4">
-          <div>
-            <label for="item-name" class="form-label">Nom de l'article</label>
-            <input id="item-name" type="text" placeholder="Ex. Craies bleues" required class="form-input">
+      <!-- RESERVATION FORM -->
+      <form class="card space-y-8 p-6">
+        <fieldset class="grid gap-4 sm:grid-cols-2">
+          <legend class="sr-only">Créneau</legend>
+          <div class="sm:col-span-2">
+            <label for="room" class="form-label">Salle</label>
+            <select id="room" class="form-input">
+              <option>Salle du Puy-en-Velay</option>
+              <option>Salle d'Yssingeaux</option>
+            </select>
           </div>
           <div>
-            <label for="item-category" class="form-label">Catégorie</label>
-            <select id="item-category" class="form-input">
-              <option>Boules</option>
-              <option>Accessoires</option>
-              <option>Tapis</option>
-              <option>Tables</option>
-            </select>
+            <label for="date" class="form-label">Date</label>
+            <input id="date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="item-quantity" class="form-label">Quantité</label>
-              <input id="item-quantity" type="number" min="1" value="1" required class="form-input">
+              <label for="start-time" class="form-label">Début</label>
+              <input id="start-time" type="time" value="19:00" required class="form-input">
             </div>
             <div>
-              <label for="item-minimum" class="form-label">Seuil minimum</label>
-              <input id="item-minimum" type="number" min="0" value="0" class="form-input">
+              <label for="duration" class="form-label">Durée</label>
+              <select id="duration" class="form-input">
+                <option value="60" selected>1 h</option>
+                <option value="120">2 h</option>
+                <option value="180">3 h</option>
+                <option value="240">4 h</option>
+              </select>
             </div>
           </div>
-          <fieldset id="purchase-fields" class="grid grid-cols-2 gap-3">
-            <legend class="sr-only">Achat</legend>
-            <div>
-              <label for="item-price" class="form-label">Prix d'achat (€)</label>
-              <input id="item-price" type="number" min="0" step="0.01" placeholder="0,00" required class="form-input">
-            </div>
-            <div>
-              <label for="item-purchase-date" class="form-label">Date d'achat</label>
-              <input id="item-purchase-date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
-            </div>
-          </fieldset>
-          <div class="flex gap-3">
-            <button id="item-cancel" type="button" class="hidden flex-1 btn-secondary">Annuler</button>
-            <button id="item-submit" type="submit" class="flex-1 btn-primary">Ajouter l'article</button>
+        </fieldset>
+
+        <fieldset class="border-t border-line pt-6">
+          <legend class="sr-only">Table</legend>
+          <p class="form-label" aria-hidden="true">Table</p>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+            <label class="form-choice">
+              <input type="radio" name="table" value="1" class="accent-felt">
+              T1 · Black Ball
+            </label>
+            <label class="form-choice">
+              <input type="radio" name="table" value="2" class="accent-felt">
+              T2 · Black Ball
+            </label>
+            <label class="form-choice">
+              <input type="radio" name="table" value="3" class="accent-felt">
+              T3 · Snooker
+            </label>
+            <label class="form-choice text-ink/40">
+              <input type="radio" name="table" value="4" disabled class="accent-felt">
+              T4 · Billard américain (hors service)
+            </label>
+            <label class="form-choice">
+              <input type="radio" name="table" value="5" class="accent-felt">
+              T5 · Billard français
+            </label>
+            <label class="form-choice">
+              <input type="radio" name="table" value="6" class="accent-felt">
+              T6 · Black Ball
+            </label>
           </div>
-        </form>
+          <p class="mt-2 text-xs text-ink/45">Une seule table par réservation. Les tables hors service ne peuvent pas être réservées.</p>
+        </fieldset>
+
+        <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
+          <a href="room-view.html" class="btn-secondary">Annuler</a>
+          <button type="submit" class="btn-primary">Réserver</button>
+        </div>
+      </form>
+
+      <!-- MY RESERVATIONS -->
+      <section class="card">
+        <div class="border-b border-line px-5 py-4">
+          <h2 class="card-title">Mes réservations</h2>
+        </div>
+        <ul class="divide-y divide-line">
+          <li class="flex items-start justify-between gap-3 px-5 py-4">
+            <div>
+              <p class="text-sm font-medium">Table 1 · Black Ball</p>
+              <p class="mt-0.5 text-xs text-ink/60">05/10/2026 · 18h00 – 19h00</p>
+              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
+            </div>
+            <button type="button" class="btn-delete">Annuler</button>
+          </li>
+          <li class="flex items-start justify-between gap-3 px-5 py-4">
+            <div>
+              <p class="text-sm font-medium">Table 5 · Billard français</p>
+              <p class="mt-0.5 text-xs text-ink/60">09/10/2026 · 20h00 – 22h00</p>
+              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
+            </div>
+            <button type="button" class="btn-delete">Annuler</button>
+          </li>
+        </ul>
       </section>
     </main>
   </div>
 
-  <!-- INVENTORY FORM SCRIPT -->
+  <!-- RESERVATION FORM SCRIPT -->
   <script>
-    const FORM_MODES = {
-      add: { title: 'Ajouter du matériel', submitLabel: "Ajouter l'article", minQuantity: 1 },
-      edit: { title: 'Modifier le matériel', submitLabel: 'Enregistrer', minQuantity: 0 }
-    };
-    const itemForm = document.getElementById('item-form');
-    const purchaseFields = document.getElementById('purchase-fields');
-    const cancelButton = document.getElementById('item-cancel');
-    const quantityInput = document.getElementById('item-quantity');
-    const inventoryRows = document.getElementById('inventory-rows');
-    let editedRow = null;
-
     /**
-     * Switches the shared form between adding and editing an item.
-     *
-     * @param {"add"|"edit"} mode - Form mode to apply.
-     * @returns {void}
-     * Purchase fields only make sense for a new item (they create a PURCHASE),
-     * so they are hidden and disabled while an existing item is edited.
-     */
-    function setFormMode(mode) {
-      const { title, submitLabel, minQuantity } = FORM_MODES[mode];
-      const isEditing = mode === 'edit';
-
-      document.getElementById('item-form-title').textContent = title;
-      document.getElementById('item-submit').textContent = submitLabel;
-      quantityInput.min = minQuantity;
-      purchaseFields.disabled = isEditing;
-      purchaseFields.classList.toggle('hidden', isEditing);
-      cancelButton.classList.toggle('hidden', !isEditing);
-    }
-
-    /**
-     * Highlights the row being edited and removes the highlight from the previous one.
-     *
-     * @param {HTMLTableRowElement|null} row - Row to highlight, or null to clear it.
-     * @returns {void}
-     */
-    function highlightRow(row) {
-      editedRow?.classList.remove('bg-felt/5');
-      editedRow = row;
-      editedRow?.classList.add('bg-felt/5');
-    }
-
-    /**
-     * Fills the form with the item of a row and switches it to edit mode.
-     *
-     * @param {HTMLTableRowElement} row - Row holding the item data in data-* attributes.
-     * @returns {void}
-     */
-    function editItem(row) {
-      const { name, category, quantity, minimum } = row.dataset;
-
-      setFormMode('edit');
-      document.getElementById('item-name').value = name;
-      document.getElementById('item-category').value = category;
-      quantityInput.value = quantity;
-      document.getElementById('item-minimum').value = minimum;
-      highlightRow(row);
-      itemForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    /**
-     * Empties the form and brings it back to add mode.
+     * Preselects the table passed in the URL (?table=…), coming from the room view.
      *
      * @returns {void}
+     * Disabled (out-of-service) tables are ignored so they can never be preselected.
      */
-    function resetForm() {
-      itemForm.reset();
-      setFormMode('add');
-      highlightRow(null);
-    }
-
-    inventoryRows.addEventListener('click', event => {
-      const editButton = event.target.closest('[data-action="edit"]');
-      if (editButton) {
-        editItem(editButton.closest('tr'));
+    function selectTableFromUrl() {
+      const tableNumber = new URLSearchParams(window.location.search).get('table');
+      if (!tableNumber) {
+        return;
       }
-    });
-    cancelButton.addEventListener('click', resetForm);
+      const tableInput = document.querySelector(`input[name="table"][value="${CSS.escape(tableNumber)}"]:not(:disabled)`);
+      if (tableInput) {
+        tableInput.checked = true;
+      }
+    }
+
+    selectTableFromUrl();
   </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->

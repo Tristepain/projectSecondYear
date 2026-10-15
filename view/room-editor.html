@@ -2,10 +2,9 @@
 <html lang="fr">
 
 <head>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salles &amp; tables — Compagnon Billard</title>
+  <title>Éditer une salle — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -121,6 +120,10 @@
         @apply rounded-md border border-occupied/30 px-3 py-1.5 text-xs font-medium text-occupied hover:bg-occupied/5;
       }
 
+      .btn-validate {
+        @apply rounded-md border border-felt bg-felt px-3 py-1.5 text-xs font-medium text-white hover:bg-felt-dark;
+      }
+
       .badge {
         @apply whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium;
       }
@@ -138,37 +141,12 @@
       }
     }
 
-    .table-node rect {
-      fill-opacity: 0.15;
-      stroke-width: 2;
+    .table-chip {
+      @apply cursor-grab rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt;
     }
 
-    .table-node[data-state="in-service"] rect {
-      fill: #2F8F5B;
-      stroke: #2F8F5B;
-    }
-
-    .table-node[data-state="out-of-service"] rect {
-      fill: #8C8C88;
-      stroke: #8C8C88;
-    }
-
-    .table-node.is-selected rect {
-      fill-opacity: 0.35;
-    }
-
-    .table-node:focus {
-      outline: none;
-    }
-
-    .table-node:focus-visible rect {
-      stroke: #C69B3D;
-    }
-
-    .table-node text {
-      fill: #153A2D;
-      font-size: 13px;
-      font-weight: 500;
+    .opening-hours-input {
+      @apply w-24 rounded-md border border-line px-2 py-1 text-right;
     }
   </style>
 
@@ -203,7 +181,7 @@
       <div>
         <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="room-view.html" aria-current="page" class="nav-link-active">Salles &amp; tables</a></li>
+          <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
           <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
           <li><a href="reservations.html" class="nav-link">Réservations</a></li>
           <li><a href="events.html" class="nav-link">Événements</a></li>
@@ -215,12 +193,12 @@
           <li><a href="members.html" class="nav-link">Adhérents</a></li>
           <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
           <li><a href="reports.html" class="nav-link">Signalements</a></li>
-          <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
+          <li><a href="room-editor.html" aria-current="page" class="nav-link-active">Éditer une salle</a></li>
         </ul>
       </div>
     </nav>
 
-    <!-- PROFILE & NOTIFICATIONS -->
+    <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div class="relative border-t border-white/10 px-4 py-4">
       <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
@@ -258,8 +236,8 @@
         </ul>
       </div>
 
-      <div class="flex items-center gap-2">
-        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-white/5">
+      <div class="flex items-center gap-1">
+        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
           <span class="truncate text-xs text-white">Laurent Provot</span>
         </a>
@@ -270,6 +248,13 @@
           </svg>
           <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
+        <a href="login.html" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
+        </a>
       </div>
     </div>
   </aside>
@@ -292,192 +277,363 @@
     <!-- HEADER -->
     <header class="page-header">
       <div>
-        <h1 class="page-title">Salles &amp; tables</h1>
-        <p class="page-subtitle">Consultez l'état des tables en temps réel.</p>
+        <h1 class="page-title">Éditer une salle</h1>
+        <p class="page-subtitle">Dessinez le plan de la salle puis positionnez les tables.</p>
       </div>
       <select aria-label="Salle" class="form-input-compact">
         <option>Salle du Puy-en-Velay</option>
-        <option>Salle d'Yssingeaux</option>
+        <option>+ Nouvelle salle</option>
       </select>
     </header>
 
-    <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[1fr_320px]">
-      <!-- ROOM PLAN -->
-      <section class="card p-6">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-4 text-xs text-ink/60">
-            <span class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full bg-available"></span>
-              En service
-            </span>
-            <span class="flex items-center gap-1.5">
-              <span class="h-2.5 w-2.5 rounded-full bg-outoforder"></span>
-              Hors service
-            </span>
+    <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[260px_1fr_260px]">
+      <!-- TOOLS -->
+      <div class="space-y-5">
+        <section class="card p-5">
+          <h2 class="section-label">1 — Tracer la forme</h2>
+          <p class="mb-3 text-xs leading-relaxed text-ink/50">Cliquez sur l'espace de dessin pour placer des points. Chaque point est relié au précédent.</p>
+          <div class="flex gap-2">
+            <button id="validate-shape" type="button" class="flex-1 rounded-md bg-felt py-2 text-xs font-medium text-white hover:bg-felt-dark">
+              Valider <span class="opacity-60">(Entrée)</span>
+            </button>
+            <button id="cancel-shape" type="button" class="flex-1 rounded-md border border-occupied/30 py-2 text-xs font-medium text-occupied hover:bg-occupied/5">
+              Annuler <span class="opacity-60">(Échap)</span>
+            </button>
           </div>
-          <p class="text-xs text-ink/40">Ouvert aujourd'hui · 10h00 – 23h00</p>
+        </section>
+
+        <section class="card p-5">
+          <h2 class="section-label">2 — Ajouter des tables</h2>
+          <p class="mb-3 text-xs text-ink/50">Glissez un type de table sur le plan.</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div draggable="true" data-style="Black Ball" class="table-chip">Black Ball</div>
+            <div draggable="true" data-style="Snooker" class="table-chip">Snooker</div>
+            <div draggable="true" data-style="Billard américain" class="table-chip">Billard américain</div>
+            <div draggable="true" data-style="Billard français" class="table-chip">Billard français</div>
+          </div>
+        </section>
+
+        <!-- PLACED TABLES -->
+        <section class="card p-5">
+          <h2 class="section-label">Tables placées</h2>
+          <ul id="placed-list" class="space-y-2 text-sm"></ul>
+        </section>
+      </div>
+
+      <!-- DRAWING CANVAS -->
+      <section class="card p-6">
+        <p id="canvas-hint" class="mb-3 text-xs text-ink/40"></p>
+        <div id="canvas" class="relative h-[480px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-paper">
+          <svg class="pointer-events-none absolute inset-0 h-full w-full">
+            <polygon id="shape-polygon" points="" fill="#1F4D3D" fill-opacity="0.06" stroke="#1F4D3D" stroke-width="2"/>
+            <polyline id="shape-line" points="" fill="none" stroke="#C69B3D" stroke-width="2" stroke-dasharray="4 3"/>
+          </svg>
         </div>
-
-        <svg viewBox="0 0 640 440" class="h-auto w-full">
-          <polygon points="20,20 620,20 620,300 420,300 420,420 20,420" fill="#F3F1E9" stroke="#E4E1D8" stroke-width="2"/>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 1" transform="translate(110,100)"
-             data-number="1" data-style="Black Ball" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T1</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 2" transform="translate(280,100)"
-             data-number="2" data-style="Black Ball" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T2</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 3" transform="translate(500,110)"
-             data-number="3" data-style="Snooker" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T3</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 4" transform="translate(110,230)"
-             data-number="4" data-style="Billard américain" data-state="out-of-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T4</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 5" transform="translate(280,230)"
-             data-number="5" data-style="Billard français" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T5</text>
-          </g>
-
-          <g class="table-node cursor-pointer" tabindex="0" role="button" aria-label="Table 6" transform="translate(150,370)"
-             data-number="6" data-style="Black Ball" data-state="in-service">
-            <rect x="-46" y="-26" width="92" height="52" rx="8"/>
-            <text x="0" y="5" text-anchor="middle">T6</text>
-          </g>
-        </svg>
       </section>
 
-      <!-- TABLE PANEL -->
-      <aside class="card p-6 lg:sticky lg:top-6">
-        <p data-panel="empty" class="text-sm text-ink/45">Sélectionnez une table sur le plan pour consulter son état et ses informations.</p>
+      <div class="space-y-5">
+        <!-- ROOM INFORMATION -->
+        <section class="card p-5">
+          <h2 class="section-label">Informations de la salle</h2>
+          <div class="space-y-3">
+            <div>
+              <label for="room-name" class="form-label">Nom</label>
+              <input id="room-name" type="text" value="Salle du Puy-en-Velay" class="form-input">
+            </div>
+            <div>
+              <label for="room-street" class="form-label">Rue</label>
+              <input id="room-street" type="text" value="12 rue des Tanneries" class="form-input">
+            </div>
+            <div>
+              <label for="room-city" class="form-label">Ville</label>
+              <input id="room-city" type="text" value="Le Puy-en-Velay" class="form-input">
+            </div>
+            <div>
+              <label for="room-postal-code" class="form-label">Code postal</label>
+              <input id="room-postal-code" type="text" inputmode="numeric" value="43000" class="form-input">
+            </div>
+          </div>
+        </section>
 
-        <!-- TABLE DETAILS -->
-        <div data-panel="details" class="hidden">
-          <div class="flex items-center justify-between gap-3">
-            <h2 id="table-name" class="font-display text-xl"></h2>
-            <span id="table-state" class="badge"></span>
+        <!-- OPENING HOURS -->
+        <section class="card p-5">
+          <h2 class="section-label">Horaires d'ouverture</h2>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <label for="hours-monday" class="text-ink/60">Lundi</label>
+              <input id="hours-monday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-tuesday" class="text-ink/60">Mardi</label>
+              <input id="hours-tuesday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-wednesday" class="text-ink/60">Mercredi</label>
+              <input id="hours-wednesday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-thursday" class="text-ink/60">Jeudi</label>
+              <input id="hours-thursday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-friday" class="text-ink/60">Vendredi</label>
+              <input id="hours-friday" type="text" value="10h – 23h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-saturday" class="text-ink/60">Samedi</label>
+              <input id="hours-saturday" type="text" value="9h – 20h" class="opening-hours-input">
+            </div>
+            <div class="flex items-center justify-between">
+              <label for="hours-sunday" class="text-ink/60">Dimanche</label>
+              <input id="hours-sunday" type="text" value="9h – 20h" class="opening-hours-input">
+            </div>
           </div>
-          <p id="table-style" class="mt-0.5 text-sm text-ink/50"></p>
-
-          <div class="mt-6 space-y-2">
-            <button id="reserve-button" type="button" class="w-full btn-primary">Réserver cette table</button>
-            <button id="report-button" type="button" class="w-full btn-secondary">Signaler un problème</button>
-          </div>
-        </div>
-
-        <!-- REPORT FORM -->
-        <form id="report-form" data-panel="report" class="hidden space-y-4">
-          <div>
-            <h2 class="font-display text-xl">Signaler un problème</h2>
-            <p id="report-table" class="mt-0.5 text-sm text-ink/50"></p>
-          </div>
-          <div>
-            <label for="report-description" class="form-label">Description</label>
-            <textarea id="report-description" rows="4" placeholder="Ex. Tapis déchiré près de la bande gauche" required class="form-input"></textarea>
-          </div>
-          <div class="flex gap-3">
-            <button id="report-cancel" type="button" class="flex-1 btn-secondary">Annuler</button>
-            <button type="submit" class="flex-1 btn-primary">Envoyer</button>
-          </div>
-        </form>
-      </aside>
+        </section>
+      </div>
     </main>
   </div>
 
-  <!-- ROOM PLAN SCRIPT -->
+  <!-- ROOM EDITOR SCRIPT -->
   <script>
-    const TABLE_STATES = {
-      'in-service': { label: 'En service', classes: 'bg-available/10 text-available' },
-      'out-of-service': { label: 'Hors service', classes: 'bg-outoforder/10 text-outoforder' }
+    const TABLE_WIDTH = 64;
+    const TABLE_HEIGHT = 36;
+    const MIN_SHAPE_POINTS = 3;
+    const HINTS = {
+      start: 'Cliquez pour commencer à dessiner le contour de la salle.',
+      drawing: count => `${count} point(s) placé(s) — Entrée pour valider, Échap pour annuler.`,
+      validated: 'Forme validée. Glissez des tables depuis le panneau de gauche.',
+      tooFewPoints: `Placez au moins ${MIN_SHAPE_POINTS} points avant de valider.`,
+      touchPlace: style => `Touchez le plan pour placer : ${style}`,
+      touchPlaced: 'Table placée. Touchez un autre type pour en ajouter une.'
     };
-    const tableNodes = document.querySelectorAll('.table-node');
-    const panels = document.querySelectorAll('[data-panel]');
-    const stateBadge = document.getElementById('table-state');
-    const reserveButton = document.getElementById('reserve-button');
-    const reportForm = document.getElementById('report-form');
-    let selectedNode = null;
+    const EMPTY_LIST_HTML = '<li class="text-xs text-ink/40">Aucune table placée pour le moment.</li>';
+
+    const canvas = document.getElementById('canvas');
+    const shapePolygon = document.getElementById('shape-polygon');
+    const shapeLine = document.getElementById('shape-line');
+    const hint = document.getElementById('canvas-hint');
+    const placedList = document.getElementById('placed-list');
+    const tableChips = document.querySelectorAll('.table-chip');
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+    let shapePoints = [];
+    let isShapeValidated = false;
+    let draggedStyle = null;
+    let touchStyle = null;
+    let tableCount = 0;
 
     /**
-     * Shows one panel of the side column and hides the others.
+     * Converts a pointer event into coordinates relative to the canvas.
      *
-     * @param {string} name - Value of the data-panel attribute to show ("empty", "details" or "report").
-     * @returns {void}
+     * @param {MouseEvent|DragEvent} event - Event fired on the canvas.
+     * @returns {{x: number, y: number}} Rounded position in pixels.
      */
-    function showPanel(name) {
-      panels.forEach(panel => panel.classList.toggle('hidden', panel.dataset.panel !== name));
+    function getCanvasPosition(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.round(event.clientX - rect.left),
+        y: Math.round(event.clientY - rect.top)
+      };
     }
 
     /**
-     * Fills the details panel with the data of the selected table.
+     * Redraws the room outline from the placed points.
      *
-     * @param {SVGGElement} node - Table node holding its data in data-* attributes.
      * @returns {void}
-     * Unknown states fall back to "out-of-service" so a table is never shown as bookable by mistake.
+     * The dashed line is only shown while the shape is still being drawn.
      */
-    function renderTableDetails(node) {
-      const { number, style, state } = node.dataset;
-      const tableState = TABLE_STATES[state] ?? TABLE_STATES['out-of-service'];
-
-      document.getElementById('table-name').textContent = `Table ${number}`;
-      document.getElementById('table-style').textContent = style;
-      stateBadge.textContent = tableState.label;
-      stateBadge.className = `badge ${tableState.classes}`;
-      reserveButton.disabled = state !== 'in-service';
+    function renderShape() {
+      const pointsAttribute = shapePoints.map(point => `${point.x},${point.y}`).join(' ');
+      shapePolygon.setAttribute('points', pointsAttribute);
+      shapeLine.setAttribute('points', isShapeValidated ? '' : pointsAttribute);
     }
 
     /**
-     * Marks a table as selected on the plan and displays its details.
+     * Adds a point to the outline while the shape is not validated.
      *
-     * @param {SVGGElement} node - Table node to select.
+     * @param {{x: number, y: number}} position - Position of the new point.
      * @returns {void}
      */
-    function selectTable(node) {
-      selectedNode = node;
-      tableNodes.forEach(tableNode => tableNode.classList.toggle('is-selected', tableNode === node));
-      renderTableDetails(node);
-      showPanel('details');
+    function addShapePoint(position) {
+      if (isShapeValidated) {
+        return;
+      }
+      shapePoints.push(position);
+      renderShape();
+      hint.textContent = HINTS.drawing(shapePoints.length);
     }
 
     /**
-     * Replaces the table details with an empty report form for the selected table.
+     * Validates the outline when it has enough points to form a surface.
      *
      * @returns {void}
      */
-    function openReportForm() {
-      const { number, style } = selectedNode.dataset;
-      document.getElementById('report-table').textContent = `Table ${number} · ${style}`;
-      reportForm.reset();
-      showPanel('report');
-      document.getElementById('report-description').focus();
+    function validateShape() {
+      if (shapePoints.length < MIN_SHAPE_POINTS) {
+        hint.textContent = HINTS.tooFewPoints;
+        return;
+      }
+      isShapeValidated = true;
+      renderShape();
+      hint.textContent = HINTS.validated;
     }
 
-    tableNodes.forEach(node => {
-      node.addEventListener('click', () => selectTable(node));
-      node.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          selectTable(node);
-        }
+    /**
+     * Clears the outline so it can be drawn again.
+     *
+     * @returns {void}
+     */
+    function cancelShape() {
+      shapePoints = [];
+      isShapeValidated = false;
+      renderShape();
+      hint.textContent = HINTS.start;
+    }
+
+    /**
+     * Highlights the table type chosen on touch devices.
+     *
+     * @param {HTMLElement|null} activeChip - Chip to highlight, or null to clear the highlight.
+     * @returns {void}
+     */
+    function highlightChip(activeChip) {
+      tableChips.forEach(chip => {
+        const isActive = chip === activeChip;
+        chip.classList.toggle('border-felt', isActive);
+        chip.classList.toggle('bg-felt/10', isActive);
       });
+    }
+
+    /**
+     * Shows the empty message when no table is placed.
+     *
+     * @returns {void}
+     */
+    function renderEmptyListIfNeeded() {
+      if (!placedList.querySelector('[data-table-id]')) {
+        placedList.innerHTML = EMPTY_LIST_HTML;
+      }
+    }
+
+    /**
+     * Creates the list entry of a placed table with its remove button.
+     *
+     * @param {string} tableId - Label of the table (T1, T2…).
+     * @param {string} style - Table style.
+     * @param {HTMLElement} tableElement - Table drawn on the canvas.
+     * @returns {HTMLLIElement} List entry.
+     */
+    function createListItem(tableId, style, tableElement) {
+      const item = document.createElement('li');
+      item.dataset.tableId = tableId;
+      item.className = 'flex items-center justify-between rounded-lg border border-line px-3 py-2';
+      item.innerHTML = `
+        <span>
+          <span class="font-medium">${tableId}</span>
+          <span class="text-ink/40">— ${style}</span>
+        </span>
+        <button type="button" class="text-xs text-occupied hover:underline">Retirer</button>
+      `;
+      item.querySelector('button').addEventListener('click', () => {
+        tableElement.remove();
+        item.remove();
+        renderEmptyListIfNeeded();
+      });
+      return item;
+    }
+
+    /**
+     * Places a table on the canvas, centered on the given position.
+     *
+     * @param {string} style - Table style (Black Ball, Snooker…).
+     * @param {{x: number, y: number}} position - Center of the table in canvas pixels.
+     * @returns {void}
+     * The position is stored in data-pos-x / data-pos-y to match BILLARD_TABLE.posX / posY.
+     */
+    function addTable(style, position) {
+      tableCount++;
+      const tableId = `T${tableCount}`;
+      const tableElement = document.createElement('div');
+
+      tableElement.className = 'absolute flex items-center justify-center rounded-lg border-2 border-felt bg-felt/10 text-[11px] font-medium text-felt-dark';
+      tableElement.style.width = `${TABLE_WIDTH}px`;
+      tableElement.style.height = `${TABLE_HEIGHT}px`;
+      tableElement.style.left = `${position.x - TABLE_WIDTH / 2}px`;
+      tableElement.style.top = `${position.y - TABLE_HEIGHT / 2}px`;
+      tableElement.dataset.posX = position.x;
+      tableElement.dataset.posY = position.y;
+      tableElement.dataset.style = style;
+      tableElement.title = style;
+      tableElement.textContent = tableId;
+      canvas.appendChild(tableElement);
+
+      placedList.querySelector('li:not([data-table-id])')?.remove();
+      placedList.appendChild(createListItem(tableId, style, tableElement));
+    }
+
+    /**
+     * Handles a click or tap on the canvas.
+     *
+     * @param {MouseEvent} event - Click event.
+     * @returns {void}
+     * Clicks on an existing table are ignored. On touch devices, a pending table type
+     * is placed first; otherwise the click draws the outline.
+     */
+    function handleCanvasClick(event) {
+      if (event.target.closest('[data-pos-x]')) {
+        return;
+      }
+      const position = getCanvasPosition(event);
+
+      if (isTouchDevice && touchStyle) {
+        addTable(touchStyle, position);
+        touchStyle = null;
+        highlightChip(null);
+        hint.textContent = HINTS.touchPlaced;
+        return;
+      }
+      addShapePoint(position);
+    }
+
+    tableChips.forEach(chip => {
+      chip.addEventListener('dragstart', () => {
+        draggedStyle = chip.dataset.style;
+      });
+
+      if (isTouchDevice) {
+        chip.addEventListener('click', () => {
+          touchStyle = chip.dataset.style;
+          highlightChip(chip);
+          hint.textContent = HINTS.touchPlace(touchStyle);
+        });
+      }
     });
 
-    reserveButton.addEventListener('click', () => {
-      window.location.href = `reservations.html?table=${selectedNode.dataset.number}`;
+    canvas.addEventListener('click', handleCanvasClick);
+    canvas.addEventListener('dragover', event => event.preventDefault());
+    canvas.addEventListener('drop', event => {
+      event.preventDefault();
+      if (draggedStyle) {
+        addTable(draggedStyle, getCanvasPosition(event));
+        draggedStyle = null;
+      }
     });
-    document.getElementById('report-button').addEventListener('click', openReportForm);
-    document.getElementById('report-cancel').addEventListener('click', () => showPanel('details'));
+
+    document.getElementById('validate-shape').addEventListener('click', validateShape);
+    document.getElementById('cancel-shape').addEventListener('click', cancelShape);
+    document.addEventListener('keydown', event => {
+      if (event.target.closest('input, textarea, select, button, a')) {
+        return;
+      }
+      if (event.key === 'Enter') {
+        validateShape();
+      } else if (event.key === 'Escape') {
+        cancelShape();
+      }
+    });
+
+    hint.textContent = HINTS.start;
+    renderEmptyListIfNeeded();
   </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->
