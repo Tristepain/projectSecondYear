@@ -22,6 +22,30 @@ class Account
         return $this->gateway->findAll();
     }
 
+    public function create(
+        string $firstName,
+        string $lastName,
+        string $birthDate,
+        string $street,
+        string $city,
+        string $postalCode,
+        string $phoneNumber,
+        string $email,
+        string $passwordHash,
+    ): int {
+        return $this->gateway->create(
+            $firstName,
+            $lastName,
+            $birthDate,
+            $street,
+            $city,
+            $postalCode,
+            $phoneNumber,
+            $email,
+            $passwordHash,
+        );
+    }
+
     public function deleteById(): bool
     {
         return $this->gateway->deleteByID($id);
