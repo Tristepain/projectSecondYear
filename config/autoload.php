@@ -36,14 +36,15 @@ final class Autoload
     {
         global $rep;
         $filename = $class . '.php';
-        $dir = array('model/', './', 'config/', 'controler/', 'controller/', 'dal/gateway/', 'dal/model/');
+        $dir = array('dal/', 'dal/gateway/', 'dal/model/', 'model/', './', 'config/', 'controler/', 'controller/');
+
         foreach ($dir as $d) {
             $file = $rep . $d . $filename;
+
             if (file_exists($file)) {
                 include $file;
             }
         }
-
     }
 }
 
