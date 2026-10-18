@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../../config/database.php';
 
 abstract class DefaultGateway
 {
@@ -64,7 +64,7 @@ abstract class DefaultGateway
         $stmt = $this->db->prepare($query);
         $stmt->execute(['id' => $id]);
 
-        $result = $stmt->rowCount() > 0
+        $result = $stmt->rowCount() > 0;
 
         return $result;
     }
