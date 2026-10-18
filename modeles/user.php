@@ -20,6 +20,8 @@ class User
     private string $login;
     private string $passwordHash;
     private bool $isReceivingMail;
+    private string $role;
+    private string $status;
 
     public function __construct(
         int $id, 
@@ -39,7 +41,9 @@ class User
         string $gender, 
         string $login, 
         string $passwordHash,
-        bool $isReceivingMail
+        bool $isReceivingMail,
+        string $role = "Visiteur",
+        string $status = "pending"
     ) {
         $this->id = $id;
         $this->firstName = $firstName;
@@ -59,6 +63,8 @@ class User
         $this->login = $login;
         $this->passwordHash = $passwordHash;
         $this->isReceivingMail = $isReceivingMail;
+        $this->role = $role;
+        $this->status = $status;
     }
 
     public function getId(): int
@@ -149,6 +155,27 @@ class User
     public function isReceivingMail(): bool
     {
         return $this->isReceivingMail;
+    }
+
+    public function getRole(): string
+    {
+        return $this->role;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === 'pending';
+    }
+
+    /** Un utilisateur est admin quand son rôle vaut "Administrateur" */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'Administrateur';
     }
 }
 
