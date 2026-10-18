@@ -25,32 +25,9 @@ class FrontControler
 
         $dVueErreur=array();
         session_start();
-
-        /*
-        echo "hi3 <br/>";
-        echo __DIR__."<br/>";
-        echo $_SERVER['REQUEST_URI']."<br/>";
-        */
-
-        /*
-        foreach($_SERVER as $key => $value){
-            echo $key."\n => ".$value."\n" ;
-        }
-            */
-
-        //echo $_SERVER['REQUEST_URI']."\n";
-
-        /*
-        foreach( $router->getRoutes() as $k => $v){
-            var_dump( $v ) ; 
-            echo "<br/><br/>";
-        }
-        die;
-        */
         
         $this->match = $router->match();
 
-        //var_dump($this->match);
 
         //Si aucune route match, alors url incorrect
         if(!$this->match)
@@ -58,16 +35,35 @@ class FrontControler
             echo "404 route"; die;
         }
 
-        //echo "200"; //die;
 
         //Création des données à passer au controleur suivant
         $res = $this->match["target"];
+        //res contient un tableau avec des données qui permettent de définir les données à passer
 
+        //Role demandé ( peut être différent du role de l'utilisateur )
         $role = isset($res['role']) ? $res['role'] : ( isset($_SESSION['role']) ? $_SESSION['role'] : 'visitor' );
+        /* EXPLICATTION : role
+            Si le rôle est défini dans $res, alors on l'associe      => role est définie dans la route -> un role est demandé
+
+            Sinon, on regarde si les sessions indique le rôle,       => role n'est pa définie dans la route (par défaut du site) -> on demande le role de l'user
+                   si elle y est, alors on l'utilise                 => L'utilisateur est déjà connecté au site
+                   sinon, on le met par visiteur                     => L'utilisateur ne l'est pas et est donc visiteur
+        */
+
+        // Action demandé, si demande action par défaut -> NULL
         $action = isset($this->match['params']['action']) ?  $this->match['params']['action'] : ( isset($res['action']) ? $res['action'] : NULL );
+        /* EXPLICATION : action
+            Si l'action est définie DIRECTEMENT par la route, alors on l'associe => Utilisation d'une route par défaut d'une catégorie de routes -> appel action par défaut du rôle demandé
+
+            Sinon, on regarde si elle y est défini dans $res,                    
+                   si elle y est, on la récupère,                                => Définie en dur dans la route $et donc le target
+                   sinon, on appelle l'action par défaut (via NULL) du ctrl      => Utilisation d'une route par défaut du site -> appel action par défaut du rôle de l'user
+
+        */
+        
+        //Paramètre nécessaire à passer à la méthode du controleur suivant pour effectuer l'action
         $params = array();
 
-        //echo "FRONT: $action<br/>";
 
         if( isset( $res['paramsName'] ) )
         {
@@ -76,13 +72,20 @@ class FrontControler
                 $params[$i] = isset($this->match['params'][$i]) ? $this->match['params'][$i] : NULL ;
             }
         }
+        /* EXPLICATION : params
+
+            $res['paramsName'] indique le nom des paramètres à récupérer depuis le routage.
+                Si elle n'existe pas ou est vide, alors il n'y a aucun paramètre à récupérer.
+
+            Pour chaque nom de paramètre ($i):
+                On crée une entrée dans le tableau $params avec comme clé le nom.
+                Si le routage a permis de récupérer le paramètre, on l'associe à l'entrée.
+                Sinon, alors le paramètre n'a pas été passé à travers l'URL, on met l'entrée à NULL
+
+        */
         
 
-        /* //Ne fonctionne pas puisque target n'est pas un string
-        if ($this->match) {
-            list($role, $action) = explode('#',$this->match['target']);
-        }
-            */
+        
 
         switch($role)
         {

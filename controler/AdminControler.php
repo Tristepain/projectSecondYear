@@ -13,9 +13,8 @@ class AdminControler{
     } 
 
     public function  __construct(){
-        global $action;
+        global $action, $params;
 
-        //echo "$action<br/>";
         $controName = "ADMIN";
         switch($action){
             case "voirUser":
@@ -28,12 +27,12 @@ class AdminControler{
                 require(__DIR__."/../viewDemo.php");
                 break;
 
-             case "supprimerUser":
+            case "supprimerUser":
                 $action = $controName."__".$action;
                 require(__DIR__."/../viewDemo.php");
                 break;
 
-             case "ajouterUser":
+            case "ajouterUser":
                 $action = $controName."__".$action;
                 require(__DIR__."/../viewDemo.php");
                 break;

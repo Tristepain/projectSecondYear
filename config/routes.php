@@ -1,8 +1,6 @@
 <?php
 
-/*$routes["base"] = __DIR__;
-$routes["connecterAdmin"] = "admin/connecter";
-$routes["deconnecterAdmin"] = "admin/deconnecter";*/
+
 
 //Routes par défaut : NE PAS TOUCHER SVP
 $router->map('GET|POST','/',array());

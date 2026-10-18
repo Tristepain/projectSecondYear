@@ -11,7 +11,7 @@ class UserControler{
     } 
 
     public function  __construct(){
-        global $action;
+        global $action, $params;
 
         $controName = "User";
         switch($action){

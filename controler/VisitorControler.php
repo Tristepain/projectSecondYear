@@ -11,7 +11,7 @@ class VisitorControler{
     } 
 
     public function  __construct(){
-        global $action;
+        global $action, $params;
 
         $controName = "VISITOR";
         switch($action){

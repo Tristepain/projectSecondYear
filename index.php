@@ -6,9 +6,10 @@ require_once(__DIR__."/controler/AdminControler.php");
 
 $router = new AltoRouter();
 
+//Calcul de la base path du routeur par la différence
 $altorouterBasePath = '';
 $uriParts = explode('/',$_SERVER['REQUEST_URI']);
-$dirParts = explode( DIRECTORY_SEPARATOR , __DIR__ );
+$dirParts = explode( '/' , $_SERVER["PHP_SELF"]);
 foreach( $uriParts as $part){
     if( trim($part) !== ''  ){
         if( in_array($part, $dirParts))
@@ -17,26 +18,15 @@ foreach( $uriParts as $part){
 }
 
 $router->setBasePath($altorouterBasePath);
-/*
-echo $_SERVER['REQUEST_URI']."<br/>" ;
-echo $altorouterBasePath."<br/>" ;
-echo __DIR__."<br/>";
-echo PHP_OS_FAMILY." ".DIRECTORY_SEPARATOR."<br/>";
-die;*/
 
+//Déclaration des routes
 require_once(__DIR__."/config/routes.php");
 
-//$controName="test";
-//$action="testAction";
-//require("viewDemo.php");
-//echo "hi1";
-
-//$contro = new AdminControler();
 
 $front = new FrontControler();
 
 
 
 
-
+exit(0);
 ?>
