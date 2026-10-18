@@ -1,6 +1,8 @@
 <?php
 
-class Autoload
+declare(strict_types=1);
+
+final class Autoload
 {
     private static $_instance = null;
 
