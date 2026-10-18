@@ -195,9 +195,11 @@ class AltoRouter
         if ($requestUrl === null) {
             $requestUrl = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
         }
-
+       
+        ///echo "198 ".$requestUrl." ".$this->basePath."<br/>"; /*DEBUG*/
         // strip base path from request url
         $requestUrl = substr($requestUrl, strlen($this->basePath));
+        ///echo "201 ".$requestUrl."<br/>"; /*DEBUG*/
 
         // Strip query string (?a=b) from Request Url
         if (($strpos = strpos($requestUrl, '?')) !== false) {
@@ -213,6 +215,8 @@ class AltoRouter
 
         foreach ($this->routes as $handler) {
             list($methods, $route, $target, $name) = $handler;
+
+            ///echo "<br/>217 ".$route."<br/>"; /*DEBUG*/
 
             $method_match = (stripos($methods, $requestMethod) !== false);
 
@@ -231,6 +235,7 @@ class AltoRouter
             } elseif (($position = strpos($route, '[')) === false) {
                 // No params in url, do string comparison
                 $match = strcmp($requestUrl, $route) === 0;
+                ///echo "236 ".$requestUrl."<br/>"; /*DEBUG*/
             } else {
                 // Compare longest non-param string with url before moving on to regex
 				// Check if last character before param is a slash, because it could be optional if param is optional too (see https://github.com/dannyvankooten/AltoRouter/issues/241)
