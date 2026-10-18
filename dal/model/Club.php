@@ -42,3 +42,5 @@ class Club
         return $this->gateway->updateName($id, $name);
     }
 }
+
+?>

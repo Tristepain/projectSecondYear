@@ -27,3 +27,5 @@ class Stock
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

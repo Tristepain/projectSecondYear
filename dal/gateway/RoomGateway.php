@@ -9,3 +9,5 @@ class RoomGateway extends DefaultGateway
     protected string $table = 'room';
     protected string $primaryKey = 'room_id';
 }
+
+?>

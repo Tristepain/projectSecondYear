@@ -9,3 +9,5 @@ class PointGateway extends DefaultGateway
     protected string $table = 'point';
     protected string $primaryKey = 'point_id';
 }
+
+?>

@@ -27,3 +27,5 @@ class PoolTable
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

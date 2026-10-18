@@ -27,3 +27,5 @@ class Schedule
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

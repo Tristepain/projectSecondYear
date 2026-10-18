@@ -9,3 +9,5 @@ class GeneralAssemblyGateway extends DefaultGateway
     protected string $table = 'general_assembly';
     protected string $primaryKey = 'general_assembly_id';
 }
+
+?>

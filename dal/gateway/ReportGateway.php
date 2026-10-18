@@ -9,3 +9,5 @@ class ReportGateway extends DefaultGateway
     protected string $table = 'report';
     protected string $primaryKey = 'report_id';
 }
+
+?>

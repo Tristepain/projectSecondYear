@@ -9,3 +9,5 @@ class NotificationGateway extends DefaultGateway
     protected string $table = 'notification';
     protected string $primaryKey = 'notification_id';
 }
+
+?>

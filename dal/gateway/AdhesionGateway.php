@@ -9,3 +9,5 @@ class AdhesionGateway extends DefaultGateway
     protected string $table = 'adhesion';
     protected string $primaryKey = 'adhesion_id';
 }
+
+?>

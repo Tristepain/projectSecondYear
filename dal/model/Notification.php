@@ -27,3 +27,5 @@ class Notification
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

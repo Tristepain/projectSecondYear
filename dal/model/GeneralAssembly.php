@@ -27,3 +27,5 @@ class GeneralAssembly
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

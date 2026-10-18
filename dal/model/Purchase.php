@@ -27,3 +27,5 @@ class Purchase
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

@@ -27,3 +27,5 @@ class Point
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

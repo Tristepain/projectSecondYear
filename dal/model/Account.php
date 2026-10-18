@@ -27,3 +27,5 @@ class Account
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

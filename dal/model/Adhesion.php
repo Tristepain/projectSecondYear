@@ -27,3 +27,5 @@ class Adhesion
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

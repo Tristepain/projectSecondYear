@@ -9,3 +9,5 @@ class ScheduleGateway extends DefaultGateway
     protected string $table = 'schedule';
     protected string $primaryKey = 'schedule_id';
 }
+
+?>

@@ -27,3 +27,5 @@ class Reservation
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

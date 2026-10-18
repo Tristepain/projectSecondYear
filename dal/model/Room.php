@@ -27,3 +27,5 @@ class Room
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>

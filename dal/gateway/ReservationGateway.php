@@ -9,3 +9,5 @@ class ReservationGateway extends DefaultGateway
     protected string $table = 'reservation';
     protected string $primaryKey = 'reservation_id';
 }
+
+?>

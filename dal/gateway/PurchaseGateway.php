@@ -9,3 +9,5 @@ class PurchaseGateway extends DefaultGateway
     protected string $table = 'purchase';
     protected string $primaryKey = 'purchase_id';
 }
+
+?>

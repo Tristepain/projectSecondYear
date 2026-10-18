@@ -27,3 +27,5 @@ class Report
         return $this->gateway->deleteByID($id);
     }
 }
+
+?>
