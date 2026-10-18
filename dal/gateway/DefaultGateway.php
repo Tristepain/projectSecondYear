@@ -17,10 +17,10 @@ abstract class DefaultGateway
     }
 
     /**
-     * Find an element with its ID
+     * Find an element with its ID.
      * 
-     * @param id It is the ID of the element that we are looking for
-     * @return array|false If the element is found, we return its row, else we return false
+     * @param int $id It is the ID of the element that we are looking for.
+     * @return array|false If the element is found, we return its row, else we return `false`.
      */
     public function findById(int $id): array|false
     {
@@ -36,9 +36,9 @@ abstract class DefaultGateway
     }
 
     /**
-     * Find all elements
+     * Find all elements.
      * 
-     * @return array|false We return all found elements
+     * @return array|false We return all found elements.
      */
     public function findAll(): array
     {
@@ -51,10 +51,10 @@ abstract class DefaultGateway
     }
 
     /**
-     * Delete an element with its ID
+     * Delete an element with its ID.
      * 
-     * @param id It is the ID of the element that we want to delete
-     * @return array|false If the element is deleted, we return true, else we return false
+     * @param int $id It is the ID of the element that we want to delete.
+     * @return array|false If the element is deleted, we return `true`, else we return `false`.
      */
     public function deleteById(int $id): bool
     {

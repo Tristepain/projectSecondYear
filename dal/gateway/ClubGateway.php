@@ -11,10 +11,10 @@ class ClubGateway extends DefaultGateway
     protected string $primaryKey = 'club_id';
 
     /**
-     * Create a new club
+     * Create a new club.
      * 
-     * @param name It is the name of the created row
-     * @return int It is the ID of the created row
+     * @param string $name It is the name of the created row.
+     * @return int It is the ID of the created row.
      */
     public function create(string $name): int
     {
@@ -32,11 +32,11 @@ class ClubGateway extends DefaultGateway
     }
 
     /**
-     * Change the name of a existing club
+     * Change the name of a existing club.
      * 
-     * @param id It is the ID of the club that we want to change the name
-     * @param name It is the new name of the club
-     * @return bool If the name has been updated we return true, else we return false
+     * @param int $id It is the ID of the club that we want to change the name.
+     * @param string $name It is the new name of the club.
+     * @return bool If the name has been updated we return `true`, else we return `false`.
      */
     public function updateName(int $id, string $name): bool
     {
@@ -55,10 +55,10 @@ class ClubGateway extends DefaultGateway
     }
 
     /**
-     * Find a club with its name
+     * Find a club with its name.
      * 
-     * @param name It is the name of the club that we are looking for
-     * @return array|false If the club is found, we return its row, else we return false
+     * @param string $name It is the name of the club that we are looking for.
+     * @return array|false If the club is found, we return its row, else we return `false`.
      */
     public function findByName(string $name): array|false
     {
