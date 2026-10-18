@@ -264,7 +264,7 @@
           </thead>
           <tbody id="inventory-rows" class="divide-y divide-line">
             {% for item in inventory %}
-                <tr data-name="{{ item.name }}" data-category="{{ item.category }} data-quantity{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
+                <tr data-name="{{ item.name }}" data-category="{{ item.category }}" data-quantity="{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
                     <td class="table-cell">
                         <p class="font-medium">{{ item.name }}</p>
                         <p class="text-xs text-ink/45">{{ item.category }}</p>
@@ -289,15 +289,15 @@
         <form id="item-form" class="mt-5 space-y-4" action="index.php?action=addItems" method="POST">
           <div>
             <label for="item-name" class="form-label">Nom de l'article</label>
-            <input id="item-name" type="text" name="name" placeholder="Ex. Craies bleues" required class="form-input">
+            <input id="item-name" type="text" name="name" placeholder="Ex. Craie bleue" required class="form-input">
           </div>
           <div>
             <label for="item-category" class="form-label">Catégorie</label>
-            <select id="item-category" name="category" class="form-input">
-              <option>Boules</option>
-              <option>Accessoires</option>
-              <option>Tapis</option>
-              <option>Tables</option>
+            <select id="item-category" name="category" class="form-input" required>
+                <option>Boules</option>
+                <option>Accessoires</option>
+                <option>Tapis</option>
+                <option>Tables</option>
             </select>
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -352,7 +352,7 @@
      * so they are hidden and disabled while an existing item is edited.
      */
     function setFormMode(mode) {
-      const { title, submitLabel, minQuantity } = FORM_MODES[mode];
+      const { title, submitLabel, minQuantity, category } = FORM_MODES[mode];
       const isEditing = mode === 'edit';
 
       document.getElementById('item-form-title').textContent = title;
@@ -387,7 +387,7 @@
       setFormMode('edit');
       document.getElementById('item-name').value = name;
       document.getElementById('item-category').value = category;
-      quantityInput.value = quantity;
+      document.getElementById('item-quantity').value = quantity;
       document.getElementById('item-minimum').value = minimum;
       highlightRow(row);
       itemForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

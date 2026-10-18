@@ -14,14 +14,12 @@ class AdminController {
 
         $inventory = $gateway->findAllItems();
 
-        echo $twig->render('inventory.html.twig', [
+        echo $twig->render('inventory.html', [
             "inventory" => $inventory
         ]);
     }
 
-    public function addItems(): void {
-        global $twig;
-
+    public function addItem(): void {
         $gateway = new InventoryGateway();
 
         $name = $_POST['name'];
@@ -31,16 +29,16 @@ class AdminController {
 
         $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
 
-        $inventory = $gateway->findAllItems();
+        $this->goToInventory();
+    }
 
-        echo $twig->render('inventory.html.twig', [
-            "inventory" => $inventory
-        ]);
+    public function updateItem(): void {
+        $gateway = new InventoryGateway();
+
+        $name = $_POST['id'];
     }
 
     public function deleteItem(): void {
-        global $twig;
-
         $gateway = new InventoryGateway();
 
         $id = $_GET['id'];

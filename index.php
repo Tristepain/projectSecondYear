@@ -13,8 +13,9 @@ $controller = new controllers\AdminController();
 $action = $_GET['action'] ?? 'goToInventory';
 
 match ($action) {
-    'goToInventory' => $controller->gotoInventoy(),
-    'addItems' => $controller->addItems(),
+    'goToInventory' => $controller->goToInventory(),
+    'addItem' => $controller->addItem(),
+    'updateItem' => $controller->updateItem(),
     'deleteItem' => $controller->deleteItem(),
     default => http_response_code(404),
 };
