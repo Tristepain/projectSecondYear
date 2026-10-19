@@ -1,4 +1,3 @@
-
 <?php
 
 declare(strict_types=1);
@@ -22,9 +21,9 @@ class Reservation
         return $this->gateway->findAll();
     }
 
-    public function deleteById(): bool
+    public function deleteById(int $id): bool
     {
-        return $this->gateway->deleteByID($id);
+        return $this->gateway->deleteById($id);
     }
 }
 
