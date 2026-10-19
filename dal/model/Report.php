@@ -1,4 +1,3 @@
-
 <?php
 
 declare(strict_types=1);
@@ -22,9 +21,14 @@ class Report
         return $this->gateway->findAll();
     }
 
-    public function deleteById(): bool
+    public function deleteById(int $id): bool
     {
-        return $this->gateway->deleteByID($id);
+        return $this->gateway->deleteById($id);
+    }
+
+    public function validate(int $id): bool
+    {
+        return $this->gateway->validate($id);
     }
 }
 
