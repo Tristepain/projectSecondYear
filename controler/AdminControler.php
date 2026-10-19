@@ -1,48 +1,76 @@
 <?php
 
-class AdminControler{
-    //ATTENTION: Classe de démo, elle ne sert que de démonstration du frontControler!
+declare(strict_types=1);
 
-    public static function getActions() {
+require_once __DIR__ . '/../dal/connection/Connection.php';
+require_once __DIR__ . '/../gateway/ReservationGateway.php';
+require_once __DIR__ . '/../model/Reservation.php';
+
+class AdminControler
+{
+    public static function getActions(): array
+    {
         return [
             "supprimerUser",
             "ajouterUser",
             "voirUser",
+            "voirReservations",
+            "supprimerReservation",
             "deconnecter"
-            ];
+        ];
     } 
 
-    public function  __construct(){
+    public function __construct()
+    {
         global $action, $params;
 
+        $connection = new Connection();
+        $reservationGateway = new ReservationGateway($connection);
+        $modelReservation = new Reservation($reservationGateway);
+
         $controName = "ADMIN";
-        switch($action){
+
+        switch ($action) {
+
+            // Actions de gestion des réservations
+            case "voirReservations":
+                $reservations = $modelReservation->findAll();
+                require(__DIR__ . "/../reservations.php");
+                break;
+
+            case "supprimerReservation":
+                $id = $_POST['id'] ?? ($_GET['id'] ?? null);
+                if ($id && is_numeric($id)) {
+                    $modelReservation->deleteById((int)$id);
+                }
+                header('Location: index.php?action=voirReservations');
+                exit();
+
             case "voirUser":
-                $action = $controName."__".$action;
-                require(__DIR__."/../viewDemo.php");
+                $action = $controName . "__" . $action;
+                require(__DIR__ . "/../viewDemo.php");
                 break;
 
             case "deconnecter":
-                $action = $controName."__".$action;
-                require(__DIR__."/../viewDemo.php");
+                $action = $controName . "__" . $action;
+                require(__DIR__ . "/../viewDemo.php");
                 break;
 
             case "supprimerUser":
-                $action = $controName."__".$action;
-                require(__DIR__."/../viewDemo.php");
+                $action = $controName . "__" . $action;
+                require(__DIR__ . "/../viewDemo.php");
                 break;
 
             case "ajouterUser":
-                $action = $controName."__".$action;
-                require(__DIR__."/../viewDemo.php");
+                $action = $controName . "__" . $action;
+                require(__DIR__ . "/../viewDemo.php");
                 break;
 
             default:
-                $action = $controName."__voirUser/";
-                require(__DIR__."/../viewDemo.php");
+                $action = $controName . "__voirUser/";
+                require(__DIR__ . "/../viewDemo.php");
                 break;
         }
-        
     }
 }
 ?>
