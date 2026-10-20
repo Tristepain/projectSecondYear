@@ -11,7 +11,7 @@ class AdhesionGateway
      * 
      * @return array|false If the adhesion is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM adhesion
             WHERE adhesion_id = :id";
@@ -27,7 +27,7 @@ class AdhesionGateway
      * 
      * @return array We return all found adhesions.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM adhesion
             ORDER BY adhesion_id DESC";
@@ -42,7 +42,7 @@ class AdhesionGateway
      * 
      * @return bool If the adhesion is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM adhesion
             WHERE adhesion_id = :id";

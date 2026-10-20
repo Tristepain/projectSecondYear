@@ -11,7 +11,7 @@ class ReservationGateway
      * 
      * @return array|false If the reservation is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM reservation
             WHERE reservation_id = :id";
@@ -27,7 +27,7 @@ class ReservationGateway
      * 
      * @return array We return all found reservations.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM reservation
             ORDER BY reservation_id DESC";
@@ -42,7 +42,7 @@ class ReservationGateway
      * 
      * @return bool If the reservation is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM reservation
             WHERE reservation_id = :id";

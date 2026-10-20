@@ -11,7 +11,7 @@ class GeneralAssemblyGateway
      * 
      * @return array|false If the general assembly is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM general_assembly
             WHERE general_assembly_id = :id";
@@ -27,7 +27,7 @@ class GeneralAssemblyGateway
      * 
      * @return array We return all found general assemblies.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM general_assembly
             ORDER BY general_assembly_id DESC";
@@ -42,7 +42,7 @@ class GeneralAssemblyGateway
      * 
      * @return bool If the element is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM general_assembly
             WHERE general_assembly_id = :id";

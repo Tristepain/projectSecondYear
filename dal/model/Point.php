@@ -1,31 +1,51 @@
-
 <?php
 
 declare(strict_types=1);
 
 class Point
 {
-    private PointGateway $gateway;
+    private int $id;
+    private int $number;
+    private int $xPosition;
+    private int $yPosition;
+    private int $roomId;
 
-    public function __construct(PointGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        int $number,
+        int $xPosition,
+        int $yPosition,
+        int $roomId
+    ) {
+        $this->id = $id;
+        $this->number = $number;
+        $this->xPosition = $xPosition;
+        $this->yPosition = $yPosition;
+        $this->roomId = $roomId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getNumber() : int
     {
-        return $this->gateway->findAll();
+        return $this->number;
     }
 
-    public function deleteById(): bool
+    public function getXPosition() : int
     {
-        return $this->gateway->deleteByID($id);
+        return $this->xPosition;
+    }
+
+    public function getYPosition() : int
+    {
+        return $this->yPosition;
+    }
+
+    public function getRoomId() : int
+    {
+        return $this->roomId;
     }
 }
-
-?>

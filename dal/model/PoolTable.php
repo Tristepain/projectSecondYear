@@ -1,31 +1,67 @@
-
 <?php
 
 declare(strict_types=1);
 
 class PoolTable
 {
-    private PoolTableGateway $gateway;
+    private int $id;
+    private int $number;
+    private ?string $style;
+    private int $xPosition;
+    private int $yPosition;
+    private int $rotation;
+    private int $roomId;
 
-    public function __construct(PoolTableGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        int $number,
+        ?string $style,
+        int $xPosition,
+        int $yPosition,
+        int $rotation,
+        int $roomId
+    ) {
+        $this->id = $id;
+        $this->number = $number;
+        $this->style = $style;
+        $this->xPosition = $xPosition;
+        $this->yPosition = $yPosition;
+        $this->rotation = $rotation;
+        $this->roomId = $roomId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getNumber() : int
     {
-        return $this->gateway->findAll();
+        return $this->number;
     }
 
-    public function deleteById(): bool
+    public function getStyle() : ?string
     {
-        return $this->gateway->deleteByID($id);
+        return $this->style;
+    }
+
+    public function getXPosition() : int
+    {
+        return $this->xPosition;
+    }
+
+    public function getYPosition() : int
+    {
+        return $this->yPosition;
+    }
+
+    public function getRotation() : int
+    {
+        return $this->rotation;
+    }
+
+    public function getRoomId() : int
+    {
+        return $this->roomId;
     }
 }
-
-?>

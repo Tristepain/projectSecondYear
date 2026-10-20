@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 class NonUserController extends DefaultController
 {
-    public static function getActions(): array
+    public static function getActions() : array
     {
         return [
             'login',

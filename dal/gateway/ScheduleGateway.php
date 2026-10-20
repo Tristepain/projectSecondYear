@@ -11,7 +11,7 @@ class ScheduleGateway
      * 
      * @return array|false If the schedule is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM schedule
             WHERE schedule_id = :id";
@@ -27,7 +27,7 @@ class ScheduleGateway
      * 
      * @return array We return all found schedules.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM schedule
             ORDER BY schedule_id DESC";
@@ -42,7 +42,7 @@ class ScheduleGateway
      * 
      * @return bool If the schedule is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM schedule
             WHERE schedule_id = :id";

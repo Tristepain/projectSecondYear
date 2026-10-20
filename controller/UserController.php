@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 class UserController extends DefaultController
 {
-    public static function getActions(): array
+    public static function getActions() : array
     {
         return [
             'logout',
@@ -111,7 +111,7 @@ class UserController extends DefaultController
         }
     }
 
-    private function viewMyAccount(): void
+    private function viewMyAccount() : void
     {
         $userId = $_SESSION['user_id'] ?? null;
         $user = null;
@@ -136,17 +136,17 @@ class UserController extends DefaultController
         require(__DIR__ . '/../view/profile.html');
     }
 
-    private function viewCalendar(): void
+    private function viewCalendar() : void
     {
         require(__DIR__ . '/../view/calendar.html');
     }
 
-    private function makeMyReservation(): void
+    private function makeMyReservation() : void
     {
         require(__DIR__ . '/../view/reservations.html');
     }
 
-    private function reportTableIssue(): void
+    private function reportTableIssue() : void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $description = trim($_POST['description'] ?? '');

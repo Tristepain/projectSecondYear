@@ -11,7 +11,7 @@ class PointGateway
      * 
      * @return array|false If the point is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM point
             WHERE point_id = :id";
@@ -27,7 +27,7 @@ class PointGateway
      * 
      * @return array We return all found points.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM point
             ORDER BY point_id DESC";
@@ -42,7 +42,7 @@ class PointGateway
      * 
      * @return bool If the point is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM point
             WHERE point_id = :id";

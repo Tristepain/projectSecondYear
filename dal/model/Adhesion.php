@@ -1,31 +1,59 @@
-
 <?php
 
 declare(strict_types=1);
 
 class Adhesion
 {
-    private AdhesionGateway $gateway;
+    private int $clubId;
+    private int $accountId;
+    private DateTimeImmutable $adhesionDate;
+    private ?string $adhesionForm; // !!! It's a BYTEA content
+    private ?string $adhesionFileName;
+    private string $state;
 
-    public function __construct(AdhesionGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $clubId,
+        int $accountId,
+        DateTimeImmutable $adhesionDate,
+        ?string $adhesionForm,
+        ?string $adhesionFileName,
+        string $state = 'pending'
+    ) {
+        $this->clubId = $clubId;
+        $this->accountId = $accountId;
+        $this->adhesionDate = $adhesionDate;
+        $this->adhesionForm = $adhesionForm;
+        $this->adhesionFileName = $adhesionFileName;
+        $this->state = $state;
     }
 
-    public function findById(int $id): array|false
+    public function getClubId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->clubId;
     }
 
-    public function findAll(): array
+    public function getAccountId() : int
     {
-        return $this->gateway->findAll();
+        return $this->accountId;
     }
 
-    public function deleteById(): bool
+    public function getAdhesionDate() : DateTimeImmutable
     {
-        return $this->gateway->deleteByID($id);
+        return $this->adhesionDate;
+    }
+
+    public function getAdhesionForm() : ?string
+    {
+        return $this->adhesionForm;
+    }
+
+    public function getAdhesionFileName() : ?string
+    {
+        return $this->adhesionFileName;
+    }
+
+    public function getState() : string
+    {
+        return $this->state;
     }
 }
-
-?>

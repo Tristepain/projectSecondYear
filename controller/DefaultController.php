@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 abstract class DefaultController
 {
-    private function logout(): void
+    private function logout() : void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];

@@ -4,27 +4,61 @@ declare(strict_types=1);
 
 class Stock
 {
-    private StockGateway $gateway;
+    private int $id;
+    private string $name;
+    private ?string $category;
+    private int $remainingQuantity;
+    private int $minimumQuantity;
+    private int $clubId;
 
-    public function __construct(StockGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        string $name,
+        ?string $category,
+        int $remainingQuantity,
+        int $minimumQuantity,
+        int $clubId
+    ) {
+        $this->id = $id;
+        $this->name = $name;
+        $this->category = $category;
+        $this->remainingQuantity = $remainingQuantity;
+        $this->minimumQuantity = $minimumQuantity;
+        $this->clubId = $clubId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getName() : string
     {
-        return $this->gateway->findAll();
+        return $this->name;
     }
 
-    public function deleteById(int $id): bool
+    public function getCategory() : ?string
     {
-        return $this->gateway->deleteById($id);
+        return $this->category;
+    }
+
+    public function getRemainingQuantity() : int
+    {
+        return $this->remainingQuantity;
+    }
+
+    public function getMinimumQuantity() : int
+    {
+        return $this->minimumQuantity;
+    }
+
+    public function getClubId() : int
+    {
+        return $this->clubId;
+    }
+
+    public function isLow() : bool
+    {
+        return $this->remainingQuantity <= $this->minimumQuantity;
     }
 }
-
-?>

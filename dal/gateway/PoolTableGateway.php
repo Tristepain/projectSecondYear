@@ -11,7 +11,7 @@ class PoolTableGateway
      * 
      * @return array|false If the pool table is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM pool_table
             WHERE pool_table_id = :id";
@@ -27,7 +27,7 @@ class PoolTableGateway
      * 
      * @return array We return all found pool tables.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM pool_table
             ORDER BY pool_table_id DESC";
@@ -42,7 +42,7 @@ class PoolTableGateway
      * 
      * @return bool If the pool table is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM pool_table
             WHERE pool_table_id = :id";

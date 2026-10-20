@@ -11,7 +11,7 @@ class NotificationGateway
      * 
      * @return array|false If the notification is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM notification
             WHERE notification_id = :id";
@@ -27,7 +27,7 @@ class NotificationGateway
      * 
      * @return array We return all found notifications.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM notification
             ORDER BY notification_id DESC";
@@ -42,7 +42,7 @@ class NotificationGateway
      * 
      * @return bool If the notification is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM notification
             WHERE notification_id = :id";

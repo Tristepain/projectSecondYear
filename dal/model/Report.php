@@ -4,32 +4,56 @@ declare(strict_types=1);
 
 class Report
 {
-    private ReportGateway $gateway;
+    private int $id;
+    private ?string $description;
+    private DateTimeImmutable $reportDate;
+    private string $state;
+    private int $poolTableId;
+    private int $accountId;
 
-    public function __construct(ReportGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        ?string $description,
+        DateTimeImmutable $reportDate,
+        string $state,
+        int $poolTableId,
+        int $accountId
+    ) {
+        $this->id = $id;
+        $this->description = $description;
+        $this->reportDate = $reportDate;
+        $this->state = $state;
+        $this->poolTableId = $poolTableId;
+        $this->accountId = $accountId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getDescription() : ?string
     {
-        return $this->gateway->findAll();
+        return $this->description;
     }
 
-    public function deleteById(int $id): bool
+    public function getReportDate() : DateTimeImmutable
     {
-        return $this->gateway->deleteById($id);
+        return $this->reportDate;
     }
 
-    public function resolveReport(int $id): bool
+    public function getState() : string
     {
-        return $this->gateway->resolve($id);
+        return $this->state;
+    }
+
+    public function getPoolTableId() : int
+    {
+        return $this->poolTableId;
+    }
+
+    public function getAccountId() : int
+    {
+        return $this->accountId;
     }
 }
-
-?>

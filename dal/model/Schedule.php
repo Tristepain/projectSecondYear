@@ -1,31 +1,51 @@
-
 <?php
 
 declare(strict_types=1);
 
 class Schedule
 {
-    private ScheduleGateway $gateway;
+    private int $id;
+    private int $dayOfWeek; // Between 0 and 6
+    private string $openTime; // Writen HH:MM:SS
+    private string $closeTime; // Writen HH:MM:SS
+    private int $roomId;
 
-    public function __construct(ScheduleGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        int $dayOfWeek,
+        string $openTime,
+        string $closeTime,
+        int $roomId
+    ) {
+        $this->id = $id;
+        $this->dayOfWeek = $dayOfWeek;
+        $this->openTime = $openTime;
+        $this->closeTime = $closeTime;
+        $this->roomId = $roomId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getDayOfWeek() : int
     {
-        return $this->gateway->findAll();
+        return $this->dayOfWeek;
     }
 
-    public function deleteById(): bool
+    public function getOpenTime() : string
     {
-        return $this->gateway->deleteByID($id);
+        return $this->openTime;
+    }
+
+    public function getCloseTime() : string
+    {
+        return $this->closeTime;
+    }
+
+    public function getRoomId() : int
+    {
+        return $this->roomId;
     }
 }
-
-?>

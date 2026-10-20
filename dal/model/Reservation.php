@@ -4,27 +4,56 @@ declare(strict_types=1);
 
 class Reservation
 {
-    private ReservationGateway $gateway;
+    private int $id;
+    private DateTimeImmutable $startDate;
+    private int $duration;
+    private bool $isTournament;
+    private int $poolTableId;
+    private int $accountId;
 
-    public function __construct(ReservationGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        DateTimeImmutable $startDate,
+        int $duration,
+        bool $isTournament,
+        int $poolTableId,
+        int $accountId
+    ) {
+        $this->id = $id;
+        $this->startDate = $startDate;
+        $this->duration = $duration;
+        $this->isTournament = $isTournament;
+        $this->poolTableId = $poolTableId;
+        $this->accountId = $accountId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getStartDate() : DateTimeImmutable
     {
-        return $this->gateway->findAll();
+        return $this->startDate;
     }
 
-    public function deleteById(int $id): bool
+    public function getDuration() : int
     {
-        return $this->gateway->deleteById($id);
+        return $this->duration;
+    }
+
+    public function isTournament() : bool
+    {
+        return $this->isTournament;
+    }
+
+    public function getPoolTableId() : int
+    {
+        return $this->poolTableId;
+    }
+
+    public function getAccountId() : int
+    {
+        return $this->accountId;
     }
 }
-
-?>

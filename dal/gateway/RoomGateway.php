@@ -11,7 +11,7 @@ class RoomGateway
      * 
      * @return array|false If the room is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM room
             WHERE room_id = :id";
@@ -27,7 +27,7 @@ class RoomGateway
      * 
      * @return array We return all found rooms.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM room
             ORDER BY room_id DESC";
@@ -42,7 +42,7 @@ class RoomGateway
      * 
      * @return bool If the room is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM room
             WHERE room_id = :id";

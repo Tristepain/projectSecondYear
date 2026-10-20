@@ -11,7 +11,7 @@ class PurchaseGateway
      * 
      * @return array|false If the purchase is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM purchase
             WHERE purchase_id = :id";
@@ -27,7 +27,7 @@ class PurchaseGateway
      * 
      * @return array We return all found purchases.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM purchase
             ORDER BY purchase_id DESC";
@@ -42,7 +42,7 @@ class PurchaseGateway
      * 
      * @return bool If the purchase is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM purchase
             WHERE purchase_id = :id";

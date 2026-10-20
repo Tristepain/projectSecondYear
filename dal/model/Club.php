@@ -1,46 +1,25 @@
-
 <?php
 
 declare(strict_types=1);
 
 class Club
 {
-    private ClubGateway $gateway;
+    private int $id;
+    private string $name;
 
-    public function __construct(ClubGateway $gateway)
+    public function __construct(int $id, string $name)
     {
-        $this->gateway = $gateway;
+        $this->id = $id;
+        $this->name = $name;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findByName(string $name): array|false
+    public function getName() : string
     {
-        return $this->gateway->findByName($name);
-    }
-
-    public function findAll(): array
-    {
-        return $this->gateway->findAll();
-    }
-
-    public function create(string $name): int
-    {
-        return $this->gateway->create($name);
-    }
-
-    public function deleteById(): bool
-    {
-        return $this->gateway->deleteByID($id);
-    }
-
-    public function updateName(int $id, string $name): bool
-    {
-        return $this->gateway->updateName($id, $name);
+        return $this->name;
     }
 }
-
-?>

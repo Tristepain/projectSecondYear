@@ -11,7 +11,7 @@ class StockGateway
      * 
      * @return array|false If the stock is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM stock
             WHERE stock_id = :id";
@@ -27,7 +27,7 @@ class StockGateway
      * 
      * @return array We return all found stocks.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM stock
             ORDER BY stock_id DESC";
@@ -42,7 +42,7 @@ class StockGateway
      * 
      * @return bool If the stock is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM stock
             WHERE stock_id = :id";

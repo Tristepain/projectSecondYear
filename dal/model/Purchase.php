@@ -1,31 +1,51 @@
-
 <?php
 
 declare(strict_types=1);
 
 class Purchase
 {
-    private PurchaseGateway $gateway;
+    private int $id;
+    private DateTimeImmutable $purchaseDate;
+    private int $quantity;
+    private string $price; // !!! It's a NUMERIC(10,2), so it is better to kept it as a string to avoid float rounding
+    private int $stockId;
 
-    public function __construct(PurchaseGateway $gateway)
-    {
-        $this->gateway = $gateway;
+    public function __construct(
+        int $id,
+        DateTimeImmutable $purchaseDate,
+        int $quantity,
+        string $price,
+        int $stockId
+    ) {
+        $this->id = $id;
+        $this->purchaseDate = $purchaseDate;
+        $this->quantity = $quantity;
+        $this->price = $price;
+        $this->stockId = $stockId;
     }
 
-    public function findById(int $id): array|false
+    public function getId() : int
     {
-        return $this->gateway->findById($id);
+        return $this->id;
     }
 
-    public function findAll(): array
+    public function getPurchaseDate() : DateTimeImmutable
     {
-        return $this->gateway->findAll();
+        return $this->purchaseDate;
     }
 
-    public function deleteById(): bool
+    public function getQuantity() : int
     {
-        return $this->gateway->deleteByID($id);
+        return $this->quantity;
+    }
+
+    public function getPrice() : string
+    {
+        return $this->price;
+    }
+
+    public function getStockId() : int
+    {
+        return $this->stockId;
     }
 }
-
-?>

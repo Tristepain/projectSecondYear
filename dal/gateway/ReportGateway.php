@@ -11,7 +11,7 @@ class ReportGateway
      * 
      * @return array|false If the report is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM report
             WHERE report_id = :id";
@@ -27,7 +27,7 @@ class ReportGateway
      * 
      * @return array We return all found reports.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM report
             ORDER BY report_id DESC";
@@ -42,7 +42,7 @@ class ReportGateway
      * 
      * @return bool If the report is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM report
             WHERE report_id = :id";
@@ -60,7 +60,7 @@ class ReportGateway
      * 
      * @return bool If the report is resolved, we return `true`, else we return `false`.
      */
-    public function resolve(int $id): bool
+    public function resolve(int $id) : bool
     {
         $query = "UPDATE report
             SET state = :state

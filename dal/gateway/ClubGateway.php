@@ -12,7 +12,7 @@ class ClubGateway
      * 
      * @return array|false If the club is found, we return its row, else we return `false`.
      */
-    public function findById(int $id): array|false
+    public function findById(int $id) : array|false
     {
         $query = "SELECT * FROM club
             WHERE club_id = :id";
@@ -28,7 +28,7 @@ class ClubGateway
      * 
      * @return array We return all found clubs.
      */
-    public function findAll(): array
+    public function findAll() : array
     {
         $query = "SELECT * FROM club
             ORDER BY club_id DESC";
@@ -43,7 +43,7 @@ class ClubGateway
      * 
      * @return bool If the element is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function deleteById(int $id) : bool
     {
         $query = "DELETE FROM club
             WHERE club_id = :id";
@@ -61,7 +61,7 @@ class ClubGateway
      * 
      * @return int It is the ID of the created row.
      */
-    public function create(string $name): int
+    public function create(string $name) : int
     {
         $sql = "INSERT INTO club (name)
             VALUES (:name)
@@ -82,7 +82,7 @@ class ClubGateway
      * 
      * @return bool If the name has been updated we return `true`, else we return `false`.
      */
-    public function updateName(int $id, string $name): bool
+    public function updateName(int $id, string $name) : bool
     {
         $sql = "UPDATE club
             SET name = :name
@@ -103,7 +103,7 @@ class ClubGateway
      * 
      * @return array|false If the club is found, we return its row, else we return `false`.
      */
-    public function findByName(string $name): array|false
+    public function findByName(string $name) : array|false
     {
         $sql = "SELECT *
             FROM club
