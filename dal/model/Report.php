@@ -26,9 +26,9 @@ class Report
         return $this->gateway->deleteById($id);
     }
 
-    public function validate(int $id): bool
+    public function resolveReport(int $id): bool
     {
-        return $this->gateway->validate($id);
+        return $this->gateway->resolve($id);
     }
 }
 

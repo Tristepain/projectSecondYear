@@ -2,12 +2,56 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/DefaultGateway.php';
-
-class AccountGateway extends DefaultGateway
+class AccountGateway
 {
-    protected string $table = 'account';
-    protected string $primaryKey = 'account_id';
+    /**
+     * Find an account with its ID.
+     * 
+     * @param int $id It is the ID of the account that we are looking for.
+     * 
+     * @return array|false If the account is found, we return its row, else we return `false`.
+     */
+    public function findById(int $id): array|false
+    {
+        $query = "SELECT * FROM account
+            WHERE account_id = :id";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch();
+    }
+
+    /**
+     * Find all accounts.
+     * 
+     * @return array We return all found accounts.
+     */
+    public function findAll(): array
+    {
+        $query = "SELECT * FROM account
+            ORDER BY account_id DESC";
+
+        return $this->db->query($query)->fetchAll();
+    }
+
+    /**
+     * Delete an account with its ID.
+     * 
+     * @param int $id It is the ID of the account that we want to delete.
+     * 
+     * @return bool If the account is deleted, we return `true`, else we return `false`.
+     */
+    public function deleteById(int $id): bool
+    {
+        $query = "DELETE FROM account
+            WHERE account_id = :id";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() > 0;
+    }
 
     /**
      * Create a new account.
@@ -71,9 +115,7 @@ class AccountGateway extends DefaultGateway
             'password_hash' => $passwordHash,
         ]);
 
-        $result = (int) $stmt->fetchColumn();
-
-        return $result;
+        return (int) $stmt->fetchColumn();
     }
 }
 

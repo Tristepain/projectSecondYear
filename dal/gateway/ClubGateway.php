@@ -3,12 +3,56 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/DefaultGateway.php';
-
-class ClubGateway extends DefaultGateway
+class ClubGateway
 {
-    protected string $table = 'club';
-    protected string $primaryKey = 'club_id';
+    /**
+     * Find a club with its ID.
+     * 
+     * @param int $id It is the ID of the club that we are looking for.
+     * 
+     * @return array|false If the club is found, we return its row, else we return `false`.
+     */
+    public function findById(int $id): array|false
+    {
+        $query = "SELECT * FROM club
+            WHERE club_id = :id";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch();
+    }
+
+    /**
+     * Find all clubs.
+     * 
+     * @return array We return all found clubs.
+     */
+    public function findAll(): array
+    {
+        $query = "SELECT * FROM club
+            ORDER BY club_id DESC";
+
+        return $this->db->query($query)->fetchAll();
+    }
+
+    /**
+     * Delete an element with its ID.
+     * 
+     * @param int $id It is the ID of the element that we want to delete.
+     * 
+     * @return bool If the element is deleted, we return `true`, else we return `false`.
+     */
+    public function deleteById(int $id): bool
+    {
+        $query = "DELETE FROM club
+            WHERE club_id = :id";
+
+        $stmt = $this->db->prepare($query);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->rowCount() > 0;
+    }
 
     /**
      * Create a new club.
@@ -20,16 +64,14 @@ class ClubGateway extends DefaultGateway
     public function create(string $name): int
     {
         $sql = "INSERT INTO club (name)
-                VALUES (:name)
-                RETURNING club_id";
+            VALUES (:name)
+            RETURNING club_id";
 
         $stmt = $this->execute($sql, [
             'name' => trim($name),
         ]);
 
-        $result = (int) $stmt->fetchColumn();
-
-        return $result;
+        return (int) $stmt->fetchColumn();
     }
 
     /**
@@ -43,17 +85,15 @@ class ClubGateway extends DefaultGateway
     public function updateName(int $id, string $name): bool
     {
         $sql = "UPDATE club
-                SET name = :name
-                WHERE club_id = :id";
+            SET name = :name
+            WHERE club_id = :id";
 
         $stmt = $this->execute($sql, [
             'name' => trim($name),
             'id' => $id,
         ]);
 
-        $result = $stmt->rowCount() > 0;
-
-        return $result;
+        return $stmt->rowCount() > 0;
     }
 
     /**
@@ -66,15 +106,13 @@ class ClubGateway extends DefaultGateway
     public function findByName(string $name): array|false
     {
         $sql = "SELECT *
-                FROM club
-                WHERE name LIKE :name
-                ORDER BY name";
+            FROM club
+            WHERE name LIKE :name
+            ORDER BY name";
 
-        $result = $this->execute($sql, [
+        return $this->execute($sql, [
             'name' => '%' . trim($name) . '%',
         ])->fetchAll();
-
-        return $result;
     }
 }
 
