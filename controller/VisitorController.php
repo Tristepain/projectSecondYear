@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-class NonUserController extends DefaultController
+class VisitorController
 {
     public static function getActions() : array
     {
