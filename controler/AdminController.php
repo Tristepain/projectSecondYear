@@ -6,7 +6,7 @@ require_once __DIR__ . '/../dal/connection/Connection.php';
 require_once __DIR__ . '/../gateway/ReservationGateway.php';
 require_once __DIR__ . '/../model/Reservation.php';
 
-class AdminControler
+class AdminController
 {
     public static function getActions(): array
     {

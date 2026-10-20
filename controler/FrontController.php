@@ -1,13 +1,13 @@
 <?php
-require_once(__DIR__."/AdminControler.php");
-require_once(__DIR__."/UserControler.php");
-require_once(__DIR__."/VisitorControler.php");
+require_once(__DIR__."/AdminController.php");
+require_once(__DIR__."/UserController.php");
+require_once(__DIR__."/VisitorController.php");
 
 require_once(__DIR__."/../model/MdlAdmin.php");
 require_once(__DIR__."/../model/MdlUser.php");
 require_once(__DIR__."/../model/MdlVisitor.php");
 
-class FrontControler
+class FrontController
 {
 
     private $match;
@@ -17,9 +17,9 @@ class FrontControler
         global $rep, $vues, $router, $action, $params;
 
         //Déclaration des actions possibles pour chaque rôle
-        $listeAction_Admin = AdminControler::getActions();
-        $listeAction_User = UserControler::getActions();
-        $listeAction_Visitor = VisitorControler::getActions();
+        $listeAction_Admin = AdminController::getActions();
+        $listeAction_User = UserController::getActions();
+        $listeAction_Visitor = VisitorController::getActions();
 
 
 
@@ -108,7 +108,7 @@ class FrontControler
                     }
                     else
                     {
-                        $admin = new AdminControler();
+                        $admin = new AdminController();
                     }
                     
                 }
@@ -127,7 +127,7 @@ class FrontControler
                     }
                     else
                     {
-                        $user = new UserControler();
+                        $user = new UserController();
                     }
                 }
                 break;
@@ -146,7 +146,7 @@ class FrontControler
                     }
                     else
                     {
-                        $user = new VisitorControler();
+                        $user = new VisitorController();
                     }
                 }
                 break;

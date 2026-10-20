@@ -1,32 +1,32 @@
 <?php
 
-class UserControler{
-    //ATTENTION: Classe de démo, elle ne sert que de démonstration du frontControler!
+class VisitorController{
+    //ATTENTION: Classe de démo, elle ne sert que de démonstration du frontController!
 
     public static function getActions() {
         return [
             "voirUser",
-            "deconnecter"
+            "connecter"
             ];
     } 
 
     public function  __construct(){
         global $action, $params;
 
-        $controName = "User";
+        $controName = "VISITOR";
         switch($action){
             case "voirUser":
                 $action = $controName."__".$action;
                 require(__DIR__."/../viewDemo.php");
                 break;
 
-            case "deconnecter":
+            case "connecter":
                 $action = $controName."__".$action;
                 require(__DIR__."/../viewDemo.php");
                 break;
 
             default:
-                $action = $controName."__voirUser/";
+                $action = $controName."__connecter/";
                 require(__DIR__."/../viewDemo.php");
                 break;
         }
