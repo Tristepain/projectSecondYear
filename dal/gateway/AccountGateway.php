@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../config/database.php';
+
 class AccountGateway
 {
+    private PDO $db;
+
+    public function __construct()
+    {
+        $this->db = Database::getConnection();
+    }
+
     /**
      * Find an account with its ID.
      * 

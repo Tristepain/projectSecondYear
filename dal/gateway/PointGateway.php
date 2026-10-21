@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../config/database.php';
+
 class PointGateway
 {
+    private PDO $db;
+
+    public function __construct()
+    {
+        $this->db = Database::getConnection();
+    }
+
     /**
      * Find a point with its ID.
      * 
