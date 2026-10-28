@@ -4,6 +4,7 @@ namespace controllers;
 
 use gateways\InventoryGateway;
 use gateways\UserGateway;
+use gateways\RoomGateway;
 
 class AdminController {
     public function __construct() {}
@@ -29,6 +30,18 @@ class AdminController {
 
         echo $twig->render('inventory.html', [
             "inventory" => $inventory
+        ]);
+    }
+
+    public function goToRoom(): void {
+        global $twig;
+
+        $gateway = new RoomGateway();
+
+        $rooms = $gateway->findAllTables();
+
+        echo $twig->render('rooms.html', [
+            "rooms" => $rooms
         ]);
     }
 
@@ -148,5 +161,28 @@ class AdminController {
     {}
 
     public function RemoveSalle() //Victor
-    {}
+    {
+        $this->requireAdmin();
+
+        $gateway = new RoomGateway();
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id !== null && $id !== false) {
+            try {
+                $deleted = $gateway->delete($id);
+            } catch (\PDOException $e) {
+                // Contrainte de clé étrangère : tables ou réservations encore rattachées
+                $deleted = false;
+            }
+
+            if (!$deleted) {
+                http_response_code(409);
+                echo 'Impossible de supprimer cette salle : des tables ou des réservations y sont encore rattachées.';
+                exit;
+            }
+        }
+
+        $this->goToSalle();
+    }
 }

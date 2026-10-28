@@ -49,6 +49,14 @@ class RoomGateway
         ));
     }
 
+    public function findAllTables(): array {
+        $query = "SELECT * FROM Table";
+
+        $this->connection->executeQuery($query);
+
+        return $this->connection->getResults();
+    }
+
     public function findById(int $id) : array
     {
         $query = 'SELECT * FROM Room WHERE id = :id';
