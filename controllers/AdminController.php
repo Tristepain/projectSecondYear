@@ -33,7 +33,7 @@ class AdminController {
         ]);
     }
 
-    public function goToRoom(): void {
+    /* public function goToRoom(): void {
         global $twig;
 
         $gateway = new RoomGateway();
@@ -41,6 +41,21 @@ class AdminController {
         $rooms = $gateway->findAllTables();
 
         echo $twig->render('rooms.html', [
+            "rooms" => $rooms
+        ]);
+    } */
+
+    public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
+        global $twig;
+
+        require_once __DIR__ . '/../modeles/room.php';
+
+        // En attendant la BDD, on simule des salles en dur :
+        $rooms = [
+            new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
+            new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
+        ];
+        echo $twig->render('room.html', [
             "rooms" => $rooms
         ]);
     }
@@ -162,7 +177,7 @@ class AdminController {
 
     public function RemoveSalle() //Victor
     {
-        $this->requireAdmin();
+        //$this->requireAdmin();
 
         $gateway = new RoomGateway();
 
@@ -183,6 +198,6 @@ class AdminController {
             }
         }
 
-        $this->goToSalle();
+        $this->goToRoom();
     }
 }
