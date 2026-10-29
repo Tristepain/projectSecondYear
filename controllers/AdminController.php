@@ -49,7 +49,7 @@ class AdminController extends UserController {
         return $adminActions;
     }
 
-    public function ___construct() {
+    public function __construct() {
         global $action;
         switch ($action) {
             // --- Navigation vers les pages ---
