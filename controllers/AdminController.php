@@ -7,7 +7,140 @@ use gateways\UserGateway;
 use gateways\RoomGateway;
 
 class AdminController extends UserController {
-    public function __construct() {}
+
+     public static function getActions(): array {
+        $adminActions = [
+            'goToInventory',        
+            'goToRoom',             
+            'goToAdherents',        
+            'goToSignalements',    
+            'goToReservations',     
+         
+            'drawSalle',           
+            'createSalle',        
+            'updateSalle',          
+            'RemoveSalle',          
+            'removeSalle',         
+            'addTable',             
+            'updateTable',          
+            'removeTable',          
+            
+            'validateAdherent',     
+            'removeAdherent',      
+            'updateDroitsUser',     
+            'deleteUser',           
+            
+            'addItem',              
+            'updateItem',           
+            'deleteItem',           
+            
+            'getSignalement',       
+            'validateSignalement',  
+            'removeSignalement',    
+      
+            'getReservation',       
+            'removeReservation',    
+            'deleteAG',             
+        ];
+        
+        if (is_callable('parent::getActions')) {
+            return array_merge(parent::getActions(), $adminActions);
+        }
+        return $adminActions;
+    }
+
+    public function ___construct() {
+        global $action;
+        switch ($action) {
+            // --- Navigation vers les pages ---
+            case 'goToInventory':
+                $this->goToInventory();
+                break;
+            case 'goToRoom':
+                $this->goToRoom();
+                break;
+            case 'goToAdherents':
+                $this->goToAdherents();
+                break;
+            case 'goToSignalements':
+                $this->goToSignalements();
+                break;
+            case 'goToReservations':
+                $this->goToReservations();
+                break;
+
+            case 'createSalle':
+            case 'drawSalle':
+                $this->drawSalle();
+                break;
+            case 'updateSalle':
+                $this->updateSalle();
+                break;
+            case 'removeSalle':
+            case 'RemoveSalle':
+                $this->RemoveSalle();
+                break;
+            case 'addTable':
+                $this->addTable();
+                break;
+            case 'updateTable':
+                $this->updateTable();
+                break;
+            case 'removeTable':
+                $this->removeTable();
+                break;
+
+            case 'validateAdherent':
+                $this->validateAdherent();
+                break;
+            case 'removeAdherent':
+                $this->removeAdherent();
+                break;
+            case 'updateDroitsUser':
+                $this->updateDroitsUser();
+                break;
+            case 'deleteUser':
+                $this->deleteUser();
+                break;
+            // --- Inventaire (Maxime) ---
+            case 'addItem':
+                $this->addItem();
+                break;
+            case 'updateItem':
+                $this->updateItem();
+                break;
+            case 'deleteItem':
+                $this->deleteItem();
+                break;
+            // --- Signalements (Maxime) ---
+            case 'getSignalement':
+                $this->getSignalement();
+                break;
+            case 'validateSignalement':
+                $this->validateSignalement();
+                break;
+            case 'removeSignalement':
+                $this->removeSignalement();
+                break;
+            // --- Réservations & AG ---
+            case 'getReservation':
+                $this->getReservation();
+                break;
+            case 'removeReservation':
+                $this->removeReservation();
+                break;
+            case 'deleteAG':
+                $this->deleteAG();
+                break;
+            default:
+                if ($action === null || $action === '') {
+                    $this->goToRoom();
+                } else {
+                    parent::__construct();
+                }
+                break;
+        }
+    }
 
     /** Bloque l'accès si l'utilisateur connecté n'est pas admin. */
     private function requireAdmin(): void {
