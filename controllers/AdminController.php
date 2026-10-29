@@ -6,7 +6,7 @@ use gateways\InventoryGateway;
 use gateways\UserGateway;
 use gateways\RoomGateway;
 
-class AdminController {
+class AdminController extends UserController {
     public function __construct() {}
 
     /** Bloque l'accès si l'utilisateur connecté n'est pas admin. */
