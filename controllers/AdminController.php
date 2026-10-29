@@ -305,7 +305,7 @@ class AdminController extends UserController {
     public function drawSalle() //Victor
     {}
 
-    public function updateSalle() //Houari
+    public function updateSalle() //Victor
     {}
 
     public function RemoveSalle() //Victor
