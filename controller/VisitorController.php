@@ -29,20 +29,23 @@ class VisitorController
 
         try {
             switch ($action) {
-                case 'login':
-                    $this->login();
-                    break;
 
-                case 'signup':
-                    $this->signup();
-                    break;
-                
+                // Navigation
                 case 'view-login-page':
                     $this->viewLoginPage();
                     break;
                 
                 case 'view-signup-page':
                     $this->viewSignupPage();
+                    break;
+                
+                // Authentification
+                case 'login':
+                    $this->login();
+                    break;
+
+                case 'signup':
+                    $this->signup();
                     break;
 
                 default:
