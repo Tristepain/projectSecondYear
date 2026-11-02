@@ -1,15 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace controllers;
 
-use gateways\InventoryGateway;
-use gateways\UserGateway;
-use gateways\RoomGateway;
-
-class AdminController {
-
-     public static function getActions(): array {
-        $adminActions = [
+class AdminController extends UserController
+{
+    public static function getActions(): array
+    {
+        return [
             'goToInventory',
             'goToRoom',
             'goToAdherents',
@@ -42,15 +41,17 @@ class AdminController {
             'removeReservation',
             'deleteAG',
         ];
-
-        // if (is_callable('parent::getActions')) {
-        //     return array_merge(parent::getActions(), $adminActions);
-        // }
-        return $adminActions;
     }
 
-    public function __construct() {
-        $action = $_GET['action'];
+    public function __construct()
+    {
+        global $action, $errors;
+
+        $errors = $errors ?? [];
+
+        if ($action === null || $action === '') {
+            $action = 'view-room';
+        }
 
         switch ($action) {
             // --- Navigation vers les pages ---
@@ -137,9 +138,6 @@ class AdminController {
                 if ($action === null || $action === '') {
                     $this->goToRoom();
                 }
-                // else {
-                //     parent::__construct();
-                // }
                 break;
         }
     }
@@ -345,3 +343,5 @@ class AdminController {
         $this->goToRoom();
     }
 }
+
+?>

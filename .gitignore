@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # --- Composer ---
 /vendor/
 
@@ -24,3 +25,18 @@ out/
 
 # --- VS Code (au cas où) ---
 .vscode/
+=======
+# Env files
+.env
+
+# Generated files
+.phpunit.result.cache
+.phpunit.cache
+
+# PHPUnit
+/app/phpunit.xml
+/phpunit.xml
+
+# Build data
+/build/
+>>>>>>> 11-UserController
