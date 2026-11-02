@@ -3,6 +3,7 @@
 namespace controllers;
 
 use gateways\InventoryGateway;
+use gateways\ReportGateway;
 use gateways\UserGateway;
 use gateways\RoomGateway;
 
@@ -114,8 +115,11 @@ class AdminController {
                 $this->deleteItem();
                 break;
             // --- Signalements (Maxime) ---
-            case 'getSignalement':
-                $this->getSignalement();
+            case 'goToSignalement':
+                $this->goToSignalements();
+                break;
+            case 'changeReportState':
+                $this->changeReportState();
                 break;
             case 'validateSignalement':
                 $this->validateSignalement();
@@ -283,14 +287,50 @@ class AdminController {
         $this->goToAdherents();
     }
 
-    public function goToSignalements() //Maxime
-    {}
+    public function goToSignalements() {
+        global $twig, $basePath;
 
-    public function removeSignalement() //à voir si on la laisse ou pas //Maxime
-    {}
+        $gateway = new ReportGateway();
+        $reports = $gateway->findAllReports();
 
-    public function validateSignalement() //valider que le singlament a été réglé //Maxime
-    {}
+        echo $twig->render('reports.html', [
+            'reports' => $reports,
+            'basePath' => $basePath
+        ]);
+    }
+
+    public function changeReportState() {
+        $gateway = new ReportGateway();
+
+        $id = $_GET['id'] ?? null;
+        // $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        $state = $_GET['state'] ?? null;
+
+        $gateway->updateReportState($id, $state);
+
+        $this->goToSignalements();
+    }
+
+    public function removeSignalement() {
+        $gateway = new ReportGateway();
+
+        $id = $_GET['report_id'] ?? null;
+
+        $gateway->removeReport($id);
+
+        $this->goToSignalements();
+    }
+
+    public function validateSignalement() {
+        $gateway = new ReportGateway();
+
+        $id = $_GET['report_id'] ?? null;
+
+        $gateway->validateReport($id);
+
+        $this->goToSignalements();
+    }
 
     public function getSignalement() //Maxime
     {}
