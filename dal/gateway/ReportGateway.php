@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../config/database.php';
-
 class ReportGateway
 {
-    private PDO $db;
+    private Connection $co;
 
     public function __construct()
     {
-        $this->db = Database::getConnection();
+        $this->co = new Connection();
     }
 
     /**
@@ -18,17 +16,16 @@ class ReportGateway
      * 
      * @param int $id It is the ID of the report that we are looking for.
      * 
-     * @return array|false If the report is found, we return its row, else we return `false`.
+     * @return array We return the found row, otherwise an empty array.
      */
-    public function findById(int $id) : array|false
+    public function findById(int $id) : array
     {
         $query = "SELECT * FROM report
             WHERE report_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute(['id' => $id]);
+        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
 
-        return $stmt->fetch();
+        return $this->co->getResults();
     }
 
     /**
@@ -41,7 +38,9 @@ class ReportGateway
         $query = "SELECT * FROM report
             ORDER BY report_id DESC";
 
-        return $this->db->query($query)->fetchAll();
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
     }
 
     /**
@@ -56,10 +55,7 @@ class ReportGateway
         $query = "DELETE FROM report
             WHERE report_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute(['id' => $id]);
-
-        return $stmt->rowCount() > 0;
+        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**
@@ -75,13 +71,10 @@ class ReportGateway
             SET state = :state
             WHERE report_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute($query, [
+        return $this->co->executeQuery($query, [
             ':state' => ['resolved', PDO::PARAM_STR],
-            ':id'    => [$id, PDO::PARAM_INT]
+            ':id'    => [$id, PDO::PARAM_INT],
         ]);
-
-        return $stmt->rowCount() > 0;
     }
 }
 

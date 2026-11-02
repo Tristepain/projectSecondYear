@@ -16,6 +16,7 @@ class Connection extends PDO {
 	 * 
 	 * @param string $query
 	 * @param array $parameters
+	 * 
 	 * @return bool Returns `true` on success, `false` otherwise.
 	 */
 	public function executeQuery(string $query, array $parameters = []) : bool
@@ -29,6 +30,11 @@ class Connection extends PDO {
 		return $this->stmt->execute();
 	}
 
+	/**
+	 * Returns the results of the SQL query.
+	 * 
+	 * @return array Returns all rows returned by the SQL query.
+	 */
 	public function getResults() : array
 	{
 		return $this->stmt->fetchAll();

@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../config/database.php';
-
 class AccountGateway
 {
     private Connection $co;
@@ -18,14 +16,14 @@ class AccountGateway
      * 
      * @param int $id It is the ID of the account that we are looking for.
      * 
-     * @return array We return its row
+     * @return array We return the found row, otherwise an empty array.
      */
     public function findById(int $id) : array
     {
         $query = "SELECT * FROM account
             WHERE account_id = :id";
 
-        $this->co->executeQuery($query);
+        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
 
         return $this->co->getResults();
     }
@@ -57,7 +55,7 @@ class AccountGateway
         $query = "DELETE FROM account
             WHERE account_id = :id";
 
-        return $this->co->executeQuery($query, [':id' => [$id, ]]);
+        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**
@@ -76,7 +74,7 @@ class AccountGateway
      * @param bool $isAdmin Whether the account is an administrator.
      * @param bool $isTournament Whether the account has tournament access.
      *
-     * @return int ID of the created account.
+     * @return bool If the account is created, we return `true`, else we return `false`.
      */
     public function create(
         string $firstName,
@@ -91,8 +89,8 @@ class AccountGateway
         bool $isEmail = true,
         bool $isAdmin = false,
         bool $isTournament = true
-    ) : int {
-        $sql = "INSERT INTO ACCOUNT (
+    ) : bool {
+        $query = "INSERT INTO account (
                     first_name,
                     last_name,
                     birth_date,
@@ -119,25 +117,22 @@ class AccountGateway
                     :is_email,
                     :is_admin,
                     :is_tournament
-                )
-                RETURNING account_id";
+                )";
 
-        $stmt = $this->execute($sql, [
-            'first_name'    => trim($firstName),
-            'last_name'     => trim($lastName),
-            'birth_date'    => $birthDate?->format('Y-m-d'),
-            'street'        => $street !== null ? trim($street) : null,
-            'city'          => $city !== null ? trim($city) : null,
-            'postal_code'   => $postalCode !== null ? trim($postalCode) : null,
-            'phone_number'  => $phoneNumber !== null ? trim($phoneNumber) : null,
-            'email'         => trim($email),
-            'password_hash' => $passwordHash,
-            'is_email'      => $isEmail,
-            'is_admin'      => $isAdmin,
-            'is_tournament' => $isTournament,
+        return $this->co->executeQuery($query, [
+            ':first_name'    => [trim($firstName), PDO::PARAM_STR],
+            ':last_name'     => [trim($lastName), PDO::PARAM_STR],
+            ':birth_date'    => [$birthDate?->format('Y-m-d'), $birthDate === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':street'        => [$street !== null ? trim($street) : null, $street === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':city'          => [$city !== null ? trim($city) : null, $city === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':postal_code'   => [$postalCode !== null ? trim($postalCode) : null, $postalCode === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':phone_number'  => [$phoneNumber !== null ? trim($phoneNumber) : null, $phoneNumber === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':email'         => [trim($email), PDO::PARAM_STR],
+            ':password_hash' => [$passwordHash, PDO::PARAM_STR],
+            ':is_email'      => [$isEmail, PDO::PARAM_BOOL],
+            ':is_admin'      => [$isAdmin, PDO::PARAM_BOOL],
+            ':is_tournament' => [$isTournament, PDO::PARAM_BOOL],
         ]);
-
-        return (int) $stmt->fetchColumn();
     }
 }
 

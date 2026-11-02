@@ -14,7 +14,7 @@ class Notification
         int $id,
         ?string $description,
         DateTimeImmutable $notificationDate,
-        string $isRead = false,
+        bool $isRead = false,
         int $accountId
     ) {
         $this->id = $id;

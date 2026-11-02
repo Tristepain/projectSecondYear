@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../config/database.php';
-
 class ClubGateway
 {
-    private PDO $db;
+    private Connection $co;
 
     public function __construct()
     {
-        $this->db = Database::getConnection();
+        $this->co = new Connection();
     }
 
     /**
@@ -18,17 +16,34 @@ class ClubGateway
      * 
      * @param int $id It is the ID of the club that we are looking for.
      * 
-     * @return array|false If the club is found, we return its row, else we return `false`.
+     * @return array We return the found row, otherwise an empty array.
      */
-    public function findById(int $id) : array|false
+    public function findById(int $id) : array
     {
         $query = "SELECT * FROM club
             WHERE club_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute(['id' => $id]);
+        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
 
-        return $stmt->fetch();
+        return $this->co->getResults();
+    }
+
+    /**
+     * Find a club with its name.
+     * 
+     * @param string $name It is the name of the club that we are looking for.
+     * 
+     * @return array We return the found row, otherwise an empty array.
+     */
+    public function findByName(string $name) : array
+    {
+        $query = "SELECT * FROM club
+            WHERE name LIKE :name
+            ORDER BY name";
+
+        $this->co->executeQuery($query, [':name' => [$name, PDO::PARAM_STR]]);
+
+        return $this->co->getResults();
     }
 
     /**
@@ -41,7 +56,9 @@ class ClubGateway
         $query = "SELECT * FROM club
             ORDER BY club_id DESC";
 
-        return $this->db->query($query)->fetchAll();
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
     }
 
     /**
@@ -56,10 +73,7 @@ class ClubGateway
         $query = "DELETE FROM club
             WHERE club_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute(['id' => $id]);
-
-        return $stmt->rowCount() > 0;
+        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**
@@ -67,19 +81,14 @@ class ClubGateway
      * 
      * @param string $name It is the name of the created row.
      * 
-     * @return int It is the ID of the created row.
+     * @return bool It is the ID of the created row.
      */
-    public function create(string $name) : int
+    public function create(string $name) : bool
     {
-        $sql = "INSERT INTO club (name)
-            VALUES (:name)
-            RETURNING club_id";
+        $query = "INSERT INTO club (name)
+            VALUES (:name)";
 
-        $stmt = $this->execute($sql, [
-            'name' => trim($name),
-        ]);
-
-        return (int) $stmt->fetchColumn();
+        return $this->co->executeQuery($query, [':name' => [$name, PDO::PARAM_STR]]);
     }
 
     /**
@@ -92,35 +101,14 @@ class ClubGateway
      */
     public function updateName(int $id, string $name) : bool
     {
-        $sql = "UPDATE club
+        $query = "UPDATE club
             SET name = :name
             WHERE club_id = :id";
 
-        $stmt = $this->execute($sql, [
-            'name' => trim($name),
-            'id' => $id,
+        return $this->co->executeQuery($query, [
+            ':id'   => [$id, PDO::PARAM_INT],
+            ':name' => [$name, PDO::PARAM_STR],
         ]);
-
-        return $stmt->rowCount() > 0;
-    }
-
-    /**
-     * Find a club with its name.
-     * 
-     * @param string $name It is the name of the club that we are looking for.
-     * 
-     * @return array|false If the club is found, we return its row, else we return `false`.
-     */
-    public function findByName(string $name) : array|false
-    {
-        $sql = "SELECT *
-            FROM club
-            WHERE name LIKE :name
-            ORDER BY name";
-
-        return $this->execute($sql, [
-            'name' => '%' . trim($name) . '%',
-        ])->fetchAll();
     }
 }
 
