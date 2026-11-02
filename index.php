@@ -1,31 +1,35 @@
 <?php
 
+require_once __DIR__ . '/modeles/room.php';
+session_start();
+
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/config/config.php';
 
 $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/templates/views');
 $twig = new \Twig\Environment($loader, [
-    'cache' => False,
+    'cache' => false,
 ]);
 
-$controller = new controllers\AdminController();
+// Action par défaut
+$action = $_GET['action'] ?? 'goToRoom';
 
-$action = $_GET['action'] ?? 'goToInventory';
-
+// Vérification des routes : on garde toutes les fonctionnalités de l'équipe !
 match ($action) {
-    'goToInventory' => $controller->goToInventory(),
-    'addItem' => $controller->addItem(),
-    'updateItem' => $controller->updateItem(),
-    'deleteItem' => $controller->deleteItem(),
+    // Gestion de l'inventaire
+    'goToInventory',
+    'addItem',
+    'updateItem',
+    'deleteItem',
 
-    // Gestion des salles (Victor)
-    'goToRoom' => $controller->goToRoom(),
-    'RemoveSalle' => $controller->RemoveSalle(),
+    // Gestion des salles
+    'goToRoom',
+    'RemoveSalle',
 
-    // Gestion des adhérents (Victor)
-    'goToAdherents' => $controller->goToAdherents(),
-    'validateAdherent' => $controller->validateAdherent(),
-    'removeAdherent' => $controller->removeAdherent(),
+    'goToAdherents',
+    'validateAdherent',
+    'removeAdherent' => new controllers\AdminController(),
 
+    // Route inconnue
     default => http_response_code(404),
 };
