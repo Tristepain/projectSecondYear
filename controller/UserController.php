@@ -57,14 +57,29 @@ class UserController
 
         try {
             switch ($action) {
-                case 'logout':
-                    $this->logout();
+
+                // Navigation
+                case 'view-reservation':
+                    $this->viewReservation();
                     break;
 
                 case 'view-room':
                     $this->viewRoom();
                     break;
 
+                case 'view-calendar':
+                    $this->viewCalendar();
+                    break;
+
+                case 'view-event':
+                    $this->viewEvent();
+                    break;
+
+                case 'view-profile':
+                    $this->viewProfile();
+                    break;
+
+                // Reservation
                 case 'make-my-reservation':
                     $this->makeMyReservation();
                     break;
@@ -73,10 +88,12 @@ class UserController
                     $this->cancelMyReservation();
                     break;
 
+                // Report
                 case 'report-table-issue':
                     $this->reportTableIssue();
                     break;
 
+                // Tournament
                 case 'create-my-tournament':
                     $this->createMyTournament();
                     break;
@@ -85,14 +102,17 @@ class UserController
                     $this->cancelMyTournament();
                     break;
 
+                // Table
                 case 'get-table-data':
                     $this->getTableData();
                     break;
 
-                case 'view-calendar':
-                    $this->viewCalendar();
+                // Calendar
+                case 'view-calendar-data':
+                    $this->viewCalendarData();
                     break;
 
+                // Account
                 case 'view-my-account':
                     $this->viewMyAccount();
                     break;
@@ -105,16 +125,18 @@ class UserController
                     $this->deleteMyAccount();
                     break;
 
+                // Notification
                 case 'get-notification-data':
                     $this->getNotificationData();
                     break;
 
-                case 'read-notification':
-                    $this->readNotification();
-                    break;
-
                 case 'delete-notification':
                     $this->deleteNotification();
+                    break;
+
+                // Authentication
+                case 'logout':
+                    $this->logout();
                     break;
 
                 default:
@@ -123,6 +145,7 @@ class UserController
                     require(__DIR__ . '/../view/error.html');
                     break;
             }
+
         } catch (Exception $e) {
             http_response_code(500);
             error_log($e->getMessage());
@@ -131,7 +154,93 @@ class UserController
         }
     }
 
-    private function logout() : void
+    // Navigation
+
+    private function viewReservation(): void
+    {
+    }
+
+    private function viewRoom(): void
+    {
+    }
+
+    private function viewCalendar(): void
+    {
+    }
+
+    private function viewEvent(): void
+    {
+    }
+
+    private function viewProfile(): void
+    {
+    }
+
+    // Reservation
+
+    private function makeMyReservation(): void
+    {
+    }
+
+    private function cancelMyReservation(): void
+    {
+    }
+
+    // Report
+
+    private function reportTableIssue(): void
+    {
+    }
+
+    // Tournament
+
+    private function createMyTournament(): void
+    {
+    }
+
+    private function cancelMyTournament(): void
+    {
+    }
+
+    // Table
+
+    private function getTableData(): void
+    {
+    }
+
+    // Calendar
+
+    private function viewCalendarData(): void
+    {
+    }
+
+    // Account
+
+    private function viewMyAccount(): void
+    {
+    }
+
+    private function updateMyAccount(): void
+    {
+    }
+
+    private function deleteMyAccount(): void
+    {
+    }
+
+    // Notification
+
+    private function getNotificationData(): void
+    {
+    }
+
+    private function deleteNotification(): void
+    {
+    }
+
+    // Authentication
+
+    private function logout(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
@@ -140,62 +249,6 @@ class UserController
 
         header('Location: index.php');
         exit;
-    }
-
-    private function viewRoom() : void
-    {
-    }
-
-    private function makeMyReservation() : void
-    {
-    }
-
-    private function cancelMyReservation() : void
-    {
-    }
-
-    private function reportTableIssue() : void
-    {
-    }
-
-    private function createMyTournament() : void
-    {
-    }
-
-    private function cancelMyTournament() : void
-    {
-    }
-
-    private function getTableData() : void
-    {
-    }
-
-    private function viewCalendar() : void
-    {
-    }
-
-    private function viewMyAccount() : void
-    {
-    }
-
-    private function updateMyAccount() : void
-    {
-    }
-
-    private function deleteMyAccount() : void
-    {
-    }
-
-    private function getNotificationData() : void
-    {
-    }
-
-    private function readNotification() : void
-    {
-    }
-
-    private function deleteNotification() : void
-    {
     }
 }
 
