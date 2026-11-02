@@ -6,11 +6,11 @@ require_once __DIR__ . '/../../config/database.php';
 
 class AccountGateway
 {
-    private PDO $db;
+    private Connection $co;
 
     public function __construct()
     {
-        $this->db = Database::getConnection();
+        $this->co = new Connection();
     }
 
     /**
@@ -18,17 +18,16 @@ class AccountGateway
      * 
      * @param int $id It is the ID of the account that we are looking for.
      * 
-     * @return array|false If the account is found, we return its row, else we return `false`.
+     * @return array We return its row
      */
-    public function findById(int $id) : array|false
+    public function findById(int $id) : array
     {
         $query = "SELECT * FROM account
             WHERE account_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute(['id' => $id]);
+        $this->co->executeQuery($query);
 
-        return $stmt->fetch();
+        return $this->co->getResults();
     }
 
     /**
@@ -41,7 +40,9 @@ class AccountGateway
         $query = "SELECT * FROM account
             ORDER BY account_id DESC";
 
-        return $this->db->query($query)->fetchAll();
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
     }
 
     /**
@@ -56,10 +57,7 @@ class AccountGateway
         $query = "DELETE FROM account
             WHERE account_id = :id";
 
-        $stmt = $this->db->prepare($query);
-        $stmt->execute(['id' => $id]);
-
-        return $stmt->rowCount() > 0;
+        return $this->co->executeQuery($query, [':id' => [$id, ]]);
     }
 
     /**
