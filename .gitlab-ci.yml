@@ -13,7 +13,24 @@ include:
       - 'build/.documentation-build.yml'
       - 'deploy/.docker-deploy.yml'
 
-tests-sonar:
+unit-tests:
+  stage: tests
+  image: composer:2
+  cache:
+    key:
+      files:
+        - composer.lock
+    paths:
+      - vendor/
+  script:
+    - composer install --no-interaction --prefer-dist --no-progress
+    - vendor/bin/phpunit --log-junit phpunit-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: phpunit-report.xml
+
+sonar-tests:
   stage: analysis
   image: codefirst.iut.uca.fr/iut_inf63/base-cicd/java21-slim:main
   variables:
