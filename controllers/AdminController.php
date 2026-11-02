@@ -303,8 +303,6 @@ class AdminController {
         $gateway = new ReportGateway();
 
         $id = $_GET['id'] ?? null;
-        // $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
         $state = $_GET['state'] ?? null;
 
         $gateway->updateReportState($id, $state);
