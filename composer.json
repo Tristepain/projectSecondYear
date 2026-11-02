@@ -3,7 +3,7 @@
         "psr-4": {
             "config\\": "config/",
             "controllers\\": "controllers/",
-            "gateways\\": "gateways/"
+            "gateways\\": "dal/gateways/"
         }
     },
     "require": {
