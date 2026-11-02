@@ -84,7 +84,7 @@ deploy-image:
     NAMESPACE_NAME: $CI_PROJECT_NAMESPACE
   allow_failure: true
   needs:
-    - push-image
+    - job: push-image
 
 deploy-doxygen-documentation:
   extends: .deploy-image
