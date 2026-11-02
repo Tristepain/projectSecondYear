@@ -6,51 +6,52 @@ use gateways\InventoryGateway;
 use gateways\UserGateway;
 use gateways\RoomGateway;
 
-class AdminController extends UserController {
+class AdminController {
 
      public static function getActions(): array {
         $adminActions = [
-            'goToInventory',        
-            'goToRoom',             
-            'goToAdherents',        
-            'goToSignalements',    
-            'goToReservations',     
-         
-            'drawSalle',           
-            'createSalle',        
-            'updateSalle',          
-            'RemoveSalle',          
-            'removeSalle',         
-            'addTable',             
-            'updateTable',          
-            'removeTable',          
-            
-            'validateAdherent',     
-            'removeAdherent',      
-            'updateDroitsUser',     
-            'deleteUser',           
-            
-            'addItem',              
-            'updateItem',           
-            'deleteItem',           
-            
-            'getSignalement',       
-            'validateSignalement',  
-            'removeSignalement',    
-      
-            'getReservation',       
-            'removeReservation',    
-            'deleteAG',             
+            'goToInventory',
+            'goToRoom',
+            'goToAdherents',
+            'goToSignalements',
+            'goToReservations',
+
+            'drawSalle',
+            'createSalle',
+            'updateSalle',
+            'RemoveSalle',
+            'removeSalle',
+            'addTable',
+            'updateTable',
+            'removeTable',
+
+            'validateAdherent',
+            'removeAdherent',
+            'updateDroitsUser',
+            'deleteUser',
+
+            'addItem',
+            'updateItem',
+            'deleteItem',
+
+            'getSignalement',
+            'validateSignalement',
+            'removeSignalement',
+
+            'getReservation',
+            'removeReservation',
+            'deleteAG',
         ];
-        
-        if (is_callable('parent::getActions')) {
-            return array_merge(parent::getActions(), $adminActions);
-        }
+
+        // if (is_callable('parent::getActions')) {
+        //     return array_merge(parent::getActions(), $adminActions);
+        // }
         return $adminActions;
     }
 
     public function __construct() {
-        global $action;
+        $action = $_GET['action'];
+
         switch ($action) {
             // --- Navigation vers les pages ---
             case 'goToInventory':
@@ -135,9 +136,10 @@ class AdminController extends UserController {
             default:
                 if ($action === null || $action === '') {
                     $this->goToRoom();
-                } else {
-                    parent::__construct();
                 }
+                // else {
+                //     parent::__construct();
+                // }
                 break;
         }
     }
@@ -155,14 +157,15 @@ class AdminController extends UserController {
     }
 
     public function goToInventory(): void {
-        global $twig;
+        global $twig, $basePath;
 
         $gateway = new InventoryGateway();
 
         $inventory = $gateway->findAllItems();
 
         echo $twig->render('inventory.html', [
-            "inventory" => $inventory
+            "inventory" => $inventory,
+            "basePath" => $basePath
         ]);
     }
 
@@ -196,10 +199,10 @@ class AdminController extends UserController {
     public function addItem(): void {
         $gateway = new InventoryGateway();
 
-        $name = $_POST['name'];
-        $category = $_POST['category'];
-        $remaining_quantity = $_POST['remaining_quantity'];
-        $minimum_quantity = $_POST['minimum_quantity'];
+        $name = $_POST['name'] ?? null;
+        $category = $_POST['category'] ?? null;
+        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
+        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
 
         $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
 
@@ -209,13 +212,21 @@ class AdminController extends UserController {
     public function updateItem(): void {
         $gateway = new InventoryGateway();
 
-        $name = $_POST['id'];
+        $id = $_POST['stock_id'] ?? null;
+        $name = $_POST['name'] ?? null;
+        $category = $_POST['category'] ?? null;
+        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
+        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
+
+        $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
+
+        $this->goToInventory();
     }
 
     public function deleteItem(): void {
         $gateway = new InventoryGateway();
 
-        $id = $_GET['id'];
+        $id = $_GET['id'] ?? null;
 
         $gateway->deleteItem($id);
 

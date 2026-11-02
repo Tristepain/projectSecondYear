@@ -264,7 +264,7 @@
           </thead>
           <tbody id="inventory-rows" class="divide-y divide-line">
             {% for item in inventory %}
-                <tr data-name="{{ item.name }}" data-category="{{ item.category }}" data-quantity="{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
+                <tr data-id="{{ item.stock_id }}" data-name="{{ item.name }}" data-category="{{ item.category }}" data-quantity="{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
                     <td class="table-cell">
                         <p class="font-medium">{{ item.name }}</p>
                         <p class="text-xs text-ink/45">{{ item.category }}</p>
@@ -274,7 +274,7 @@
                     <td class="table-cell">
                         <div class="flex justify-end gap-2">
                             <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                            <a type="button" class="btn-delete" href="index.php?action=deleteItem&id={{ item.stock_id }}">Supprimer</a>
+                            <a class="btn-delete" href="{{ basePath }}?action=deleteItem&id={{ item.stock_id }}">Supprimer</a>
                         </div>
                     </td>
                 </tr>
@@ -286,7 +286,15 @@
       <!-- INVENTORY FORM (add / edit) -->
       <section class="card p-6 xl:sticky xl:top-6">
         <h2 id="item-form-title" class="card-title">Ajouter du matériel</h2>
-        <form id="item-form" class="mt-5 space-y-4" action="index.php?action=addItems" method="POST">
+        <form id="item-form"
+              class="mt-5 space-y-4"
+              method="POST"
+              action="{{ basePath }}?action=addItem"
+              data-add-action="{{ basePath }}?action=addItem"
+              data-edit-action="{{ basePath }}?action=updateItem">
+          <!-- Only sent in edit mode (disabled otherwise) -->
+          <input id="item-id" type="hidden" name="stock_id" disabled>
+
           <div>
             <label for="item-name" class="form-label">Nom de l'article</label>
             <input id="item-name" type="text" name="name" placeholder="Ex. Craie bleue" required class="form-input">
@@ -314,11 +322,11 @@
             <legend class="sr-only">Achat</legend>
             <div>
               <label for="item-price" class="form-label">Prix d'achat (€)</label>
-              <input id="item-price" type="number" min="0" step="0.01" placeholder="0,00" required class="form-input">
+              <input id="item-price" type="number" name="price" min="0" step="0.01" placeholder="0,00" required class="form-input">
             </div>
             <div>
               <label for="item-purchase-date" class="form-label">Date d'achat</label>
-              <input id="item-purchase-date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
+              <input id="item-purchase-date" type="text" name="purchase_date" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
             </div>
           </fieldset>
           <div class="flex gap-3">
@@ -332,11 +340,27 @@
 
   <!-- INVENTORY FORM SCRIPT -->
   <script>
+    /**
+     * Per-mode settings of the shared add / edit form.
+     * `actionAttribute` is the data-* attribute of the form holding the target URL.
+     */
     const FORM_MODES = {
-      add: { title: 'Ajouter du matériel', submitLabel: "Ajouter l'article", minQuantity: 1 },
-      edit: { title: 'Modifier le matériel', submitLabel: 'Enregistrer', minQuantity: 0 }
+      add: {
+        title: 'Ajouter du matériel',
+        submitLabel: "Ajouter l'article",
+        minQuantity: 1,
+        actionAttribute: 'addAction'
+      },
+      edit: {
+        title: 'Modifier le matériel',
+        submitLabel: 'Enregistrer',
+        minQuantity: 0,
+        actionAttribute: 'editAction'
+      }
     };
+
     const itemForm = document.getElementById('item-form');
+    const itemIdInput = document.getElementById('item-id');
     const purchaseFields = document.getElementById('purchase-fields');
     const cancelButton = document.getElementById('item-cancel');
     const quantityInput = document.getElementById('item-quantity');
@@ -348,13 +372,17 @@
      *
      * @param {"add"|"edit"} mode - Form mode to apply.
      * @returns {void}
-     * Purchase fields only make sense for a new item (they create a PURCHASE),
-     * so they are hidden and disabled while an existing item is edited.
+     * Updates the target URL, the labels and the fields that apply to the mode:
+     * - purchase fields only make sense for a new item (they create a PURCHASE),
+     *   so they are hidden and disabled while an existing item is edited;
+     * - the hidden id is only sent when an existing item is edited.
      */
     function setFormMode(mode) {
-      const { title, submitLabel, minQuantity, category } = FORM_MODES[mode];
+      const { title, submitLabel, minQuantity, actionAttribute } = FORM_MODES[mode];
       const isEditing = mode === 'edit';
 
+      itemForm.action = itemForm.dataset[actionAttribute];
+      itemIdInput.disabled = !isEditing;
       document.getElementById('item-form-title').textContent = title;
       document.getElementById('item-submit').textContent = submitLabel;
       quantityInput.min = minQuantity;
@@ -382,12 +410,13 @@
      * @returns {void}
      */
     function editItem(row) {
-      const { name, category, quantity, minimum } = row.dataset;
+      const { id, name, category, quantity, minimum } = row.dataset;
 
       setFormMode('edit');
+      itemIdInput.value = id;
       document.getElementById('item-name').value = name;
       document.getElementById('item-category').value = category;
-      document.getElementById('item-quantity').value = quantity;
+      quantityInput.value = quantity;
       document.getElementById('item-minimum').value = minimum;
       highlightRow(row);
       itemForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -400,6 +429,7 @@
      */
     function resetForm() {
       itemForm.reset();
+      itemIdInput.value = '';
       setFormMode('add');
       highlightRow(null);
     }
