@@ -59,19 +59,23 @@ class VisitorController
         }
     }
 
-    private function login() : void
-    {
-    }
-
-    private function signup() : void
-    {
-    }
+    // Navigation
 
     private function viewLoginPage() : void
     {
     }
 
     private function viewSignupPage() : void
+    {
+    }
+
+    // Authentification
+    
+    private function login() : void
+    {
+    }
+
+    private function signup() : void
     {
     }
 }
