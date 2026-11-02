@@ -7,21 +7,41 @@ class UserController
     public static function getActions() : array
     {
         return [
-            'logout',
+            // Navigation
+            'view-reservation',
             'view-room',
+            'view-calendar',
+            'view-event',
+            'view-profile',
+
+            // Reservation
             'make-my-reservation',
             'cancel-my-reservation',
+
+            // Report
             'report-table-issue',
+
+            // Tournament
             'create-my-tournament',
             'cancel-my-tournament',
+
+            // Table
             'get-table-data',
-            'view-calendar',
+
+            // Calendar
+            'view-calendar-data',
+
+            // Account
             'view-my-account',
             'update-my-account',
             'delete-my-account',
+
+            // Notification
             'get-notification-data',
-            'read-notification',
             'delete-notification',
+
+            // Authentification
+            'logout',
         ];
     }
 
@@ -111,79 +131,71 @@ class UserController
         }
     }
 
-    private function viewMyAccount() : void
-    {
-        $userId = $_SESSION['user_id'] ?? null;
-        $user = null;
-
-        if ($userId !== null && class_exists('AccountGateway')) {
-            try {
-                $gateway = new AccountGateway();
-                $user = $gateway->findById((int) $userId);
-            } catch (Exception $e) {
-                $user = null;
-            }
-        }
-
-        if ($user === null || $user === false) {
-            $user = [
-                'name' => $_SESSION['user_name'] ?? 'Member',
-                'email' => $_SESSION['user_email'] ?? 'member@compagnon-billard.fr',
-                'role' => 'user'
-            ];
-        }
-
-        require(__DIR__ . '/../view/profile.html');
-    }
-
-    private function viewCalendar() : void
-    {
-        require(__DIR__ . '/../view/calendar.html');
-    }
-
-    private function makeMyReservation() : void
-    {
-        require(__DIR__ . '/../view/reservations.html');
-    }
-
-    private function reportTableIssue() : void
-    {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $description = trim($_POST['description'] ?? '');
-
-            if (empty($description)) {
-                $error = 'Please provide a description of the issue.';
-            } else {
-                $successMessage = "Your report has been successfully submitted.";
-            }
-        }
-
-        require(__DIR__ . '/../view/reports.html');
-    }
-
     private function logout() : void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
-
-            if (ini_get('session.use_cookies')) {
-                $params = session_get_cookie_params();
-
-                setcookie(session_name(), '', [
-                    'expires'  => time() - 100,
-                    'path'     => $params['path'],
-                    'domain'   => $params['domain'],
-                    'secure'   => $params['secure'],
-                    'httponly' => $params['httponly'],
-                    'samesite' => $params['samesite'] ?? '',
-                ]);
-            }
-
             session_destroy();
         }
 
         header('Location: index.php');
         exit;
+    }
+
+    private function viewRoom() : void
+    {
+    }
+
+    private function makeMyReservation() : void
+    {
+    }
+
+    private function cancelMyReservation() : void
+    {
+    }
+
+    private function reportTableIssue() : void
+    {
+    }
+
+    private function createMyTournament() : void
+    {
+    }
+
+    private function cancelMyTournament() : void
+    {
+    }
+
+    private function getTableData() : void
+    {
+    }
+
+    private function viewCalendar() : void
+    {
+    }
+
+    private function viewMyAccount() : void
+    {
+    }
+
+    private function updateMyAccount() : void
+    {
+    }
+
+    private function deleteMyAccount() : void
+    {
+    }
+
+    private function getNotificationData() : void
+    {
+    }
+
+    private function readNotification() : void
+    {
+    }
+
+    private function deleteNotification() : void
+    {
     }
 }
 

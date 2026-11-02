@@ -7,10 +7,13 @@ class VisitorController
     public static function getActions() : array
     {
         return [
-            'login',
-            'signup',
+            // Navigation
             'view-login-page',
             'view-signup-page',
+
+            // Authentification
+            'login',
+            'signup',
         ];
     }
 
@@ -27,7 +30,7 @@ class VisitorController
         try {
             switch ($action) {
                 case 'login':
-                    $this->logout();
+                    $this->login();
                     break;
 
                 case 'signup':
@@ -54,6 +57,22 @@ class VisitorController
             $errors[] = $e->getMessage();
             require(__DIR__ . '/../view/error.html');
         }
+    }
+
+    private function login() : void
+    {
+    }
+
+    private function signup() : void
+    {
+    }
+
+    private function viewLoginPage() : void
+    {
+    }
+
+    private function viewSignupPage() : void
+    {
     }
 }
 
