@@ -32,7 +32,9 @@ class FrontController
         //Si aucune route match, alors url incorrect
         if(!$this->match)
         {
-            echo "404 route"; die;
+            $dVueErreur[] = "404 - La page n'existe pas.";
+            require('view/error.html');
+            die;
         }
 
 
@@ -84,15 +86,8 @@ class FrontController
 
         */
         
-
-        
-
         switch($role)
         {
-
-            case "NULL":
-                echo "";
-            
             case "admin":
                 $isAdmin = new MdlAdmin();
                 $admin = NULL;
