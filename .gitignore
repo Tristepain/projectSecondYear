@@ -1,0 +1,26 @@
+# --- Composer ---
+/vendor/
+
+# --- Twig / cache applicatif ---
+/var/cache/
+/var/log/
+/var/sessions/
+
+# --- Environnement & secrets ---
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# --- macOS ---
+.DS_Store
+
+# --- IntelliJ / PhpStorm ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# --- VS Code (au cas où) ---
+.vscode/

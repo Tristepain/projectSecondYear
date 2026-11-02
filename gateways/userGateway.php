@@ -1,115 +1,147 @@
 <?php
 
-require_once("connection.php");
-require_once("user.php");
+namespace gateways;
 
-class UserGateway
-{
-    private Connection $con;
+require_once(__DIR__ . "/../modeles/user.php");
 
-    public function __construct(Connection $con)
-    {
-        $this->con = $con;
+class UserGateway extends IGateway {
+    public function __construct() {
+        parent::__construct();
     }
 
-    public function insert(User $user): int
-    {
+    /** Transforme une ligne SQL en objet User (classe globale \User) */
+    private function toUser(array $row): \User {
+        return new \User(
+            (int) $row['id'],
+            $row['firstName'],
+            $row['lastName'],
+            $row['birthDate'],
+            $row['birthCountry'],
+            $row['birthCity'],
+            $row['nationality'],
+            $row['country'],
+            $row['city'],
+            $row['address'],
+            (int) $row['postalCode'],
+            $row['phoneNumber'],
+            $row['mail'],
+            (bool) $row['handicap'],
+            $row['gender'],
+            $row['login'],
+            $row['passwordHash'],
+            (bool) $row['isReceivingMail'],
+            $row['role'],
+            $row['status']
+        );
+    }
+
+    // Les nouvelles inscriptions prennent les valeurs par défaut de la base
+    // (status = 'pending', role = 'Sous-utilisateur').
+    public function insert(\User $user): int {
         $query = 'INSERT INTO User(firstName, lastName, birthDate, birthCountry, birthCity, nationality, country, city, address, postalCode, phoneNumber, mail, handicap, gender, login, passwordHash, isReceivingMail) VALUES (:firstName, :lastName, :birthDate, :birthCountry, :birthCity, :nationality, :country, :city, :address, :postalCode, :phoneNumber, :mail, :handicap, :gender, :login, :passwordHash, :isReceivingMail)';
 
-        $this->con->executeQuery($query, array(
-            ':firstName'       => array($user->getFirstName(), PDO::PARAM_STR),
-            ':lastName'        => array($user->getLastName(), PDO::PARAM_STR),
-            ':birthDate'       => array($user->getBirthDate(), PDO::PARAM_STR),
-            ':birthCountry'    => array($user->getBirthCountry(), PDO::PARAM_STR),
-            ':birthCity'       => array($user->getBirthCity(), PDO::PARAM_STR),
-            ':nationality'     => array($user->getNationality(), PDO::PARAM_STR),
-            ':country'         => array($user->getCountry(), PDO::PARAM_STR),
-            ':city'            => array($user->getCity(), PDO::PARAM_STR),
-            ':address'         => array($user->getAddress(), PDO::PARAM_STR),
-            ':postalCode'      => array($user->getPostalCode(), PDO::PARAM_INT),
-            ':phoneNumber'     => array($user->getPhoneNumber(), PDO::PARAM_STR),
-            ':mail'            => array($user->getMail(), PDO::PARAM_STR),
-            ':handicap'        => array($user->isHandicap(), PDO::PARAM_BOOL),
-            ':gender'          => array($user->getGender(), PDO::PARAM_STR),
-            ':login'           => array($user->getLogin(), PDO::PARAM_STR),
-            ':passwordHash'    => array($user->getPasswordHash(), PDO::PARAM_STR),
-            ':isReceivingMail' => array($user->isReceivingMail(), PDO::PARAM_BOOL)
-        ));
+        $this->connection->executeQuery($query, [
+            "firstName"       => [$user->getFirstName(), \PDO::PARAM_STR],
+            "lastName"        => [$user->getLastName(), \PDO::PARAM_STR],
+            "birthDate"       => [$user->getBirthDate(), \PDO::PARAM_STR],
+            "birthCountry"    => [$user->getBirthCountry(), \PDO::PARAM_STR],
+            "birthCity"       => [$user->getBirthCity(), \PDO::PARAM_STR],
+            "nationality"     => [$user->getNationality(), \PDO::PARAM_STR],
+            "country"         => [$user->getCountry(), \PDO::PARAM_STR],
+            "city"            => [$user->getCity(), \PDO::PARAM_STR],
+            "address"         => [$user->getAddress(), \PDO::PARAM_STR],
+            "postalCode"      => [$user->getPostalCode(), \PDO::PARAM_INT],
+            "phoneNumber"     => [$user->getPhoneNumber(), \PDO::PARAM_STR],
+            "mail"            => [$user->getMail(), \PDO::PARAM_STR],
+            "handicap"        => [$user->isHandicap(), \PDO::PARAM_BOOL],
+            "gender"          => [$user->getGender(), \PDO::PARAM_STR],
+            "login"           => [$user->getLogin(), \PDO::PARAM_STR],
+            "passwordHash"    => [$user->getPasswordHash(), \PDO::PARAM_STR],
+            "isReceivingMail" => [$user->isReceivingMail(), \PDO::PARAM_BOOL]
+        ]);
 
-        return $this->con->lastInsertId();
+        return (int) $this->connection->lastInsertId();
     }
 
-    public function update(User $user): bool
-    {
+    // update() ne touche ni au rôle ni au statut : une modification de profil
+    // ne peut donc jamais donner de droits.
+    public function update(\User $user): void {
         $query = 'UPDATE User SET firstName = :firstName, lastName = :lastName, birthDate = :birthDate, birthCountry = :birthCountry, birthCity = :birthCity, nationality = :nationality, country = :country, city = :city, address = :address, postalCode = :postalCode, phoneNumber = :phoneNumber, mail = :mail, handicap = :handicap, gender = :gender, login = :login, passwordHash = :passwordHash, isReceivingMail = :isReceivingMail WHERE id = :id';
 
-        return $this->con->executeQuery($query, array(
-            ':id'              => array($user->getId(), PDO::PARAM_INT),
-            ':firstName'       => array($user->getFirstName(), PDO::PARAM_STR),
-            ':lastName'        => array($user->getLastName(), PDO::PARAM_STR),
-            ':birthDate'       => array($user->getBirthDate(), PDO::PARAM_STR),
-            ':birthCountry'    => array($user->getBirthCountry(), PDO::PARAM_STR),
-            ':birthCity'       => array($user->getBirthCity(), PDO::PARAM_STR),
-            ':nationality'     => array($user->getNationality(), PDO::PARAM_STR),
-            ':country'         => array($user->getCountry(), PDO::PARAM_STR),
-            ':city'            => array($user->getCity(), PDO::PARAM_STR),
-            ':address'         => array($user->getAddress(), PDO::PARAM_STR),
-            ':postalCode'      => array($user->getPostalCode(), PDO::PARAM_INT),
-            ':phoneNumber'     => array($user->getPhoneNumber(), PDO::PARAM_STR),
-            ':mail'            => array($user->getMail(), PDO::PARAM_STR),
-            ':handicap'        => array($user->isHandicap(), PDO::PARAM_BOOL),
-            ':gender'          => array($user->getGender(), PDO::PARAM_STR),
-            ':login'           => array($user->getLogin(), PDO::PARAM_STR),
-            ':passwordHash'    => array($user->getPasswordHash(), PDO::PARAM_STR),
-            ':isReceivingMail' => array($user->isReceivingMail(), PDO::PARAM_BOOL)
-        ));
+        $this->connection->executeQuery($query, [
+            "id"              => [$user->getId(), \PDO::PARAM_INT],
+            "firstName"       => [$user->getFirstName(), \PDO::PARAM_STR],
+            "lastName"        => [$user->getLastName(), \PDO::PARAM_STR],
+            "birthDate"       => [$user->getBirthDate(), \PDO::PARAM_STR],
+            "birthCountry"    => [$user->getBirthCountry(), \PDO::PARAM_STR],
+            "birthCity"       => [$user->getBirthCity(), \PDO::PARAM_STR],
+            "nationality"     => [$user->getNationality(), \PDO::PARAM_STR],
+            "country"         => [$user->getCountry(), \PDO::PARAM_STR],
+            "city"            => [$user->getCity(), \PDO::PARAM_STR],
+            "address"         => [$user->getAddress(), \PDO::PARAM_STR],
+            "postalCode"      => [$user->getPostalCode(), \PDO::PARAM_INT],
+            "phoneNumber"     => [$user->getPhoneNumber(), \PDO::PARAM_STR],
+            "mail"            => [$user->getMail(), \PDO::PARAM_STR],
+            "handicap"        => [$user->isHandicap(), \PDO::PARAM_BOOL],
+            "gender"          => [$user->getGender(), \PDO::PARAM_STR],
+            "login"           => [$user->getLogin(), \PDO::PARAM_STR],
+            "passwordHash"    => [$user->getPasswordHash(), \PDO::PARAM_STR],
+            "isReceivingMail" => [$user->isReceivingMail(), \PDO::PARAM_BOOL]
+        ]);
     }
 
-    public function delete(int $id): bool
-    {
+    public function delete(int $id): void {
         $query = 'DELETE FROM User WHERE id = :id';
 
-        return $this->con->executeQuery($query, array(
-            ':id' => array($id, PDO::PARAM_INT)
-        ));
+        $this->connection->executeQuery($query, [
+            "id" => [$id, \PDO::PARAM_INT]
+        ]);
     }
 
-    public function findById(int $id): ?User
-    {
+    public function findById(int $id): ?\User {
         $query = 'SELECT * FROM User WHERE id = :id';
 
-        $this->con->executeQuery($query, array(
-            ':id' => array($id, PDO::PARAM_INT)
-        ));
+        $this->connection->executeQuery($query, [
+            "id" => [$id, \PDO::PARAM_INT]
+        ]);
 
-        $results = $this->con->getResults();
+        $results = $this->connection->getResults();
 
         if (!empty($results)) {
-            $row = $results[0];
-            return new User(
-                (int) $row['id'],
-                $row['firstName'],
-                $row['lastName'],
-                $row['birthDate'],
-                $row['birthCountry'],
-                $row['birthCity'],
-                $row['nationality'],
-                $row['country'],
-                $row['city'],
-                $row['address'],
-                (int) $row['postalCode'],
-                $row['phoneNumber'],
-                $row['mail'],
-                (bool) $row['handicap'],
-                $row['gender'],
-                $row['login'],
-                $row['passwordHash'],
-                (bool) $row['isReceivingMail']
-            );
+            return $this->toUser($results[0]);
         }
 
         return null;
     }
-}
 
-?>
+    /** Tous les utilisateurs : en attente d'abord, puis validés, chaque groupe trié par id. */
+    public function findAll(): array {
+        $query = "SELECT * FROM User ORDER BY (status = 'valid'), id";
+
+        $this->connection->executeQuery($query);
+
+        $users = [];
+        foreach ($this->connection->getResults() as $row) {
+            $users[] = $this->toUser($row);
+        }
+        return $users;
+    }
+
+    /** Valide une adhésion. Sans effet si l'adhérent n'est plus en attente. */
+    public function validate(int $id): void {
+        $query = "UPDATE User SET status = 'valid', role = 'Utilisateur' WHERE id = :id AND status = 'pending'";
+
+        $this->connection->executeQuery($query, [
+            "id" => [$id, \PDO::PARAM_INT]
+        ]);
+    }
+
+    /** Supprime une adhésion en attente. Un adhérent déjà validé n'est jamais supprimé par cette méthode. */
+    public function deletePending(int $id): void {
+        $query = "DELETE FROM User WHERE id = :id AND status = 'pending'";
+
+        $this->connection->executeQuery($query, [
+            "id" => [$id, \PDO::PARAM_INT]
+        ]);
+    }
+}
