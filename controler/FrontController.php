@@ -1,4 +1,5 @@
 <?php
+
 require_once(__DIR__."/AdminController.php");
 require_once(__DIR__."/UserController.php");
 require_once(__DIR__."/VisitorController.php");
@@ -21,8 +22,6 @@ class FrontController
         $listeAction_User = UserController::getActions();
         $listeAction_Visitor = VisitorController::getActions();
 
-
-
         $dVueErreur=array();
         session_start();
         
@@ -36,7 +35,6 @@ class FrontController
             require('view/error.html');
             die;
         }
-
 
         //Création des données à passer au controleur suivant
         $res = $this->match["target"];
@@ -126,7 +124,6 @@ class FrontController
                     }
                 }
                 break;
-
 
             case "visitor":
                 $isVisitor = new MdlVisitor();
