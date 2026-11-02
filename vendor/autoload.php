@@ -6,7 +6,7 @@ final class Autoload
 {
     private static $_instance = null;
 
-    public static function charger()
+    public static function charge()
     {
         if (null !== self::$_instance) {
             throw new RuntimeException(sprintf('%s is already started', __CLASS__));

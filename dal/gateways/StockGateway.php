@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-class PointGateway
+class StockGateway
 {
     private Connection $co;
 
-    public function __construct()
+    public function __construct(Connection $connection)
     {
-        $this->co = new Connection();
+        $this->co = $connection;
     }
 
     /**
-     * Find a point with its ID.
+     * Find a stock with its ID.
      * 
-     * @param int $id It is the ID of the point that we are looking for.
+     * @param int $id It is the ID of the stock that we are looking for.
      * 
      * @return array We return the found row, otherwise an empty array.
      */
     public function findById(int $id) : array
     {
-        $query = "SELECT * FROM point
-            WHERE point_id = :id";
+        $query = "SELECT * FROM stock
+            WHERE stock_id = :id";
 
         $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
 
@@ -29,14 +29,14 @@ class PointGateway
     }
 
     /**
-     * Find all points.
+     * Find all stocks.
      * 
-     * @return array We return all found points.
+     * @return array We return all found stocks.
      */
     public function findAll() : array
     {
-        $query = "SELECT * FROM point
-            ORDER BY point_id DESC";
+        $query = "SELECT * FROM stock
+            ORDER BY stock_id DESC";
 
         $this->co->executeQuery($query);
 
@@ -44,16 +44,16 @@ class PointGateway
     }
 
     /**
-     * Delete a point with its ID.
+     * Delete a stock with its ID.
      * 
-     * @param int $id It is the ID of the point that we want to delete.
+     * @param int $id It is the ID of the stock that we want to delete.
      * 
-     * @return bool If the point is deleted, we return `true`, else we return `false`.
+     * @return bool If the stock is deleted, we return `true`, else we return `false`.
      */
     public function deleteById(int $id) : bool
     {
-        $query = "DELETE FROM point
-            WHERE point_id = :id";
+        $query = "DELETE FROM stock
+            WHERE stock_id = :id";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }

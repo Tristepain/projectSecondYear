@@ -6,9 +6,9 @@ class ScheduleGateway
 {
     private Connection $co;
 
-    public function __construct()
+    public function __construct(Connection $connection)
     {
-        $this->co = new Connection();
+        $this->co = $connection;
     }
 
     /**
