@@ -54,6 +54,7 @@ class VisitorController
                     require(__DIR__ . '/../view/error.html');
                     break;
             }
+
         } catch (Exception $e) {
             http_response_code(500);
             error_log($e->getMessage());
