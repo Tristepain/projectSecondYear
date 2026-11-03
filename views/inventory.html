@@ -278,85 +278,54 @@
     <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_340px]">
       <!-- INVENTORY LIST -->
       <section class="card overflow-x-auto">
-        <table class="w-full min-w-[560px] text-sm">
+        <table class="w-full min-w-[480px] text-sm">
           <thead class="table-head">
             <tr>
               <th class="table-header-cell">Article</th>
               <th class="table-header-cell">Stock</th>
               <th class="table-header-cell">Prix d'achat</th>
-              <th class="table-header-cell text-right">Actions</th>
             </tr>
           </thead>
           <tbody id="inventory-rows" class="divide-y divide-line">
-            <tr data-name="Boules de billard américain" data-category="Boules" data-quantity="8" data-minimum="2">
+            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Boules de billard américain" data-category="Boules" data-quantity="8" data-minimum="2">
               <td class="table-cell">
                 <p class="font-medium">Boules de billard américain</p>
                 <p class="text-xs text-ink/45">Boules</p>
               </td>
               <td class="table-cell text-ink/60">8</td>
               <td class="table-cell whitespace-nowrap text-ink/60">45,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
             </tr>
-            <tr data-name="Bleus de queue" data-category="Accessoires" data-quantity="3" data-minimum="5">
+            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Bleus de queue" data-category="Accessoires" data-quantity="3" data-minimum="5">
               <td class="table-cell">
                 <p class="font-medium">Bleus de queue</p>
                 <p class="text-xs text-ink/45">Accessoires</p>
               </td>
               <td class="table-cell text-ink/60">3</td>
               <td class="table-cell whitespace-nowrap text-ink/60">0,80 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
             </tr>
-            <tr data-name="Tapis de billard américain" data-category="Tapis" data-quantity="1" data-minimum="1">
+            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Tapis de billard américain" data-category="Tapis" data-quantity="1" data-minimum="1">
               <td class="table-cell">
                 <p class="font-medium">Tapis de billard américain</p>
                 <p class="text-xs text-ink/45">Tapis</p>
               </td>
               <td class="table-cell text-ink/60">1</td>
               <td class="table-cell whitespace-nowrap text-ink/60">180,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
             </tr>
-            <tr data-name="Billard américain" data-category="Tables" data-quantity="1" data-minimum="0">
+            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Billard américain" data-category="Tables" data-quantity="1" data-minimum="0">
               <td class="table-cell">
                 <p class="font-medium">Billard américain</p>
                 <p class="text-xs text-ink/45">Tables</p>
               </td>
               <td class="table-cell text-ink/60">1</td>
               <td class="table-cell whitespace-nowrap text-ink/60">2 400,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
             </tr>
-            <tr data-name="Queues de billard" data-category="Accessoires" data-quantity="14" data-minimum="4">
+            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Queues de billard" data-category="Accessoires" data-quantity="14" data-minimum="4">
               <td class="table-cell">
                 <p class="font-medium">Queues de billard</p>
                 <p class="text-xs text-ink/45">Accessoires</p>
               </td>
               <td class="table-cell text-ink/60">14</td>
               <td class="table-cell whitespace-nowrap text-ink/60">38,00 €</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                  <button type="button" class="btn-delete">Supprimer</button>
-                </div>
-              </td>
             </tr>
           </tbody>
         </table>
@@ -404,6 +373,7 @@
             <button id="item-cancel" type="button" class="hidden flex-1 btn-secondary">Annuler</button>
             <button id="item-submit" type="submit" class="flex-1 btn-primary">Ajouter l'article</button>
           </div>
+          <button id="item-delete" type="button" class="hidden w-full btn-danger">Supprimer l'article</button>
         </form>
       </section>
     </main>
@@ -418,6 +388,7 @@
     const itemForm = document.getElementById('item-form');
     const purchaseFields = document.getElementById('purchase-fields');
     const cancelButton = document.getElementById('item-cancel');
+    const deleteButton = document.getElementById('item-delete');
     const quantityInput = document.getElementById('item-quantity');
     const inventoryRows = document.getElementById('inventory-rows');
     let editedRow = null;
@@ -440,6 +411,7 @@
       purchaseFields.disabled = isEditing;
       purchaseFields.classList.toggle('hidden', isEditing);
       cancelButton.classList.toggle('hidden', !isEditing);
+      deleteButton.classList.toggle('hidden', !isEditing);
     }
 
     /**
@@ -483,13 +455,37 @@
       highlightRow(null);
     }
 
+    /**
+     * Deletes the item being edited, after confirmation.
+     *
+     * @returns {void}
+     */
+    function deleteItem() {
+      if (!editedRow) {
+        return;
+      }
+      if (!window.confirm(`Supprimer « ${editedRow.dataset.name} » de l'inventaire ?`)) {
+        return;
+      }
+      editedRow.remove();
+      resetForm();
+    }
+
     inventoryRows.addEventListener('click', event => {
-      const editButton = event.target.closest('[data-action="edit"]');
-      if (editButton) {
-        editItem(editButton.closest('tr'));
+      const row = event.target.closest('tr');
+      if (row) {
+        editItem(row);
+      }
+    });
+    inventoryRows.addEventListener('keydown', event => {
+      const row = event.target.closest('tr');
+      if (row && event.target === row && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        editItem(row);
       }
     });
     cancelButton.addEventListener('click', resetForm);
+    deleteButton.addEventListener('click', deleteItem);
   </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->

@@ -283,18 +283,17 @@
 
       <!-- MEMBER LIST -->
       <div class="card overflow-x-auto">
-        <table class="w-full min-w-[760px] text-sm">
+        <table class="w-full min-w-[640px] text-sm">
           <thead class="table-head">
             <tr>
               <th class="table-header-cell">Adhérent</th>
               <th class="table-header-cell">Statut</th>
               <th class="table-header-cell">Droits</th>
               <th class="table-header-cell">Adhésion</th>
-              <th class="table-header-cell text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line">
-            <tr>
+            <tr data-href="profile.html?id=1" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
                 <a href="profile.html?id=1" class="font-medium hover:underline">Camille Faure</a>
                 <p class="text-xs text-ink/40">camille.faure@mail.fr</p>
@@ -304,14 +303,8 @@
                 <span class="text-ink/40">—</span>
               </td>
               <td class="table-cell text-ink/60">18/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=1" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=1#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
             </tr>
-            <tr>
+            <tr data-href="profile.html?id=2" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
                 <a href="profile.html?id=2" class="font-medium hover:underline">Nathan Blanc</a>
                 <p class="text-xs text-ink/40">n.blanc@mail.fr</p>
@@ -321,14 +314,8 @@
                 <span class="text-ink/40">—</span>
               </td>
               <td class="table-cell text-ink/60">19/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=2" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=2#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
             </tr>
-            <tr>
+            <tr data-href="profile.html?id=3" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
                 <a href="profile.html?id=3" class="font-medium hover:underline">Laurent Provot</a>
                 <p class="text-xs text-ink/40">laurent.provot@mail.fr</p>
@@ -341,14 +328,8 @@
                 </div>
               </td>
               <td class="table-cell text-ink/60">04/10/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=3" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=3#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
             </tr>
-            <tr>
+            <tr data-href="profile.html?id=4" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
                 <a href="profile.html?id=4" class="font-medium hover:underline">Élodie Girard</a>
                 <p class="text-xs text-ink/40">elodie.girard@mail.fr</p>
@@ -360,14 +341,8 @@
                 </div>
               </td>
               <td class="table-cell text-ink/60">22/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=4" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=4#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
             </tr>
-            <tr>
+            <tr data-href="profile.html?id=5" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
                 <a href="profile.html?id=5" class="font-medium hover:underline">Marc Petit</a>
                 <p class="text-xs text-ink/40">marc.petit@mail.fr</p>
@@ -379,14 +354,8 @@
                 </div>
               </td>
               <td class="table-cell text-ink/60">11/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=5" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=5#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
             </tr>
-            <tr>
+            <tr data-href="profile.html?id=6" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
                 <a href="profile.html?id=6" class="font-medium hover:underline">Julien Morel</a>
                 <p class="text-xs text-ink/40">julien.morel@mail.fr</p>
@@ -396,18 +365,25 @@
                 <span class="text-ink/40">—</span>
               </td>
               <td class="table-cell text-ink/60">25/09/2026</td>
-              <td class="table-cell">
-                <div class="flex justify-end gap-2">
-                  <a href="profile.html?id=6" class="btn-edit">Modifier</a>
-                  <a href="profile.html?id=6#delete-account" class="btn-delete">Supprimer</a>
-                </div>
-              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </main>
   </div>
+
+  <!-- MEMBER ROWS SCRIPT -->
+  <script>
+    // Clicking anywhere on a member row opens that member's profile.
+    document.querySelectorAll('tr[data-href]').forEach(row => {
+      row.addEventListener('click', event => {
+        if (event.target.closest('a')) {
+          return;
+        }
+        window.location.href = row.dataset.href;
+      });
+    });
+  </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->
   <script>

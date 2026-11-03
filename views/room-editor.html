@@ -148,6 +148,35 @@
     .opening-hours-input {
       @apply w-24 rounded-md border border-line px-2 py-1 text-right;
     }
+
+    .step {
+      @apply flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink/50 transition-colors enabled:hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .step-active {
+      @apply border-felt bg-felt/5 text-felt-dark;
+    }
+
+    .step-done {
+      @apply text-ink/80;
+    }
+
+    .step-number {
+      @apply flex h-5 w-5 items-center justify-center rounded-full bg-line text-[11px] font-semibold text-ink/60;
+    }
+
+    .step-active .step-number {
+      @apply bg-felt text-white;
+    }
+
+    .step-done .step-number {
+      @apply bg-available text-white;
+    }
+
+    .canvas-grid {
+      background-image: radial-gradient(#E4E1D8 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
   </style>
 
 </head>
@@ -280,117 +309,165 @@
         <h1 class="page-title">Éditer une salle</h1>
         <p class="page-subtitle">Dessinez le plan de la salle puis positionnez les tables.</p>
       </div>
-      <select aria-label="Salle" class="form-input-compact">
-        <option>Salle du Puy-en-Velay</option>
-        <option>+ Nouvelle salle</option>
+      <select id="room-select" aria-label="Salle" class="form-input-compact">
+        <option value="existing">Salle du Puy-en-Velay</option>
+        <option value="new">+ Nouvelle salle</option>
       </select>
     </header>
 
-    <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[260px_1fr_260px]">
-      <!-- TOOLS -->
-      <div class="space-y-5">
-        <section class="card p-5">
-          <h2 class="section-label">1 — Tracer la forme</h2>
-          <p class="mb-3 text-xs leading-relaxed text-ink/50">Cliquez sur l'espace de dessin pour placer des points. Chaque point est relié au précédent.</p>
-          <div class="flex gap-2">
-            <button id="validate-shape" type="button" class="flex-1 rounded-md bg-felt py-2 text-xs font-medium text-white hover:bg-felt-dark">
-              Valider <span class="opacity-60">(Entrée)</span>
+    <main class="p-4 sm:p-8">
+      <form id="room-form" class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <!-- FLOOR PLAN -->
+        <section class="card p-5 sm:p-6">
+          <!-- STEPS -->
+          <ol class="flex flex-wrap items-center gap-2" aria-label="Étapes de création du plan">
+            <li>
+              <button id="step-shape" type="button" aria-current="step" class="step step-active">
+                <span id="step-shape-number" class="step-number">1</span>
+                Tracer la forme
+              </button>
+            </li>
+            <li class="text-ink/30" aria-hidden="true">›</li>
+            <li>
+              <button id="step-tables" type="button" disabled class="step">
+                <span class="step-number">2</span>
+                Ajouter des tables
+              </button>
+            </li>
+          </ol>
+
+          <!-- SHAPE TOOLBAR -->
+          <div id="toolbar-shape" class="mt-4 flex flex-wrap items-center gap-2">
+            <button id="undo-point" type="button" disabled class="btn-secondary px-3 py-2 text-xs">Annuler le dernier point</button>
+            <button id="cancel-shape" type="button" disabled class="btn-delete disabled:cursor-not-allowed disabled:opacity-40">Tout effacer</button>
+            <button id="validate-shape" type="button" disabled class="btn-primary ml-auto px-4 py-2 text-xs">
+              Valider la forme <span class="opacity-60">(Entrée)</span>
             </button>
-            <button id="cancel-shape" type="button" class="flex-1 rounded-md border border-occupied/30 py-2 text-xs font-medium text-occupied hover:bg-occupied/5">
-              Annuler <span class="opacity-60">(Échap)</span>
-            </button>
+          </div>
+
+          <!-- TABLE TOOLBAR -->
+          <div id="toolbar-tables" class="mt-4 hidden">
+            <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+              <div role="button" tabindex="0" draggable="true" data-style="Black Ball" class="table-chip select-none">Black Ball</div>
+              <div role="button" tabindex="0" draggable="true" data-style="Snooker" class="table-chip select-none">Snooker</div>
+              <div role="button" tabindex="0" draggable="true" data-style="Billard américain" class="table-chip select-none">Billard américain</div>
+              <div role="button" tabindex="0" draggable="true" data-style="Billard français" class="table-chip select-none">Billard français</div>
+            </div>
+          </div>
+
+          <!-- DRAWING CANVAS -->
+          <p id="canvas-hint" role="status" class="mb-3 mt-4 text-xs text-ink/50"></p>
+          <div id="canvas" class="canvas-grid relative h-[420px] w-full cursor-crosshair overflow-hidden rounded-lg border border-dashed border-line bg-paper sm:h-[520px]">
+            <svg class="pointer-events-none absolute inset-0 h-full w-full">
+              <polygon id="shape-polygon" points="" fill="#1F4D3D" fill-opacity="0.06" stroke="#1F4D3D" stroke-width="2"/>
+              <polyline id="shape-line" points="" fill="none" stroke="#C69B3D" stroke-width="2" stroke-dasharray="4 3"/>
+              <g id="shape-points"></g>
+            </svg>
+            <p id="canvas-empty" class="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-ink/30">Le plan est vide — cliquez pour placer un premier point.</p>
+          </div>
+
+          <!-- PLACED TABLES -->
+          <div class="mt-5 border-t border-line pt-4">
+            <h2 class="section-label flex items-center gap-2">
+              Tables placées
+              <span id="placed-count" class="badge bg-felt/10 text-felt-dark">0</span>
+            </h2>
+            <ul id="placed-list" class="flex flex-wrap gap-2 text-sm"></ul>
           </div>
         </section>
 
-        <section class="card p-5">
-          <h2 class="section-label">2 — Ajouter des tables</h2>
-          <p class="mb-3 text-xs text-ink/50">Glissez un type de table sur le plan.</p>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div draggable="true" data-style="Black Ball" class="table-chip">Black Ball</div>
-            <div draggable="true" data-style="Snooker" class="table-chip">Snooker</div>
-            <div draggable="true" data-style="Billard américain" class="table-chip">Billard américain</div>
-            <div draggable="true" data-style="Billard français" class="table-chip">Billard français</div>
-          </div>
-        </section>
+        <div class="space-y-6">
+          <!-- ROOM INFORMATION -->
+          <section class="card p-5">
+            <h2 class="section-label">Informations de la salle</h2>
+            <div class="space-y-3">
+              <div>
+                <label for="room-name" class="form-label">Nom</label>
+                <input id="room-name" type="text" value="Salle du Puy-en-Velay" required class="form-input">
+              </div>
+              <div>
+                <label for="room-street" class="form-label">Rue</label>
+                <input id="room-street" type="text" value="12 rue des Tanneries" class="form-input">
+              </div>
+              <div class="grid grid-cols-[1fr_7rem] gap-3">
+                <div>
+                  <label for="room-city" class="form-label">Ville</label>
+                  <input id="room-city" type="text" value="Le Puy-en-Velay" class="form-input">
+                </div>
+                <div>
+                  <label for="room-postal-code" class="form-label">Code postal</label>
+                  <input id="room-postal-code" type="text" inputmode="numeric" maxlength="5" pattern="\d{5}" title="5 chiffres" value="43000" class="form-input">
+                </div>
+              </div>
+            </div>
+          </section>
 
-        <!-- PLACED TABLES -->
-        <section class="card p-5">
-          <h2 class="section-label">Tables placées</h2>
-          <ul id="placed-list" class="space-y-2 text-sm"></ul>
-        </section>
-      </div>
-
-      <!-- DRAWING CANVAS -->
-      <section class="card p-6">
-        <p id="canvas-hint" class="mb-3 text-xs text-ink/40"></p>
-        <div id="canvas" class="relative h-[480px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-paper">
-          <svg class="pointer-events-none absolute inset-0 h-full w-full">
-            <polygon id="shape-polygon" points="" fill="#1F4D3D" fill-opacity="0.06" stroke="#1F4D3D" stroke-width="2"/>
-            <polyline id="shape-line" points="" fill="none" stroke="#C69B3D" stroke-width="2" stroke-dasharray="4 3"/>
-          </svg>
+          <!-- OPENING HOURS -->
+          <section class="card p-5">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <h2 class="section-label mb-0">Horaires d'ouverture</h2>
+              <button id="copy-hours" type="button" title="Appliquer les horaires du lundi à toute la semaine" class="btn-edit whitespace-nowrap">Lundi pour tous</button>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <label for="hours-monday" class="text-ink/60">Lundi</label>
+                <input id="hours-monday" type="text" value="10h – 23h" class="opening-hours-input">
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="hours-tuesday" class="text-ink/60">Mardi</label>
+                <input id="hours-tuesday" type="text" value="10h – 23h" class="opening-hours-input">
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="hours-wednesday" class="text-ink/60">Mercredi</label>
+                <input id="hours-wednesday" type="text" value="10h – 23h" class="opening-hours-input">
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="hours-thursday" class="text-ink/60">Jeudi</label>
+                <input id="hours-thursday" type="text" value="10h – 23h" class="opening-hours-input">
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="hours-friday" class="text-ink/60">Vendredi</label>
+                <input id="hours-friday" type="text" value="10h – 23h" class="opening-hours-input">
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="hours-saturday" class="text-ink/60">Samedi</label>
+                <input id="hours-saturday" type="text" value="9h – 20h" class="opening-hours-input">
+              </div>
+              <div class="flex items-center justify-between">
+                <label for="hours-sunday" class="text-ink/60">Dimanche</label>
+                <input id="hours-sunday" type="text" value="9h – 20h" class="opening-hours-input">
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
 
-      <div class="space-y-5">
-        <!-- ROOM INFORMATION -->
-        <section class="card p-5">
-          <h2 class="section-label">Informations de la salle</h2>
-          <div class="space-y-3">
-            <div>
-              <label for="room-name" class="form-label">Nom</label>
-              <input id="room-name" type="text" value="Salle du Puy-en-Velay" class="form-input">
-            </div>
-            <div>
-              <label for="room-street" class="form-label">Rue</label>
-              <input id="room-street" type="text" value="12 rue des Tanneries" class="form-input">
-            </div>
-            <div>
-              <label for="room-city" class="form-label">Ville</label>
-              <input id="room-city" type="text" value="Le Puy-en-Velay" class="form-input">
-            </div>
-            <div>
-              <label for="room-postal-code" class="form-label">Code postal</label>
-              <input id="room-postal-code" type="text" inputmode="numeric" value="43000" class="form-input">
-            </div>
+        <!-- SAVE BAR -->
+        <div class="card sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 px-5 py-3 shadow-lg xl:col-span-2">
+          <p class="flex items-center gap-2 text-sm text-ink/60" role="status">
+            <span id="save-dot" class="h-2 w-2 shrink-0 rounded-full bg-outoforder"></span>
+            <span id="save-status">Aucune modification</span>
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="room-delete" type="button" class="btn-danger">Supprimer la salle</button>
+            <button id="save-room" type="submit" disabled class="btn-primary">Enregistrer la salle</button>
           </div>
-        </section>
-
-        <!-- OPENING HOURS -->
-        <section class="card p-5">
-          <h2 class="section-label">Horaires d'ouverture</h2>
-          <div class="space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <label for="hours-monday" class="text-ink/60">Lundi</label>
-              <input id="hours-monday" type="text" value="10h – 23h" class="opening-hours-input">
-            </div>
-            <div class="flex items-center justify-between">
-              <label for="hours-tuesday" class="text-ink/60">Mardi</label>
-              <input id="hours-tuesday" type="text" value="10h – 23h" class="opening-hours-input">
-            </div>
-            <div class="flex items-center justify-between">
-              <label for="hours-wednesday" class="text-ink/60">Mercredi</label>
-              <input id="hours-wednesday" type="text" value="10h – 23h" class="opening-hours-input">
-            </div>
-            <div class="flex items-center justify-between">
-              <label for="hours-thursday" class="text-ink/60">Jeudi</label>
-              <input id="hours-thursday" type="text" value="10h – 23h" class="opening-hours-input">
-            </div>
-            <div class="flex items-center justify-between">
-              <label for="hours-friday" class="text-ink/60">Vendredi</label>
-              <input id="hours-friday" type="text" value="10h – 23h" class="opening-hours-input">
-            </div>
-            <div class="flex items-center justify-between">
-              <label for="hours-saturday" class="text-ink/60">Samedi</label>
-              <input id="hours-saturday" type="text" value="9h – 20h" class="opening-hours-input">
-            </div>
-            <div class="flex items-center justify-between">
-              <label for="hours-sunday" class="text-ink/60">Dimanche</label>
-              <input id="hours-sunday" type="text" value="9h – 20h" class="opening-hours-input">
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </form>
     </main>
+
+    <!-- DELETE CONFIRMATION DIALOG -->
+    <dialog id="room-delete-dialog" class="w-[calc(100%-2rem)] max-w-md rounded-xl p-0 backdrop:bg-ink/50">
+      <form method="dialog" class="p-6">
+        <h2 class="font-display text-xl">Supprimer cette salle ?</h2>
+        <p class="mt-2 text-sm text-ink/60">Cette action est irréversible. Saisissez <strong>SUPPRIMER</strong> pour confirmer.</p>
+        <label for="room-delete-confirmation" class="sr-only">Confirmation</label>
+        <input id="room-delete-confirmation" type="text" autocomplete="off" class="mt-4 form-input">
+        <div class="mt-6 flex justify-end gap-3">
+          <button id="room-delete-cancel" type="button" class="btn-secondary">Annuler</button>
+          <button id="room-delete-confirm" type="submit" value="confirm" class="btn-danger" disabled>Supprimer définitivement</button>
+        </div>
+      </form>
+    </dialog>
   </div>
 
   <!-- ROOM EDITOR SCRIPT -->
@@ -398,34 +475,60 @@
     const TABLE_WIDTH = 64;
     const TABLE_HEIGHT = 36;
     const MIN_SHAPE_POINTS = 3;
+    const CLOSE_DISTANCE = 14;
     const HINTS = {
-      start: 'Cliquez pour commencer à dessiner le contour de la salle.',
-      drawing: count => `${count} point(s) placé(s) — Entrée pour valider, Échap pour annuler.`,
-      validated: 'Forme validée. Glissez des tables depuis le panneau de gauche.',
+      start: 'Cliquez sur le plan pour placer le premier point du contour de la salle.',
+      drawing: count => count < MIN_SHAPE_POINTS
+        ? `${count} point(s) placé(s) — placez-en au moins ${MIN_SHAPE_POINTS}.`
+        : `${count} points placés — cliquez sur le premier point ou appuyez sur Entrée pour valider.`,
+      validated: 'Forme validée. Glissez un type de table sur le plan, ou sélectionnez-le puis cliquez sur le plan.',
       tooFewPoints: `Placez au moins ${MIN_SHAPE_POINTS} points avant de valider.`,
-      touchPlace: style => `Touchez le plan pour placer : ${style}`,
-      touchPlaced: 'Table placée. Touchez un autre type pour en ajouter une.'
+      placing: style => `Cliquez sur le plan pour placer : ${style} (Échap pour annuler).`,
+      placed: "Table placée. Glissez-la pour l'ajuster ou sélectionnez un autre type.",
+      shapeRequired: "Validez la forme de la salle avant d'enregistrer."
+    };
+    const SAVE_TONES = {
+      idle: { label: 'Aucune modification', dot: 'bg-outoforder' },
+      dirty: { label: 'Modifications non enregistrées', dot: 'bg-pending' },
+      error: { label: 'Enregistrement impossible', dot: 'bg-occupied' },
+      success: { label: 'Salle enregistrée', dot: 'bg-available' }
     };
     const EMPTY_LIST_HTML = '<li class="text-xs text-ink/40">Aucune table placée pour le moment.</li>';
 
     const canvas = document.getElementById('canvas');
     const shapePolygon = document.getElementById('shape-polygon');
     const shapeLine = document.getElementById('shape-line');
+    const shapePointsGroup = document.getElementById('shape-points');
+    const canvasEmpty = document.getElementById('canvas-empty');
     const hint = document.getElementById('canvas-hint');
     const placedList = document.getElementById('placed-list');
+    const placedCount = document.getElementById('placed-count');
     const tableChips = document.querySelectorAll('.table-chip');
-    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    const stepShapeButton = document.getElementById('step-shape');
+    const stepShapeNumber = document.getElementById('step-shape-number');
+    const stepTablesButton = document.getElementById('step-tables');
+    const toolbarShape = document.getElementById('toolbar-shape');
+    const toolbarTables = document.getElementById('toolbar-tables');
+    const undoButton = document.getElementById('undo-point');
+    const clearButton = document.getElementById('cancel-shape');
+    const validateButton = document.getElementById('validate-shape');
+    const roomForm = document.getElementById('room-form');
+    const saveButton = document.getElementById('save-room');
+    const saveStatus = document.getElementById('save-status');
+    const saveDot = document.getElementById('save-dot');
+    const copyHoursButton = document.getElementById('copy-hours');
+    const hoursInputs = document.querySelectorAll('.opening-hours-input');
 
     let shapePoints = [];
     let isShapeValidated = false;
     let draggedStyle = null;
-    let touchStyle = null;
+    let selectedStyle = null;
     let tableCount = 0;
 
     /**
      * Converts a pointer event into coordinates relative to the canvas.
      *
-     * @param {MouseEvent|DragEvent} event - Event fired on the canvas.
+     * @param {MouseEvent|DragEvent|PointerEvent} event - Event fired on the canvas.
      * @returns {{x: number, y: number}} Rounded position in pixels.
      */
     function getCanvasPosition(event) {
@@ -437,15 +540,88 @@
     }
 
     /**
-     * Redraws the room outline from the placed points.
+     * Keeps a table entirely inside the canvas.
+     *
+     * @param {{x: number, y: number}} position - Wanted center of the table.
+     * @returns {{x: number, y: number}} Position moved back inside the canvas if needed.
+     */
+    function clampToCanvas(position) {
+      const { width, height } = canvas.getBoundingClientRect();
+      return {
+        x: Math.min(Math.max(position.x, TABLE_WIDTH / 2), width - TABLE_WIDTH / 2),
+        y: Math.min(Math.max(position.y, TABLE_HEIGHT / 2), height - TABLE_HEIGHT / 2)
+      };
+    }
+
+    /**
+     * Displays the save status next to the save button.
+     *
+     * @param {"idle"|"dirty"|"error"|"success"} tone - Status to display.
+     * @param {string} [message] - Custom message, defaults to the label of the tone.
+     * @returns {void}
+     */
+    function setSaveStatus(tone, message = SAVE_TONES[tone].label) {
+      saveStatus.textContent = message;
+      saveDot.className = `h-2 w-2 shrink-0 rounded-full ${SAVE_TONES[tone].dot}`;
+    }
+
+    /**
+     * Flags the room as modified and enables the save button.
      *
      * @returns {void}
-     * The dashed line is only shown while the shape is still being drawn.
+     */
+    function markDirty() {
+      saveButton.disabled = false;
+      setSaveStatus('dirty');
+    }
+
+    /**
+     * Builds the SVG marker of an outline point.
+     *
+     * @param {{x: number, y: number}} point - Point of the outline.
+     * @param {number} index - Index of the point in the outline.
+     * @returns {string} SVG markup of the marker.
+     * Once the outline is closable, the first point is enlarged to show where to click to close it.
+     */
+    function renderPoint(point, index) {
+      const isClosable = index === 0 && shapePoints.length >= MIN_SHAPE_POINTS;
+      return `<circle cx="${point.x}" cy="${point.y}" r="${isClosable ? 7 : 4}" fill="#C69B3D" stroke="#1F4D3D" stroke-width="${isClosable ? 2 : 0}"/>`;
+    }
+
+    /**
+     * Redraws the room outline and refreshes the controls that depend on it.
+     *
+     * @returns {void}
+     * The dashed line and the point markers are only shown while the shape is still being drawn.
      */
     function renderShape() {
       const pointsAttribute = shapePoints.map(point => `${point.x},${point.y}`).join(' ');
       shapePolygon.setAttribute('points', pointsAttribute);
       shapeLine.setAttribute('points', isShapeValidated ? '' : pointsAttribute);
+      shapePointsGroup.innerHTML = isShapeValidated ? '' : shapePoints.map(renderPoint).join('');
+      canvasEmpty.classList.toggle('hidden', shapePoints.length > 0);
+      undoButton.disabled = shapePoints.length === 0;
+      clearButton.disabled = shapePoints.length === 0;
+      validateButton.disabled = shapePoints.length < MIN_SHAPE_POINTS;
+      stepTablesButton.disabled = shapePoints.length < MIN_SHAPE_POINTS;
+    }
+
+    /**
+     * Shows the toolbar and the step indicator matching the current step.
+     *
+     * @returns {void}
+     * Step 1 is the outline drawing, step 2 starts once the shape is validated.
+     */
+    function renderStep() {
+      toolbarShape.classList.toggle('hidden', isShapeValidated);
+      toolbarTables.classList.toggle('hidden', !isShapeValidated);
+      stepShapeButton.classList.toggle('step-active', !isShapeValidated);
+      stepShapeButton.classList.toggle('step-done', isShapeValidated);
+      stepShapeButton.setAttribute('aria-current', isShapeValidated ? 'false' : 'step');
+      stepTablesButton.classList.toggle('step-active', isShapeValidated);
+      stepTablesButton.setAttribute('aria-current', isShapeValidated ? 'step' : 'false');
+      stepShapeNumber.textContent = isShapeValidated ? '✓' : '1';
+      canvas.classList.toggle('cursor-crosshair', !isShapeValidated);
     }
 
     /**
@@ -461,6 +637,36 @@
       shapePoints.push(position);
       renderShape();
       hint.textContent = HINTS.drawing(shapePoints.length);
+      markDirty();
+    }
+
+    /**
+     * Removes the last point of the outline.
+     *
+     * @returns {void}
+     */
+    function undoShapePoint() {
+      if (isShapeValidated || shapePoints.length === 0) {
+        return;
+      }
+      shapePoints.pop();
+      renderShape();
+      hint.textContent = shapePoints.length === 0 ? HINTS.start : HINTS.drawing(shapePoints.length);
+      markDirty();
+    }
+
+    /**
+     * Clears the outline so it can be drawn again.
+     *
+     * @returns {void}
+     */
+    function clearShape() {
+      shapePoints = [];
+      isShapeValidated = false;
+      renderShape();
+      renderStep();
+      hint.textContent = HINTS.start;
+      markDirty();
     }
 
     /**
@@ -475,23 +681,26 @@
       }
       isShapeValidated = true;
       renderShape();
+      renderStep();
       hint.textContent = HINTS.validated;
+      markDirty();
     }
 
     /**
-     * Clears the outline so it can be drawn again.
+     * Goes back to the outline drawing without losing the points or the placed tables.
      *
      * @returns {void}
      */
-    function cancelShape() {
-      shapePoints = [];
+    function editShape() {
       isShapeValidated = false;
+      clearSelection();
       renderShape();
-      hint.textContent = HINTS.start;
+      renderStep();
+      hint.textContent = HINTS.drawing(shapePoints.length);
     }
 
     /**
-     * Highlights the table type chosen on touch devices.
+     * Highlights the table type chosen to be placed.
      *
      * @param {HTMLElement|null} activeChip - Chip to highlight, or null to clear the highlight.
      * @returns {void}
@@ -505,12 +714,41 @@
     }
 
     /**
-     * Shows the empty message when no table is placed.
+     * Forgets the table type chosen to be placed.
+     *
+     * @returns {void}
+     */
+    function clearSelection() {
+      selectedStyle = null;
+      highlightChip(null);
+    }
+
+    /**
+     * Chooses a table type to place with the next click on the plan, or unchooses it.
+     *
+     * @param {HTMLElement} chip - Chip of the table type.
+     * @returns {void}
+     */
+    function toggleSelection(chip) {
+      if (selectedStyle === chip.dataset.style) {
+        clearSelection();
+        hint.textContent = HINTS.validated;
+        return;
+      }
+      selectedStyle = chip.dataset.style;
+      highlightChip(chip);
+      hint.textContent = HINTS.placing(selectedStyle);
+    }
+
+    /**
+     * Updates the number of placed tables and shows the empty message when there is none.
      *
      * @returns {void}
      */
     function renderEmptyListIfNeeded() {
-      if (!placedList.querySelector('[data-table-id]')) {
+      const count = placedList.querySelectorAll('[data-table-id]').length;
+      placedCount.textContent = count;
+      if (count === 0) {
         placedList.innerHTML = EMPTY_LIST_HTML;
       }
     }
@@ -526,20 +764,65 @@
     function createListItem(tableId, style, tableElement) {
       const item = document.createElement('li');
       item.dataset.tableId = tableId;
-      item.className = 'flex items-center justify-between rounded-lg border border-line px-3 py-2';
+      item.className = 'flex items-center gap-2 rounded-lg border border-line bg-paper py-1.5 pl-3 pr-1.5';
       item.innerHTML = `
         <span>
           <span class="font-medium">${tableId}</span>
           <span class="text-ink/40">— ${style}</span>
         </span>
-        <button type="button" class="text-xs text-occupied hover:underline">Retirer</button>
+        <button type="button" aria-label="Retirer ${tableId}" class="flex h-6 w-6 items-center justify-center rounded-md text-occupied hover:bg-occupied/10">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
       `;
       item.querySelector('button').addEventListener('click', () => {
         tableElement.remove();
         item.remove();
         renderEmptyListIfNeeded();
+        markDirty();
       });
       return item;
+    }
+
+    /**
+     * Moves a table on the canvas, centered on the given position.
+     *
+     * @param {HTMLElement} tableElement - Table drawn on the canvas.
+     * @param {{x: number, y: number}} position - Center of the table in canvas pixels.
+     * @returns {void}
+     * The position is stored in data-pos-x / data-pos-y to match BILLARD_TABLE.posX / posY.
+     */
+    function positionTable(tableElement, position) {
+      tableElement.style.left = `${position.x - TABLE_WIDTH / 2}px`;
+      tableElement.style.top = `${position.y - TABLE_HEIGHT / 2}px`;
+      tableElement.dataset.posX = position.x;
+      tableElement.dataset.posY = position.y;
+    }
+
+    /**
+     * Lets a placed table be dragged to another position of the canvas.
+     *
+     * @param {HTMLElement} tableElement - Table drawn on the canvas.
+     * @returns {void}
+     */
+    function enableTableDrag(tableElement) {
+      tableElement.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        tableElement.setPointerCapture(event.pointerId);
+        tableElement.classList.add('cursor-grabbing', 'z-10');
+      });
+      tableElement.addEventListener('pointermove', event => {
+        if (!tableElement.hasPointerCapture(event.pointerId)) {
+          return;
+        }
+        positionTable(tableElement, clampToCanvas(getCanvasPosition(event)));
+        markDirty();
+      });
+      tableElement.addEventListener('pointerup', event => {
+        tableElement.releasePointerCapture(event.pointerId);
+        tableElement.classList.remove('cursor-grabbing', 'z-10');
+      });
     }
 
     /**
@@ -548,27 +831,41 @@
      * @param {string} style - Table style (Black Ball, Snooker…).
      * @param {{x: number, y: number}} position - Center of the table in canvas pixels.
      * @returns {void}
-     * The position is stored in data-pos-x / data-pos-y to match BILLARD_TABLE.posX / posY.
      */
     function addTable(style, position) {
       tableCount++;
       const tableId = `T${tableCount}`;
       const tableElement = document.createElement('div');
 
-      tableElement.className = 'absolute flex items-center justify-center rounded-lg border-2 border-felt bg-felt/10 text-[11px] font-medium text-felt-dark';
+      tableElement.className = 'absolute flex cursor-grab touch-none select-none items-center justify-center rounded-lg border-2 border-felt bg-felt/10 text-[11px] font-medium text-felt-dark';
       tableElement.style.width = `${TABLE_WIDTH}px`;
       tableElement.style.height = `${TABLE_HEIGHT}px`;
-      tableElement.style.left = `${position.x - TABLE_WIDTH / 2}px`;
-      tableElement.style.top = `${position.y - TABLE_HEIGHT / 2}px`;
-      tableElement.dataset.posX = position.x;
-      tableElement.dataset.posY = position.y;
       tableElement.dataset.style = style;
       tableElement.title = style;
       tableElement.textContent = tableId;
+      positionTable(tableElement, clampToCanvas(position));
+      enableTableDrag(tableElement);
       canvas.appendChild(tableElement);
 
       placedList.querySelector('li:not([data-table-id])')?.remove();
       placedList.appendChild(createListItem(tableId, style, tableElement));
+      renderEmptyListIfNeeded();
+      hint.textContent = HINTS.placed;
+      markDirty();
+    }
+
+    /**
+     * Checks whether a click lands on the first point of a closable outline.
+     *
+     * @param {{x: number, y: number}} position - Position of the click.
+     * @returns {boolean} True when the click should close the outline.
+     */
+    function isClosingClick(position) {
+      if (shapePoints.length < MIN_SHAPE_POINTS) {
+        return false;
+      }
+      const [firstPoint] = shapePoints;
+      return Math.hypot(position.x - firstPoint.x, position.y - firstPoint.y) <= CLOSE_DISTANCE;
     }
 
     /**
@@ -576,8 +873,8 @@
      *
      * @param {MouseEvent} event - Click event.
      * @returns {void}
-     * Clicks on an existing table are ignored. On touch devices, a pending table type
-     * is placed first; otherwise the click draws the outline.
+     * Clicks on an existing table are ignored. Once the shape is validated, a click places the
+     * chosen table type; before that, a click adds a point or closes the outline.
      */
     function handleCanvasClick(event) {
       if (event.target.closest('[data-pos-x]')) {
@@ -585,55 +882,174 @@
       }
       const position = getCanvasPosition(event);
 
-      if (isTouchDevice && touchStyle) {
-        addTable(touchStyle, position);
-        touchStyle = null;
-        highlightChip(null);
-        hint.textContent = HINTS.touchPlaced;
+      if (isShapeValidated) {
+        if (selectedStyle) {
+          addTable(selectedStyle, position);
+          clearSelection();
+        }
+        return;
+      }
+      if (isClosingClick(position)) {
+        validateShape();
         return;
       }
       addShapePoint(position);
     }
 
-    tableChips.forEach(chip => {
-      chip.addEventListener('dragstart', () => {
-        draggedStyle = chip.dataset.style;
-      });
-
-      if (isTouchDevice) {
-        chip.addEventListener('click', () => {
-          touchStyle = chip.dataset.style;
-          highlightChip(chip);
-          hint.textContent = HINTS.touchPlace(touchStyle);
-        });
+    /**
+     * Saves the room when the shape is validated.
+     *
+     * @param {SubmitEvent} event - Submit event of the room form.
+     * @returns {void}
+     * Native validation has already checked the required fields when this runs.
+     */
+    function handleSave(event) {
+      event.preventDefault();
+      if (!isShapeValidated) {
+        setSaveStatus('error', HINTS.shapeRequired);
+        return;
       }
+      saveButton.disabled = true;
+      setSaveStatus('success');
+    }
+
+    /**
+     * Applies the opening hours of Monday to every other day.
+     *
+     * @returns {void}
+     */
+    function copyMondayHours() {
+      const [monday, ...otherDays] = hoursInputs;
+      otherDays.forEach(input => {
+        input.value = monday.value;
+      });
+      markDirty();
+    }
+
+    tableChips.forEach(chip => {
+      chip.addEventListener('dragstart', event => {
+        draggedStyle = chip.dataset.style;
+        event.dataTransfer.setData('text/plain', draggedStyle);
+      });
+      chip.addEventListener('dragend', () => {
+        draggedStyle = null;
+      });
+      chip.addEventListener('click', () => toggleSelection(chip));
+      chip.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleSelection(chip);
+        }
+      });
     });
 
     canvas.addEventListener('click', handleCanvasClick);
     canvas.addEventListener('dragover', event => event.preventDefault());
     canvas.addEventListener('drop', event => {
       event.preventDefault();
-      if (draggedStyle) {
+      if (draggedStyle && isShapeValidated) {
         addTable(draggedStyle, getCanvasPosition(event));
         draggedStyle = null;
+        clearSelection();
       }
     });
 
-    document.getElementById('validate-shape').addEventListener('click', validateShape);
-    document.getElementById('cancel-shape').addEventListener('click', cancelShape);
+    stepShapeButton.addEventListener('click', () => {
+      if (isShapeValidated) {
+        editShape();
+      }
+    });
+    stepTablesButton.addEventListener('click', validateShape);
+    undoButton.addEventListener('click', undoShapePoint);
+    clearButton.addEventListener('click', clearShape);
+    validateButton.addEventListener('click', validateShape);
+    copyHoursButton.addEventListener('click', copyMondayHours);
+    roomForm.addEventListener('input', markDirty);
+    roomForm.addEventListener('submit', handleSave);
+
     document.addEventListener('keydown', event => {
-      if (event.target.closest('input, textarea, select, button, a')) {
+      if (event.key === 'Escape' && selectedStyle) {
+        clearSelection();
+        hint.textContent = HINTS.validated;
+        return;
+      }
+      if (isShapeValidated || event.target.closest('input, textarea, select, button, a, [role="button"]')) {
         return;
       }
       if (event.key === 'Enter') {
         validateShape();
-      } else if (event.key === 'Escape') {
-        cancelShape();
+      } else if (event.key === 'Backspace' || (event.key.toLowerCase() === 'z' && (event.ctrlKey || event.metaKey))) {
+        event.preventDefault();
+        undoShapePoint();
       }
     });
 
     hint.textContent = HINTS.start;
+    renderShape();
+    renderStep();
     renderEmptyListIfNeeded();
+  </script>
+
+  <!-- ROOM DELETE SCRIPT -->
+  <script>
+    (function () {
+      const NEW_ROOM_VALUE = 'new';
+      const DELETE_KEYWORD = 'SUPPRIMER';
+      const roomSelect = document.getElementById('room-select');
+      const roomDeleteButton = document.getElementById('room-delete');
+      const deleteDialog = document.getElementById('room-delete-dialog');
+      const deleteConfirmationInput = document.getElementById('room-delete-confirmation');
+      const deleteConfirmButton = document.getElementById('room-delete-confirm');
+
+      /**
+       * Enables the delete button only when an existing room is selected.
+       *
+       * @returns {void}
+       */
+      function syncDeleteButton() {
+        roomDeleteButton.disabled = roomSelect.value === NEW_ROOM_VALUE;
+      }
+
+      /**
+       * Opens the delete confirmation dialog with an empty, focused input.
+       *
+       * @returns {void}
+       */
+      function openDeleteDialog() {
+        const selectedOption = roomSelect.selectedOptions[0];
+        if (!selectedOption || selectedOption.value === NEW_ROOM_VALUE) {
+          return;
+        }
+        deleteConfirmationInput.value = '';
+        deleteConfirmButton.disabled = true;
+        deleteDialog.showModal();
+        deleteConfirmationInput.focus();
+      }
+
+      /**
+       * Deletes the selected room once the dialog has been confirmed.
+       *
+       * @returns {void}
+       * Removes the room from the selector and selects the next remaining entry.
+       */
+      function deleteSelectedRoom() {
+        if (deleteDialog.returnValue !== 'confirm') {
+          return;
+        }
+        roomSelect.selectedOptions[0]?.remove();
+        roomSelect.selectedIndex = 0;
+        syncDeleteButton();
+      }
+
+      roomSelect.addEventListener('change', syncDeleteButton);
+      roomDeleteButton.addEventListener('click', openDeleteDialog);
+      deleteConfirmationInput.addEventListener('input', () => {
+        deleteConfirmButton.disabled = deleteConfirmationInput.value.trim() !== DELETE_KEYWORD;
+      });
+      document.getElementById('room-delete-cancel').addEventListener('click', () => deleteDialog.close('cancel'));
+      deleteDialog.addEventListener('close', deleteSelectedRoom);
+      syncDeleteButton();
+    })();
   </script>
 
   <!-- MENU & NOTIFICATIONS SCRIPT -->
