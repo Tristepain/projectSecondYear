@@ -1,45 +1,45 @@
 <?php
 
-class User 
+class User
 {
     private int $id;
     private string $firstName;
     private string $lastName;
     private string $birthDate;
-    private string $birthCountry;
-    private string $birthCity;
-    private string $nationality;
-    private string $country;
+    // private string $birthCountry;
+    // private string $birthCity;
+    // private string $nationality;
+    // private string $country;
     private string $city;
     private string $address;
     private int $postalCode;
     private string $phoneNumber;
     private string $mail;
-    private bool $handicap;
-    private string $gender;
-    private string $login;
+    // private bool $handicap;
+    // private string $gender;
+    // private string $login;
     private string $passwordHash;
     private bool $isReceivingMail;
     private string $role;
     private string $status;
 
     public function __construct(
-        int $id, 
-        string $firstName, 
+        int $id,
+        string $firstName,
         string $lastName,
-        string $birthDate, 
-        string $birthCountry, 
-        string $birthCity, 
-        string $nationality,
-        string $country, 
-        string $city, 
-        string $address, 
-        int $postalCode, 
+        string $birthDate,
+        // string $birthCountry,
+        // string $birthCity,
+        // string $nationality,
+        // string $country,
+        string $city,
+        string $address,
+        int $postalCode,
         string $phoneNumber,
-        string $mail, 
-        bool $handicap, 
-        string $gender, 
-        string $login, 
+        string $mail,
+        // bool $handicap,
+        // string $gender,
+        // string $login,
         string $passwordHash,
         bool $isReceivingMail,
         string $role = "Visiteur",
@@ -49,18 +49,18 @@ class User
         $this->firstName = $firstName;
         $this->lastName = $lastName;
         $this->birthDate = $birthDate;
-        $this->birthCountry = $birthCountry;
-        $this->birthCity = $birthCity;
-        $this->nationality = $nationality;
-        $this->country = $country;
+        // $this->birthCountry = $birthCountry;
+        // $this->birthCity = $birthCity;
+        // $this->nationality = $nationality;
+        // $this->country = $country;
         $this->city = $city;
         $this->address = $address;
         $this->postalCode = $postalCode;
         $this->phoneNumber = $phoneNumber;
         $this->mail = $mail;
-        $this->handicap = $handicap;
-        $this->gender = $gender;
-        $this->login = $login;
+        // $this->handicap = $handicap;
+        // $this->gender = $gender;
+        // $this->login = $login;
         $this->passwordHash = $passwordHash;
         $this->isReceivingMail = $isReceivingMail;
         $this->role = $role;
@@ -87,25 +87,25 @@ class User
         return $this->birthDate;
     }
 
-    public function getBirthCountry(): string
-    {
-        return $this->birthCountry;
-    }
+    // public function getBirthCountry(): string
+    // {
+    //     return $this->birthCountry;
+    // }
 
-    public function getBirthCity(): string
-    {
-        return $this->birthCity;
-    }
+    // public function getBirthCity(): string
+    // {
+    //     return $this->birthCity;
+    // }
 
-    public function getNationality(): string
-    {
-        return $this->nationality;
-    }
+    // public function getNationality(): string
+    // {
+    //     return $this->nationality;
+    // }
 
-    public function getCountry(): string
-    {
-        return $this->country;
-    }
+    // public function getCountry(): string
+    // {
+    //     return $this->country;
+    // }
 
     public function getCity(): string
     {
@@ -132,20 +132,20 @@ class User
         return $this->mail;
     }
 
-    public function isHandicap(): bool
-    {
-        return $this->handicap;
-    }
+    // public function isHandicap(): bool
+    // {
+    //     return $this->handicap;
+    // }
 
-    public function getGender(): string
-    {
-        return $this->gender;
-    }
+    // public function getGender(): string
+    // {
+    //     return $this->gender;
+    // }
 
-    public function getLogin(): string
-    {
-        return $this->login;
-    }
+    // public function getLogin(): string
+    // {
+    //     return $this->login;
+    // }
 
     public function getPasswordHash(): string
     {

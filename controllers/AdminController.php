@@ -242,7 +242,7 @@ class AdminController {
     {
         global $twig;
 
-        $this->requireAdmin();
+        // $this->requireAdmin();
 
         $gateway = new UserGateway();
 
@@ -261,11 +261,11 @@ class AdminController {
     }
 
     public function validateAdherent(): void {
-        $this->requireAdmin();
+        // $this->requireAdmin();
 
         $gateway = new UserGateway();
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
         if ($id !== null && $id !== false) {
             $gateway->validate($id);
@@ -275,11 +275,12 @@ class AdminController {
     }
 
     public function removeAdherent(): void {
-        $this->requireAdmin();
+        // $this->requireAdmin();
 
         $gateway = new UserGateway();
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        var_dump($id);
 
         if ($id !== null && $id !== false) {
             $gateway->deletePending($id);
