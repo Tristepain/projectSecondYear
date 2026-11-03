@@ -204,24 +204,24 @@
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-      <div>
-        <p class="nav-group-title">Club</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="{{ basePath }}?action=removeSalle" aria-current="page" class="nav-link-active">Salles &amp; tables</a></li>
-          <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
-          <li><a href="reservations.html" class="nav-link">Réservations</a></li>
-          <li><a href="events.html" class="nav-link">Événements</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="nav-group-title">Administration</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="members.html" class="nav-link">Adhérents</a></li>
-          <li><a href="{{ basePath }}?action=goToInventory" class="nav-link">Inventaire</a></li>
-          <li><a href="{{ basePath }}?action=goToSignalement" class="nav-link">Signalements</a></li>
-          <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
-        </ul>
-      </div>
+        <div>
+          <p class="nav-group-title">Club</p>
+          <ul class="space-y-1 text-sm">
+            <li><a href="{{ basePath }}?action=removeSalle" aria-current="page" class="nav-link-active">Salles &amp; tables</a></li>
+            <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
+            <li><a href="reservations.html" class="nav-link">Réservations</a></li>
+            <li><a href="events.html" class="nav-link">Événements</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="nav-group-title">Administration</p>
+          <ul class="space-y-1 text-sm">
+            <li><a href="members.html" class="nav-link">Adhérents</a></li>
+            <li><a href="{{ basePath }}?action=goToInventory" class="nav-link">Inventaire</a></li>
+            <li><a href="{{ basePath }}?action=goToSignalement" class="nav-link">Signalements</a></li>
+            <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
+          </ul>
+        </div>
     </nav>
 
     <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
@@ -307,17 +307,22 @@
         <p class="page-subtitle">Consultez l'état des tables en temps réel.</p>
       </div>
       <div class="flex items-center gap-2">
+        {% if rooms is not empty %}
         <select aria-label="Salle" name="id" form="delete-room-form" class="form-input-compact">
           {% for room in rooms %}
           <option value="{{ room.id }}">{{ room.name }}</option>
           {% endfor %}
         </select>
-        <form id="delete-room-form" method="post" action="index.php?action=RemoveSalle" onsubmit="return confirm('Supprimer définitivement cette salle ?');">
+        <form id="delete-room-form" method="post" action="{{ basePath }}?action=RemoveSalle" onsubmit="return confirm('Supprimer définitivement cette salle ?');">
           <button type="submit" class="btn-delete">Supprimer la salle</button>
         </form>
+        {% else %}
+        <span class="text-xs font-medium text-ink/40 italic">Aucune salle disponible</span>
+        {% endif %}
       </div>
     </header>
 
+    {% if rooms is not empty %}
     <main class="grid items-start gap-6 p-4 sm:p-8 lg:grid-cols-[1fr_320px]">
       <!-- ROOM PLAN -->
       <section class="card p-6">
@@ -411,6 +416,22 @@
         </form>
       </aside>
     </main>
+    {% else %}
+    <!-- AUCUNE SALLE DISPONIBLE -->
+    <main class="p-4 sm:p-8">
+      <div class="card p-12 text-center max-w-lg mx-auto">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-paper border border-line mb-4 text-ink/40">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M3 9h18"/>
+            <path d="M9 21V9"/>
+          </svg>
+        </div>
+        <h2 class="font-display text-xl text-ink">Aucune salle pour le moment</h2>
+        <p class="mt-2 text-sm text-ink/50">Toutes les salles ont été supprimées ou aucune salle n'a encore été configurée dans le club.</p>
+      </div>
+    </main>
+    {% endif %}
   </div>
 
   <!-- ROOM PLAN SCRIPT -->

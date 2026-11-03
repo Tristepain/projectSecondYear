@@ -187,17 +187,17 @@ class AdminController {
 
     public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
         global $twig, $basePath;
-
         require_once __DIR__ . '/../modeles/room.php';
-
-        // En attendant la BDD, on simule des salles en dur :
-        $rooms = [
-            new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
-            new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
-        ];
+        // Si la session n'a pas encore de salles, on l'initialise avec nos 2 salles :
+        if (!isset($_SESSION['rooms']) || (isset($_SESSION['rooms'][1]) && is_a($_SESSION['rooms'][1], '__PHP_Incomplete_Class'))) {
+            $_SESSION['rooms'] = [
+                1 => new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
+                2 => new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
+            ];
+        }
         echo $twig->render('room.html', [
             "basePath" => $basePath,
-            "rooms" => $rooms
+            "rooms" => array_values($_SESSION['rooms'])
         ]);
     }
 
@@ -361,26 +361,25 @@ class AdminController {
     public function RemoveSalle() //Victor
     {
         //$this->requireAdmin();
-
-        $gateway = new RoomGateway();
-
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
         if ($id !== null && $id !== false) {
-            try {
-                $deleted = $gateway->delete($id);
-            } catch (\PDOException $e) {
-                // Contrainte de clé étrangère : tables ou réservations encore rattachées
-                $deleted = false;
+            // 1. Retrait de la session (pour vos tests immédiats)
+            if (isset($_SESSION['rooms'][$id])) {
+                unset($_SESSION['rooms'][$id]);
             }
-
-            if (!$deleted) {
-                http_response_code(409);
-                echo 'Impossible de supprimer cette salle : des tables ou des réservations y sont encore rattachées.';
-                exit;
+            // 2. Suppression en base de données (fonctionnera dès que MySQL sera allumé)
+            try {
+                $gateway = new RoomGateway();
+                $deleted = $gateway->delete($id);
+                if (!$deleted) {
+                    http_response_code(409);
+                    echo 'Impossible de supprimer cette salle : des tables ou des réservations y sont encore rattachées.';
+                    exit;
+                }
+            } catch (\PDOException $e) {
+                // En attendant la création de la BDD, on ignore l'absence de MySQL
             }
         }
-
         $this->goToRoom();
     }
 }
