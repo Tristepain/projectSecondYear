@@ -10,20 +10,20 @@ class Purchase
     private DateTimeImmutable $purchaseDate;
     private int $quantity;
     private string $price; // !!! It's a NUMERIC(10,2), so it is better to kept it as a string to avoid float rounding
-    private int $stockId;
+    private int $inventoryId;
 
     public function __construct(
         int $id,
         DateTimeImmutable $purchaseDate,
         int $quantity,
         string $price,
-        int $stockId
+        int $inventoryId
     ) {
         $this->id = $id;
         $this->purchaseDate = $purchaseDate;
         $this->quantity = $quantity;
         $this->price = $price;
-        $this->stockId = $stockId;
+        $this->inventoryId = $inventoryId;
     }
 
     public function getId(): int
@@ -46,8 +46,8 @@ class Purchase
         return $this->price;
     }
 
-    public function getStockId(): int
+    public function getinventoryId(): int
     {
-        return $this->stockId;
+        return $this->inventoryId;
     }
 }

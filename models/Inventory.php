@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace models;
 
-class Stock
+class Inventory
 {
     private int $id;
     private string $name;

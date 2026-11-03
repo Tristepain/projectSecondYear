@@ -10,12 +10,12 @@ final class VisitorController
     {
         return [
             // Navigation
-            'view-login-page',
-            'view-signup-page',
+            'view-login',
+            'view-register',
 
             // Authentification
+            'register',
             'login',
-            'signup',
         ];
     }
 

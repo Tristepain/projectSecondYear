@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace controllers;
 
-class UserController
+final class UserController
 {
     public static function getActions(): array
     {
@@ -27,19 +27,11 @@ class UserController
             'create-my-tournament',
             'cancel-my-tournament',
 
-            // Table
-            'get-table-data',
-
-            // Calendar
-            'view-calendar-data',
-
             // Account
-            'view-my-account',
             'update-my-account',
             'delete-my-account',
 
             // Notification
-            'get-notification-data',
             'delete-notification',
 
             // Authentification
@@ -110,7 +102,7 @@ class UserController
                     break;
 
                 // Calendar
-                case 'view-calendar-data':
+                case 'get-calendar-data':
                     $this->viewCalendarData();
                     break;
 

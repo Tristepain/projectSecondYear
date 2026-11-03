@@ -4,42 +4,38 @@ declare(strict_types=1);
 
 namespace controllers;
 
-final class AdminController extends UserController
+final class AdminController
 {
     public static function getActions(): array
     {
         return [
-            'goToInventory',
-            'goToRoom',
-            'goToAdherents',
-            'goToSignalements',
-            'goToReservations',
+            // Navigation
+            'view-members',
+            'view-room-management',
+            'view-report',
+            'view-inventory',
 
-            'drawSalle',
-            'createSalle',
-            'updateSalle',
-            'RemoveSalle',
-            'removeSalle',
-            'addTable',
-            'updateTable',
-            'removeTable',
+            // Reservation
+            'delete-reservation',
+            'create-room',
+            'update-room',
+            'delete-room',
 
-            'validateAdherent',
-            'removeAdherent',
-            'updateDroitsUser',
-            'deleteUser',
+            // Report
+            'update-report-status',
+            'create-inventory-item',
+            'update-inventory-item',
+            'delete-inventory-item',
 
-            'addItem',
-            'updateItem',
-            'deleteItem',
+            // Tournament
+            'delete-tournament',
+            'create-general-assembly',
+            'delete-general-assembly',
 
-            'getSignalement',
-            'validateSignalement',
-            'removeSignalement',
-
-            'getReservation',
-            'removeReservation',
-            'deleteAG',
+            // Account
+            'update-membership-status',
+            'update-permissions',
+            'delete-user-account',
         ];
     }
 
@@ -50,188 +46,107 @@ final class AdminController extends UserController
         $errors = $errors ?? [];
 
         if ($action === null || $action === '') {
-            $action = 'view-room';
+            $action = 'view-members';
         }
 
-        switch ($action) {
-            // --- Navigation vers les pages ---
-            case 'goToInventory':
-                $this->goToInventory();
-                break;
-            case 'goToRoom':
-                $this->goToRoom();
-                break;
-            case 'goToAdherents':
-                $this->goToAdherents();
-                break;
-            case 'goToSignalements':
-                $this->goToSignalements();
-                break;
-            case 'goToReservations':
-                $this->goToReservations();
-                break;
+        try {
+            switch ($action) {
 
-            case 'createSalle':
-            case 'drawSalle':
-                $this->drawSalle();
-                break;
-            case 'updateSalle':
-                $this->updateSalle();
-                break;
-            case 'removeSalle':
-            case 'RemoveSalle':
-                $this->RemoveSalle();
-                break;
-            case 'addTable':
-                $this->addTable();
-                break;
-            case 'updateTable':
-                $this->updateTable();
-                break;
-            case 'removeTable':
-                $this->removeTable();
-                break;
+                // Navigation
+                case 'view-members':
+                    $this->viewMembers();
+                    break;
 
-            case 'validateAdherent':
-                $this->validateAdherent();
-                break;
-            case 'removeAdherent':
-                $this->removeAdherent();
-                break;
-            case 'updateDroitsUser':
-                $this->updateDroitsUser();
-                break;
-            case 'deleteUser':
-                $this->deleteUser();
-                break;
-            // --- Inventaire (Maxime) ---
-            case 'addItem':
-                $this->addItem();
-                break;
-            case 'updateItem':
-                $this->updateItem();
-                break;
-            case 'deleteItem':
-                $this->deleteItem();
-                break;
-            // --- Signalements (Maxime) ---
-            case 'getSignalement':
-                $this->getSignalement();
-                break;
-            case 'validateSignalement':
-                $this->validateSignalement();
-                break;
-            case 'removeSignalement':
-                $this->removeSignalement();
-                break;
-            // --- Réservations & AG ---
-            case 'getReservation':
-                $this->getReservation();
-                break;
-            case 'removeReservation':
-                $this->removeReservation();
-                break;
-            case 'deleteAG':
-                $this->deleteAG();
-                break;
-            default:
-                if ($action === null || $action === '') {
-                    $this->goToRoom();
-                }
-                break;
-        }
-    }
+                case 'view-room-management':
+                    $this->viewRoomManagement();
+                    break;
 
-    /** Bloque l'accès si l'utilisateur connecté n'est pas admin. */
-    private function requireAdmin(): void {
-        $userId = $_SESSION['user_id'] ?? null;
-        $current = $userId !== null ? (new UserGateway())->findById((int) $userId) : null;
+                case 'view-report':
+                    $this->viewReport();
+                    break;
 
-        if ($current === null || !$current->isAdmin()) {
-            http_response_code(403);
-            echo 'Accès refusé : droits administrateur requis.';
-            exit;
+                case 'view-inventory':
+                    $this->viewInventory();
+                    break;
+
+                // Reservation
+                case 'delete-reservation':
+                    $this->deleteReservation();
+                    break;
+
+                case 'create-room':
+                    $this->createRoom();
+                    break;
+
+                case 'update-room':
+                    $this->updateRoom();
+                    break;
+
+                case 'delete-room':
+                    $this->deleteRoom();
+                    break;
+
+                // Report
+                case 'update-report-status':
+                    $this->updateReportStatus();
+                    break;
+
+                case 'create-inventory-item':
+                    $this->createInventoryItem();
+                    break;
+
+                case 'update-inventory-item':
+                    $this->updateInventoryItem();
+                    break;
+
+                case 'delete-inventory-item':
+                    $this->deleteInventoryItem();
+                    break;
+
+                // Tournament
+                case 'delete-tournament':
+                    $this->deleteTournament();
+                    break;
+
+                case 'create-general-assembly':
+                    $this->createGeneralAssembly();
+                    break;
+
+                case 'delete-general-assembly':
+                    $this->deleteGeneralAssembly();
+                    break;
+
+                // Account
+                case 'update-membership-status':
+                    $this->updateMembershipStatus();
+                    break;
+
+                case 'update-permissions':
+                    $this->updatePermissions();
+                    break;
+
+                case 'delete-user-account':
+                    $this->deleteUserAccount();
+                    break;
+
+                default:
+                    http_response_code(404);
+                    $errors[] = 'Not Found';
+                    require(__DIR__ . '/../view/error.html');
+                    break;
+            }
+
+        } catch (\Exception $e) {
+            http_response_code(500);
+            error_log($e->getMessage());
+            $errors[] = $e->getMessage();
+            require(__DIR__ . '/../view/error.html');
         }
     }
 
-    public function goToInventory(): void {
-        global $twig, $basePath;
+    // Navigation
 
-        $gateway = new InventoryGateway();
-
-        $inventory = $gateway->findAllItems();
-
-        echo $twig->render('inventory.html', [
-            "inventory" => $inventory,
-            "basePath" => $basePath
-        ]);
-    }
-
-    /* public function goToRoom(): void {
-        global $twig;
-
-        $gateway = new RoomGateway();
-
-        $rooms = $gateway->findAllTables();
-
-        echo $twig->render('rooms.html', [
-            "rooms" => $rooms
-        ]);
-    } */
-
-    public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
-        global $twig;
-
-        require_once __DIR__ . '/../modeles/room.php';
-
-        // En attendant la BDD, on simule des salles en dur :
-        $rooms = [
-            new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
-            new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
-        ];
-        echo $twig->render('room.html', [
-            "rooms" => $rooms
-        ]);
-    }
-
-    public function addItem(): void {
-        $gateway = new InventoryGateway();
-
-        $name = $_POST['name'] ?? null;
-        $category = $_POST['category'] ?? null;
-        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
-        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
-
-        $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
-
-        $this->goToInventory();
-    }
-
-    public function updateItem(): void {
-        $gateway = new InventoryGateway();
-
-        $id = $_POST['stock_id'] ?? null;
-        $name = $_POST['name'] ?? null;
-        $category = $_POST['category'] ?? null;
-        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
-        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
-
-        $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
-
-        $this->goToInventory();
-    }
-
-    public function deleteItem(): void {
-        $gateway = new InventoryGateway();
-
-        $id = $_GET['id'] ?? null;
-
-        $gateway->deleteItem($id);
-
-        $this->goToInventory();
-    }
-
-    public function goToAdherents() //Adhérents
+    private function viewMembers(): void
     {
         global $twig;
 
@@ -253,74 +168,56 @@ final class AdminController extends UserController
         ]);
     }
 
-    public function validateAdherent(): void {
-        $this->requireAdmin();
-
-        $gateway = new UserGateway();
-
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-        if ($id !== null && $id !== false) {
-            $gateway->validate($id);
-        }
-
-        $this->goToAdherents();
-    }
-
-    public function removeAdherent(): void {
-        $this->requireAdmin();
-
-        $gateway = new UserGateway();
-
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-        if ($id !== null && $id !== false) {
-            $gateway->deletePending($id);
-        }
-
-        $this->goToAdherents();
-    }
-
-    public function goToSignalements() //Maxime
-    {}
-
-    public function removeSignalement() //à voir si on la laisse ou pas //Maxime
-    {}
-
-    public function validateSignalement() //valider que le singlament a été réglé //Maxime
-    {}
-
-    public function getSignalement() //Maxime
-    {}
-
-    public function goToReservations() //Houari
-    {}
-
-    public function getReservation() //Houari
-    {}
-
-    public function removeReservation() //Houari
-    {}
-
-    public function addTable() //Victor
-    {}
-
-    public function updateTable() //Victor
-    {}
-
-    public function removeTable() //Victor
-    {}
-
-    public function drawSalle() //Victor
-    {}
-
-    public function updateSalle() //Victor
-    {}
-
-    public function RemoveSalle() //Victor
+    private function viewRoomManagement(): void
     {
-        //$this->requireAdmin();
+        global $twig;
 
+        require_once __DIR__ . '/../modeles/room.php';
+
+        // En attendant la BDD, on simule des salles en dur :
+        $rooms = [
+            new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
+            new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
+        ];
+        echo $twig->render('room.html', [
+            "rooms" => $rooms
+        ]);
+    }
+
+    private function viewReport(): void
+    {
+    }
+
+    private function viewInventory(): void
+    {
+        global $twig, $basePath;
+
+        $gateway = new InventoryGateway();
+
+        $inventory = $gateway->findAllItems();
+
+        echo $twig->render('inventory.html', [
+            "inventory" => $inventory,
+            "basePath" => $basePath
+        ]);
+    }
+
+    // Reservation
+
+    private function deleteReservation(): void
+    {
+    }
+
+    private function createRoom(): void
+    {
+    }
+
+    private function updateRoom(): void
+    {
+    }
+
+    private function deleteRoom(): void
+    {
         $gateway = new RoomGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
@@ -340,7 +237,103 @@ final class AdminController extends UserController
             }
         }
 
-        $this->goToRoom();
+        $this->viewRoomManagement();
+    }
+
+    // Report
+
+    private function updateReportStatus(): void
+    {
+    }
+
+    private function createInventoryItem(): void
+    {
+        $gateway = new InventoryGateway();
+
+        $name = $_POST['name'] ?? null;
+        $category = $_POST['category'] ?? null;
+        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
+        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
+
+        $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
+
+        $this->viewInventory();
+    }
+
+    private function updateInventoryItem(): void
+    {
+        $gateway = new InventoryGateway();
+
+        $id = $_POST['stock_id'] ?? null;
+        $name = $_POST['name'] ?? null;
+        $category = $_POST['category'] ?? null;
+        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
+        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
+
+        $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
+
+        $this->viewInventory();
+    }
+
+    private function deleteInventoryItem(): void
+    {
+        $gateway = new InventoryGateway();
+
+        $id = $_GET['id'] ?? null;
+
+        $gateway->deleteItem($id);
+
+        $this->viewInventory();
+    }
+
+    // Tournament
+
+    private function deleteTournament(): void
+    {
+    }
+
+    private function createGeneralAssembly(): void
+    {
+    }
+
+    private function deleteGeneralAssembly(): void
+    {
+    }
+
+    // Account
+
+    private function updateMembershipStatus(): void // ATTENTION : Gère seulement les validation, manque les refus et mise en attente
+    {
+        $this->requireAdmin();
+
+        $gateway = new UserGateway();
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id !== null && $id !== false) {
+            $gateway->validate($id);
+        }
+
+        $this->viewMembers();
+    }
+
+    private function updatePermissions(): void
+    {
+    }
+
+    private function deleteUserAccount(): void
+    {
+        $this->requireAdmin();
+
+        $gateway = new UserGateway();
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id !== null && $id !== false) {
+            $gateway->deletePending($id);
+        }
+
+        $this->viewMembers();
     }
 }
 

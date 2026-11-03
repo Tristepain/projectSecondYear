@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace gateways;
 
-class StockGateway extends Gateway
+class InventoryGateway extends Gateway
 {
     /**
-     * Find a stock with its ID.
+     * Find a inventory with its ID.
      * 
-     * @param int $id It is the ID of the stock that we are looking for.
+     * @param int $id It is the ID of the inventory that we are looking for.
      * 
      * @return array We return the found row, otherwise an empty array.
      */
     public function findById(int $id): array
     {
-        $query = "SELECT * FROM stock
-            WHERE stock_id = :id";
+        $query = "SELECT * FROM inventory
+            WHERE inventory_id = :id";
 
         $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
 
@@ -24,14 +24,14 @@ class StockGateway extends Gateway
     }
 
     /**
-     * Find all stocks.
+     * Find all inventories.
      * 
-     * @return array We return all found stocks.
+     * @return array We return all found inventories.
      */
     public function findAll(): array
     {
-        $query = "SELECT * FROM stock
-            ORDER BY stock_id DESC";
+        $query = "SELECT * FROM inventory
+            ORDER BY inventory_id DESC";
 
         $this->co->executeQuery($query);
 
@@ -39,22 +39,22 @@ class StockGateway extends Gateway
     }
 
     /**
-     * Delete a stock with its ID.
+     * Delete a inventory with its ID.
      * 
-     * @param int $id It is the ID of the stock that we want to delete.
+     * @param int $id It is the ID of the inventory that we want to delete.
      * 
-     * @return bool If the stock is deleted, we return `true`, else we return `false`.
+     * @return bool If the inventory is deleted, we return `true`, else we return `false`.
      */
     public function deleteById(int $id): bool
     {
-        $query = "DELETE FROM stock
-            WHERE stock_id = :id";
+        $query = "DELETE FROM inventory
+            WHERE inventory_id = :id";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**
-     * Create a new stock item.
+     * Create a new inventory item.
      *
      * @param string $name Name of the item.
      * @param string $category Category of the item.
@@ -69,7 +69,7 @@ class StockGateway extends Gateway
         int $remainingQuantity,
         int $minimumQuantity
     ): bool {
-        $query = "INSERT INTO stock (
+        $query = "INSERT INTO inventory (
                     name,
                     category,
                     remaining_quantity,
@@ -91,9 +91,9 @@ class StockGateway extends Gateway
     }
 
     /**
-     * Update a stock item with its ID.
+     * Update a inventory item with its ID.
      *
-     * @param int $id It is the ID of the stock item that we want to update.
+     * @param int $id It is the ID of the inventory item that we want to update.
      * @param string $name New name of the item.
      * @param string $category New category of the item.
      * @param int $remainingQuantity New remaining quantity.
@@ -108,12 +108,12 @@ class StockGateway extends Gateway
         int $remainingQuantity,
         int $minimumQuantity
     ): bool {
-        $query = "UPDATE stock
+        $query = "UPDATE inventory
                 SET name = :name,
                     category = :category,
                     remaining_quantity = :remaining_quantity,
                     minimum_quantity = :minimum_quantity
-                WHERE stock_id = :id";
+                WHERE inventory_id = :id";
 
         return $this->co->executeQuery($query, [
             ':id'                 => [$id, PDO::PARAM_INT],

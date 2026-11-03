@@ -235,15 +235,15 @@ class AccountGateway extends Gateway
     }
 
     /**
-     * Convert a database row into a User object.
+     * Convert a database row into a Account object.
      *
      * @param array $row A row returned by the database.
      *
-     * @return User The user built from the row.
+     * @return Account The account built from the row.
      */
-    private function toUser(array $row): User
+    private function toAccount(array $row): Account
     {
-        return new User(
+        return new Account(
             (int) $row['id'],
             $row['firstName'],
             $row['lastName'],
