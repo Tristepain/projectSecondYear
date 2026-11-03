@@ -11,25 +11,4 @@ $twig = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
-// Action par défaut
-$action = $_GET['action'] ?? 'goToRoom';
-
-// Vérification des routes : on garde toutes les fonctionnalités de l'équipe !
-match ($action) {
-    // Gestion de l'inventaire
-    'goToInventory',
-    'addItem',
-    'updateItem',
-    'deleteItem',
-
-    // Gestion des salles
-    'goToRoom',
-    'RemoveSalle',
-
-    'goToAdherents',
-    'validateAdherent',
-    'removeAdherent' => new controllers\AdminController(),
-
-    // Route inconnue
-    default => http_response_code(404),
-};
+$controller = new controllers\AdminController();

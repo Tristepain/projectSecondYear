@@ -3,6 +3,7 @@
 namespace controllers;
 
 use gateways\InventoryGateway;
+use gateways\ReportGateway;
 use gateways\UserGateway;
 use gateways\RoomGateway;
 
@@ -10,47 +11,48 @@ class AdminController {
 
      public static function getActions(): array {
         $adminActions = [
-            'goToInventory',        
-            'goToRoom',             
-            'goToAdherents',        
-            'goToSignalements',    
-            'goToReservations',     
-         
-            'drawSalle',           
-            'createSalle',        
-            'updateSalle',          
-            'RemoveSalle',          
-            'removeSalle',         
-            'addTable',             
-            'updateTable',          
-            'removeTable',          
-            
-            'validateAdherent',     
-            'removeAdherent',      
-            'updateDroitsUser',     
-            'deleteUser',           
-            
-            'addItem',              
-            'updateItem',           
-            'deleteItem',           
-            
-            'getSignalement',       
-            'validateSignalement',  
-            'removeSignalement',    
-      
-            'getReservation',       
-            'removeReservation',    
-            'deleteAG',             
+            'goToInventory',
+            'goToRoom',
+            'goToAdherents',
+            'goToSignalements',
+            'goToReservations',
+
+            'drawSalle',
+            'createSalle',
+            'updateSalle',
+            'RemoveSalle',
+            'removeSalle',
+            'addTable',
+            'updateTable',
+            'removeTable',
+
+            'validateAdherent',
+            'removeAdherent',
+            'updateDroitsUser',
+            'deleteUser',
+
+            'addItem',
+            'updateItem',
+            'deleteItem',
+
+            'getSignalement',
+            'validateSignalement',
+            'removeSignalement',
+
+            'getReservation',
+            'removeReservation',
+            'deleteAG',
         ];
-        
-        /* if (is_callable('parent::getActions')) {
-            return array_merge(parent::getActions(), $adminActions);
-        }
-        return $adminActions; */
+
+        // if (is_callable('parent::getActions')) {
+        //     return array_merge(parent::getActions(), $adminActions);
+        // }
+        return $adminActions;
     }
 
     public function __construct() {
-        global $action;
+        $action = $_GET['action'];
+
         switch ($action) {
             // --- Navigation vers les pages ---
             case 'goToInventory':
@@ -113,8 +115,11 @@ class AdminController {
                 $this->deleteItem();
                 break;
             // --- Signalements (Maxime) ---
-            case 'getSignalement':
-                $this->getSignalement();
+            case 'goToSignalement':
+                $this->goToSignalements();
+                break;
+            case 'changeReportState':
+                $this->changeReportState();
                 break;
             case 'validateSignalement':
                 $this->validateSignalement();
@@ -135,10 +140,11 @@ class AdminController {
             default:
                 if ($action === null || $action === '') {
                     $this->goToRoom();
-                } /*else {
-                    parent::__construct();
                 }
-                break;*/
+                // else {
+                //     parent::__construct();
+                // }
+                break;
         }
     }
 
@@ -155,14 +161,15 @@ class AdminController {
     }
 
     public function goToInventory(): void {
-        global $twig;
+        global $twig, $basePath;
 
         $gateway = new InventoryGateway();
 
         $inventory = $gateway->findAllItems();
 
         echo $twig->render('inventory.html', [
-            "inventory" => $inventory
+            "inventory" => $inventory,
+            "basePath" => $basePath
         ]);
     }
 
@@ -179,7 +186,7 @@ class AdminController {
     } */
 
     public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
-        global $twig;
+        global $twig, $basePath;
         require_once __DIR__ . '/../modeles/room.php';
         // Si la session n'a pas encore de salles, on l'initialise avec nos 2 salles :
         if (!isset($_SESSION['rooms']) || (isset($_SESSION['rooms'][1]) && is_a($_SESSION['rooms'][1], '__PHP_Incomplete_Class'))) {
@@ -189,6 +196,7 @@ class AdminController {
             ];
         }
         echo $twig->render('room.html', [
+            "basePath" => $basePath,
             "rooms" => array_values($_SESSION['rooms'])
         ]);
     }
@@ -196,10 +204,10 @@ class AdminController {
     public function addItem(): void {
         $gateway = new InventoryGateway();
 
-        $name = $_POST['name'];
-        $category = $_POST['category'];
-        $remaining_quantity = $_POST['remaining_quantity'];
-        $minimum_quantity = $_POST['minimum_quantity'];
+        $name = $_POST['name'] ?? null;
+        $category = $_POST['category'] ?? null;
+        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
+        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
 
         $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
 
@@ -209,13 +217,21 @@ class AdminController {
     public function updateItem(): void {
         $gateway = new InventoryGateway();
 
-        $name = $_POST['id'];
+        $id = $_POST['stock_id'] ?? null;
+        $name = $_POST['name'] ?? null;
+        $category = $_POST['category'] ?? null;
+        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
+        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
+
+        $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
+
+        $this->goToInventory();
     }
 
     public function deleteItem(): void {
         $gateway = new InventoryGateway();
 
-        $id = $_GET['id'];
+        $id = $_GET['id'] ?? null;
 
         $gateway->deleteItem($id);
 
@@ -272,14 +288,48 @@ class AdminController {
         $this->goToAdherents();
     }
 
-    public function goToSignalements() //Maxime
-    {}
+    public function goToSignalements() {
+        global $twig, $basePath;
 
-    public function removeSignalement() //à voir si on la laisse ou pas //Maxime
-    {}
+        $gateway = new ReportGateway();
+        $reports = $gateway->findAllReports();
 
-    public function validateSignalement() //valider que le singlament a été réglé //Maxime
-    {}
+        echo $twig->render('reports.html', [
+            'reports' => $reports,
+            'basePath' => $basePath
+        ]);
+    }
+
+    public function changeReportState() {
+        $gateway = new ReportGateway();
+
+        $id = $_GET['id'] ?? null;
+        $state = $_GET['state'] ?? null;
+
+        $gateway->updateReportState($id, $state);
+
+        $this->goToSignalements();
+    }
+
+    public function removeSignalement() {
+        $gateway = new ReportGateway();
+
+        $id = $_GET['report_id'] ?? null;
+
+        $gateway->removeReport($id);
+
+        $this->goToSignalements();
+    }
+
+    public function validateSignalement() {
+        $gateway = new ReportGateway();
+
+        $id = $_GET['report_id'] ?? null;
+
+        $gateway->validateReport($id);
+
+        $this->goToSignalements();
+    }
 
     public function getSignalement() //Maxime
     {}
