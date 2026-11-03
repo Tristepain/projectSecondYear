@@ -33,21 +33,21 @@ final class VisitorController
             switch ($action) {
 
                 // Navigation
-                case 'view-login-page':
-                    $this->viewLoginPage();
+                case 'view-login':
+                    $this->viewLogin();
                     break;
-                
-                case 'view-signup-page':
-                    $this->viewSignupPage();
+
+                case 'view-register':
+                    $this->viewRegister();
                     break;
-                
+
                 // Authentification
                 case 'login':
                     $this->login();
                     break;
 
-                case 'signup':
-                    $this->signup();
+                case 'register':
+                    $this->register();
                     break;
 
                 default:
@@ -67,21 +67,21 @@ final class VisitorController
 
     // Navigation
 
-    private function viewLoginPage(): void
+    private function viewLoginPage()
     {
     }
 
-    private function viewSignupPage(): void
+    private function viewSignupPage()
     {
     }
 
     // Authentification
-    
-    private function login(): void
+
+    private function login()
     {
     }
 
-    private function signup(): void
+    private function register()
     {
     }
 }

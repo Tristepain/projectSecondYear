@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-final class Connection extends PDO { 
+final class Connection extends PDO
+{ 
 	private $stmt;
 
 	public function __construct(string $dsn, string $username, string $password)

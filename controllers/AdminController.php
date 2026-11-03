@@ -136,7 +136,7 @@ final class AdminController
                     break;
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             http_response_code(500);
             error_log($e->getMessage());
             $errors[] = $e->getMessage();
@@ -146,7 +146,7 @@ final class AdminController
 
     // Navigation
 
-    private function viewMembers(): void
+    private function viewMembers()
     {
         global $twig;
 
@@ -168,7 +168,7 @@ final class AdminController
         ]);
     }
 
-    private function viewRoomManagement(): void
+    private function viewRoomManagement()
     {
         global $twig;
 
@@ -184,11 +184,11 @@ final class AdminController
         ]);
     }
 
-    private function viewReport(): void
+    private function viewReport()
     {
     }
 
-    private function viewInventory(): void
+    private function viewInventory()
     {
         global $twig, $basePath;
 
@@ -204,19 +204,19 @@ final class AdminController
 
     // Reservation
 
-    private function deleteReservation(): void
+    private function deleteReservation()
     {
     }
 
-    private function createRoom(): void
+    private function createRoom()
     {
     }
 
-    private function updateRoom(): void
+    private function updateRoom()
     {
     }
 
-    private function deleteRoom(): void
+    private function deleteRoom()
     {
         $gateway = new RoomGateway();
 
@@ -242,11 +242,11 @@ final class AdminController
 
     // Report
 
-    private function updateReportStatus(): void
+    private function updateReportStatus()
     {
     }
 
-    private function createInventoryItem(): void
+    private function createInventoryItem()
     {
         $gateway = new InventoryGateway();
 
@@ -260,7 +260,7 @@ final class AdminController
         $this->viewInventory();
     }
 
-    private function updateInventoryItem(): void
+    private function updateInventoryItem()
     {
         $gateway = new InventoryGateway();
 
@@ -275,7 +275,7 @@ final class AdminController
         $this->viewInventory();
     }
 
-    private function deleteInventoryItem(): void
+    private function deleteInventoryItem()
     {
         $gateway = new InventoryGateway();
 
@@ -288,21 +288,21 @@ final class AdminController
 
     // Tournament
 
-    private function deleteTournament(): void
+    private function deleteTournament()
     {
     }
 
-    private function createGeneralAssembly(): void
+    private function createGeneralAssembly()
     {
     }
 
-    private function deleteGeneralAssembly(): void
+    private function deleteGeneralAssembly()
     {
     }
 
     // Account
 
-    private function updateMembershipStatus(): void // ATTENTION : Gère seulement les validation, manque les refus et mise en attente
+    private function updateMembershipStatus() // ATTENTION : Gère seulement les validation, manque les refus et mise en attente
     {
         $this->requireAdmin();
 
@@ -317,11 +317,11 @@ final class AdminController
         $this->viewMembers();
     }
 
-    private function updatePermissions(): void
+    private function updatePermissions()
     {
     }
 
-    private function deleteUserAccount(): void
+    private function deleteUserAccount()
     {
         $this->requireAdmin();
 

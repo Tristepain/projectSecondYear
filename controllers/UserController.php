@@ -150,91 +150,91 @@ final class UserController
 
     // Navigation
 
-    private function viewReservation(): void
+    private function viewReservation()
     {
     }
 
-    private function viewRoom(): void
+    private function viewRoom()
     {
     }
 
-    private function viewCalendar(): void
+    private function viewCalendar()
     {
     }
 
-    private function viewEvent(): void
+    private function viewEvent()
     {
     }
 
-    private function viewProfile(): void
+    private function viewProfile()
     {
     }
 
     // Reservation
 
-    private function makeMyReservation(): void
+    private function makeMyReservation()
     {
     }
 
-    private function cancelMyReservation(): void
+    private function cancelMyReservation()
     {
     }
 
     // Report
 
-    private function reportTableIssue(): void
+    private function reportTableIssue()
     {
     }
 
     // Tournament
 
-    private function createMyTournament(): void
+    private function createMyTournament()
     {
     }
 
-    private function cancelMyTournament(): void
+    private function cancelMyTournament()
     {
     }
 
     // Table
 
-    private function getTableData(): void
+    private function getTableData()
     {
     }
 
     // Calendar
 
-    private function viewCalendarData(): void
+    private function viewCalendarData()
     {
     }
 
     // Account
 
-    private function viewMyAccount(): void
+    private function viewMyAccount()
     {
     }
 
-    private function updateMyAccount(): void
+    private function updateMyAccount()
     {
     }
 
-    private function deleteMyAccount(): void
+    private function deleteMyAccount()
     {
     }
 
     // Notification
 
-    private function getNotificationData(): void
+    private function getNotificationData()
     {
     }
 
-    private function deleteNotification(): void
+    private function deleteNotification()
     {
     }
 
     // Authentication
 
-    private function logout(): void
+    private function logout()
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
