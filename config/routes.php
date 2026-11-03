@@ -10,10 +10,82 @@ $router->map('GET|POST','',array());
 
 
 //* ROUTES ADMIN *//
+
+//route action deconnecter
 $router->map('GET|POST','/admin/deconnecter', [
     'role' => 'admin',          //role nécessaire pour utiler la route
     'action' => "deconnecter",  //nom de l'action
     'paramsName' => array()     //Nom des paramètres à extraire, ici aucun, voir routes par défaut de la catégorie comme exemple
+    ]
+);
+
+
+//route action voirUser
+$router->map('GET|POST','/admin/voirUser/[i:id]?', [
+    'role' => 'admin',          //role nécessaire pour utiler la route
+    'action' => "deconnecter",  //nom de l'action
+    'paramsName' => array("id")     //Nom des paramètres à extraire, ici aucun, voir routes par défaut de la catégorie comme exemple
+    ]
+);
+
+//route action demoAction1 : 2 var
+$router->map('GET','/admin/demoAction1/[a:parameter1]?/[a:parameter2]?',[
+        'role' => 'admin',
+        'action' => "demoAction1",
+        'paramsName' => ["parameter1","parameter2"]
+    ]
+);
+
+//route action demoAction1 : 4 var
+$router->map('GET','/admin/demoAction1/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
+        'role' => 'admin',
+        'action' => "demoAction1",
+        'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
+    ]
+);
+
+//route action demoAction2Num
+$router->map('GET','/admin/demoAction2Num/[i:param1]/[i:param2]',[
+        'role' => 'admin',
+        'action' => "demoAction2Num",
+        'paramsName' => ["param1","param2"]
+    ]
+);
+
+
+//route erreur demoAction2Num : manque 2 params
+$router->map('GET','/admin/demoAction2Num/',[
+        "error" => array("Il manque les deux paramètres.")
+    ]
+);
+
+//route erreur demoAction2Var : manque second param
+$router->map('GET','/admin/demoAction2Num/[i:param1]',[
+        "error" => array("Il manque le second paramètre.")
+    ]
+);
+
+//route erreur demoAction2Var : manque second param + param 1 invalide
+$router->map('GET','/admin/demoAction2Num/[a:param1]',[
+        "error" => array("Le premier paramètre n'est pas un nombre.","Il manque le second paramètre.")
+    ]
+);
+
+//route erreur demoAction2Var : param 2 invalide
+$router->map('GET','/admin/demoAction2Num/[i:param1]/[a:param2]',[
+        "error" => array("Le deuxième paramètre n'est pas un nombre.")
+    ]
+);
+
+//route erreur demoAction2Var : param 1 invalide
+$router->map('GET','/admin/demoAction2Num/[a:param1]/[i:param2]',[
+        "error" => array("Le premier paramètre n'est pas un nombre.")
+    ]
+);
+
+//route erreur demoAction2Var : params 1&2 invalides
+$router->map('GET','/admin/demoAction2Num/[a:param1]/[a:param2]',[
+        "error" => array("Le premier paramètre n'est pas un nombre.","Le deuxième paramètre n'est pas un nombre.")
     ]
 );
 
@@ -36,12 +108,14 @@ $router->map('GET|POST','/admin/[a:action]?', [
     ]
 );
 
-$router->map('GET|POST','/admin/[a:action]?/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
+/* A éviter d'utiliser, pseudo-exemple
+$router->map('GET|POST','/admin/nomAction/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
         'role' => 'admin',
-        'action' => NULL,
+        'action' => nomAction,
         'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
     ]
 );
+*/
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -72,12 +146,14 @@ $router->map('GET|POST','/user/[a:action]?', [
     ]
 );
 
-$router->map('GET|POST','/user/[a:action]?/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
-        'role' => 'user',
-        'action' => NULL,
+/* A éviter d'utiliser, pseudo-exemple
+$router->map('GET|POST','/admin/nomAction/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
+        'role' => 'admin',
+        'action' => nomAction,
         'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
     ]
 );
+*/
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -102,11 +178,13 @@ $router->map('GET|POST','/visit/[a:action]?', [
     ]
 );
 
-$router->map('GET|POST','/visit/[a:action]?/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
-        'role' => 'visitor',
-        'action' => NULL,
+/* A éviter d'utiliser, pseudo-exemple
+$router->map('GET|POST','/admin/nomAction/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
+        'role' => 'admin',
+        'action' => nomAction,
         'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
     ]
 );
+*/
 
 ?>

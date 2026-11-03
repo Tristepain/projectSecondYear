@@ -27,18 +27,28 @@ class FrontController
         
         $this->match = $router->match();
 
-
         //Si aucune route match, alors url incorrect
         if(!$this->match)
         {
             $dVueErreur[] = "404 - La page n'existe pas.";
-            require('view/error.html');
+            require __DIR__ . "/../view/error.html";
             die;
         }
 
         //Création des données à passer au controleur suivant
         $res = $this->match["target"];
-        //res contient un tableau avec des données qui permettent de définir les données à passer
+        //res contient un tableau avec des données qui permettent de :
+        // - définir le rôle demandé
+        // - définir l'action demandé
+        // - définir les données à passer en paramètre de la méthode/action
+        // - détecter si la route matché correspond à une détection d'erreur
+        
+        
+        if( isset($res['error'])){
+            $dVueErreur = $res['error'];
+            require __DIR__ . "/../view/error.html";
+            die;
+        }
 
         //Role demandé ( peut être différent du role de l'utilisateur )
         $role = isset($res['role']) ? $res['role'] : ( isset($_SESSION['role']) ? $_SESSION['role'] : 'visitor' );
@@ -83,6 +93,9 @@ class FrontController
                 Sinon, alors le paramètre n'a pas été passé à travers l'URL, on met l'entrée à NULL
 
         */
+
+
+        
         
         switch($role)
         {
@@ -97,13 +110,17 @@ class FrontController
                     if (!$isAdmin->isAdmin())
                     {
                         $dVueErreur[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
-                        require('view/error.html');
+                        require __DIR__ . "/../view/error.html";
                     }
                     else
                     {
                         $admin = new AdminController();
                     }
                     
+                }
+                else{
+                    $dVueErreur[] = "404 - L'action demandée n'est pas valide.";
+                    require __DIR__ . "/../view/error.html";
                 }
                 break;
 
@@ -123,6 +140,10 @@ class FrontController
                         $user = new UserController();
                     }
                 }
+                else{
+                    $dVueErreur[] = "404 - L'action demandée n'est pas valide.";
+                    require __DIR__ . "/../view/error.html";
+                }
                 break;
 
             case "visitor":
@@ -133,19 +154,26 @@ class FrontController
                 {
                     if (!$isVisitor->isVisitor())
                     {
+                        
                         $dVueErreur[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
-                        require('view/error.html');
+                        require __DIR__ . "/../view/error.html";
                     }
                     else
                     {
                         $user = new VisitorController();
                     }
                 }
+                else{
+                    $dVueErreur[] = "404 - L'action demandée n'est pas valide.";
+                    require __DIR__ . "/../view/error.html";
+                }
                 break;
 
             default:
-                $dVueErreur[] = "404 - Le rôle n'a pas été identifié ou n'existe pas.";
+            
+                $dVueErreur[] = "Félicitation, vous venez de nous faire découvrir une erreur probablement relié au routage !\nPourriez-vous informer ceux chargés du système de routage ?";
                 require('view/error.html');  
+                
                 break; 
         }
     }

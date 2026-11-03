@@ -26,6 +26,7 @@ class UserController{
                 break;
 
             default:
+                $allactions = $this->getActions();
                 $action = $controName."__voirUser/";
                 require(__DIR__."/../viewDemo.php");
                 break;

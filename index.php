@@ -4,6 +4,8 @@ require_once(__DIR__."/vendor/AltoRouter.php");
 require_once(__DIR__."/controler/FrontController.php");
 require_once(__DIR__."/controler/AdminController.php");
 
+
+
 $router = new AltoRouter();
 
 //Calcul de la base path du routeur.
