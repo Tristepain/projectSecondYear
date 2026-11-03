@@ -162,25 +162,25 @@
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-      <div>
-        <p class="nav-group-title">Club</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
-          <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
-          <li><a href="reservations.html" class="nav-link">Réservations</a></li>
-          <li><a href="events.html" class="nav-link">Événements</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="nav-group-title">Administration</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="members.html" class="nav-link">Adhérents</a></li>
-          <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
-          <li><a href="reports.html" aria-current="page" class="nav-link-active">Signalements</a></li>
-          <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
-        </ul>
-      </div>
-    </nav>
+        <div>
+          <p class="nav-group-title">Club</p>
+          <ul class="space-y-1 text-sm">
+            <li><a href="{{ basePath }}?action=removeSalle" class="nav-link">Salles &amp; tables</a></li>
+            <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
+            <li><a href="reservations.html" class="nav-link">Réservations</a></li>
+            <li><a href="events.html" class="nav-link">Événements</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="nav-group-title">Administration</p>
+          <ul class="space-y-1 text-sm">
+            <li><a href="members.html" class="nav-link">Adhérents</a></li>
+            <li><a href="{{ basePath }}?action=goToInventory" class="nav-link">Inventaire</a></li>
+            <li><a href="{{ basePath }}?action=goToSignalement" aria-current="page" class="nav-link-active">Signalements</a></li>
+            <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
+          </ul>
+        </div>
+      </nav>
 
     <!-- PROFILE & NOTIFICATIONS -->
     <div class="relative border-t border-white/10 px-4 py-4">

@@ -186,7 +186,7 @@ class AdminController {
     } */
 
     public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
-        global $twig;
+        global $twig, $basePath;
 
         require_once __DIR__ . '/../modeles/room.php';
 
@@ -196,6 +196,7 @@ class AdminController {
             new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
         ];
         echo $twig->render('room.html', [
+            "basePath" => $basePath,
             "rooms" => $rooms
         ]);
     }
