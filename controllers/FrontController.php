@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace controllers;
 
-class FrontController
+final class FrontController
 {
 }
 

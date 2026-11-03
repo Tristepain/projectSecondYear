@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace controllers;
 
-class AdminController extends UserController
+final class AdminController extends UserController
 {
     public static function getActions(): array
     {
