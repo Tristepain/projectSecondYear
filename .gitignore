@@ -24,3 +24,6 @@ out/
 
 # --- VS Code (au cas où) ---
 .vscode/
+
+# --- Serveur ---
+.htaccess
