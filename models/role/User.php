@@ -8,6 +8,11 @@ use dal\gateways\NotificationGateway;
 
 final class User
 {
+    public static function isUser()
+    {
+        return true;
+    }
+
     public function createNotification(string $description, DateTimeImmutable $date, int $accountId): int
     {
         $g = new NotificationGateway();

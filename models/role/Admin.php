@@ -6,6 +6,10 @@ namespace models\role;
 
 final class Admin
 {
+    public static function isAdmin()
+    {
+        return true;
+    }
 }
 
 ?>
