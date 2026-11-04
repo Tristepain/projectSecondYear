@@ -165,7 +165,7 @@
         <div>
           <p class="nav-group-title">Club</p>
           <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}?action=removeSalle" class="nav-link">Salles &amp; tables</a></li>
+            <li><a href="{{ basePath }}/admin/rooms" class="nav-link">Salles &amp; tables</a></li>
             <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
             <li><a href="reservations.html" class="nav-link">Réservations</a></li>
             <li><a href="events.html" class="nav-link">Événements</a></li>
@@ -174,13 +174,13 @@
         <div>
           <p class="nav-group-title">Administration</p>
           <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}?action=goToAdherents" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}?action=goToInventory" class="nav-link">Inventaire</a></li>
-            <li><a href="{{ basePath }}?action=goToSignalement" aria-current="page" class="nav-link-active">Signalements</a></li>
+            <li><a href="{{ basePath }}/admin/adherents" class="nav-link">Adhérents</a></li>
+            <li><a href="{{ basePath }}/admin/inventory" aria-current="page" class="nav-link-active">Inventaire</a></li>
+            <li><a href="{{ basePath }}/admin/reports" class="nav-link">Signalements</a></li>
             <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
           </ul>
         </div>
-      </nav>
+    </nav>
 
     <!-- PROFILE & NOTIFICATIONS -->
     <div class="relative border-t border-white/10 px-4 py-4">
@@ -273,7 +273,7 @@
                 <span>Nathan Blanc</span>
                 <span>{{ report.report_date }}</span>
               </div>
-              <a href="{{ basePath }}?action=changeReportState&id={{ report.report_id }}&state=doing" class="mt-3 flex w-full justify-center rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</a>
+              <a href="{{ basePath }}/admin/reports/update/{{ report.report_id }}/doing" class="mt-3 flex w-full justify-center rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</a>
             </article>
           {% endfor %}
         </div>
@@ -297,7 +297,7 @@
                 <span>Nathan Blanc</span>
                 <span>{{ report.report_date }}</span>
               </div>
-              <a href="{{ basePath }}?action=changeReportState&id={{ report.report_id }}&state=done" class="mt-3 flex w-full justify-center rounded-md bg-felt py-1.5 text-xs font-medium text-white hover:bg-felt-dark">Marquer résolu</a>
+              <a href="{{ basePath }}/admin/reports/update/{{ report.report_id }}/done" class="mt-3 flex w-full justify-center rounded-md bg-felt py-1.5 text-xs font-medium text-white hover:bg-felt-dark">Marquer résolu</a>
             </article>
           {% endfor %}
         </div>

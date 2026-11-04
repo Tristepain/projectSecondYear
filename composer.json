@@ -3,11 +3,13 @@
         "psr-4": {
             "config\\": "config/",
             "controllers\\": "controllers/",
-            "gateways\\": "gateways/"
+            "gateways\\": "gateways/",
+            "models\\": "models/"
         }
     },
     "require": {
         "twig/twig": "^3.30",
-        "ext-pdo": "*"
+        "ext-pdo": "*",
+        "altorouter/altorouter": "^2.0"
     }
 }

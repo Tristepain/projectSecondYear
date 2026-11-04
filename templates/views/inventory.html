@@ -165,7 +165,7 @@
         <div>
           <p class="nav-group-title">Club</p>
           <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}?action=removeSalle" class="nav-link">Salles &amp; tables</a></li>
+            <li><a href="{{ basePath }}/admin/rooms" class="nav-link">Salles &amp; tables</a></li>
             <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
             <li><a href="reservations.html" class="nav-link">Réservations</a></li>
             <li><a href="events.html" class="nav-link">Événements</a></li>
@@ -174,9 +174,9 @@
         <div>
           <p class="nav-group-title">Administration</p>
           <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}?action=goToAdherents" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}?action=goToInventory" aria-current="page" class="nav-link-active">Inventaire</a></li>
-            <li><a href="{{ basePath }}?action=goToSignalement" class="nav-link">Signalements</a></li>
+            <li><a href="{{ basePath }}/admin/adherents" class="nav-link">Adhérents</a></li>
+            <li><a href="{{ basePath }}/admin/inventory" aria-current="page" class="nav-link-active">Inventaire</a></li>
+            <li><a href="{{ basePath }}/admin/reports" class="nav-link">Signalements</a></li>
             <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
           </ul>
         </div>
@@ -274,7 +274,7 @@
                     <td class="table-cell">
                         <div class="flex justify-end gap-2">
                             <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                            <a class="btn-delete" href="{{ basePath }}?action=deleteItem&id={{ item.stock_id }}">Supprimer</a>
+                            <a class="btn-delete" href="{{ basePath }}/admin/inventory/delete/{{ item.stock_id }}">Supprimer</a>
                         </div>
                     </td>
                 </tr>
@@ -286,12 +286,13 @@
       <!-- INVENTORY FORM (add / edit) -->
       <section class="card p-6 xl:sticky xl:top-6">
         <h2 id="item-form-title" class="card-title">Ajouter du matériel</h2>
+        <!-- __ID__ is replaced by the id of the edited item in setFormMode() -->
         <form id="item-form"
               class="mt-5 space-y-4"
               method="POST"
-              action="{{ basePath }}?action=addItem"
-              data-add-action="{{ basePath }}?action=addItem"
-              data-edit-action="{{ basePath }}?action=updateItem">
+              action="{{ basePath }}/admin/inventory/add"
+              data-add-action="{{ basePath }}/admin/inventory/add"
+              data-edit-action="{{ basePath }}/admin/inventory/update/__ID__">
           <!-- Only sent in edit mode (disabled otherwise) -->
           <input id="item-id" type="hidden" name="stock_id" disabled>
 
@@ -359,6 +360,9 @@
       }
     };
 
+    /** Placeholder of the edit URL replaced by the id of the edited item. */
+    const ID_PLACEHOLDER = '__ID__';
+
     const itemForm = document.getElementById('item-form');
     const itemIdInput = document.getElementById('item-id');
     const purchaseFields = document.getElementById('purchase-fields');
@@ -371,17 +375,20 @@
      * Switches the shared form between adding and editing an item.
      *
      * @param {"add"|"edit"} mode - Form mode to apply.
+     * @param {string} [id=''] - Id of the item being edited (edit mode only).
      * @returns {void}
      * Updates the target URL, the labels and the fields that apply to the mode:
+     * - the id is injected into the edit URL in place of the placeholder;
      * - purchase fields only make sense for a new item (they create a PURCHASE),
      *   so they are hidden and disabled while an existing item is edited;
      * - the hidden id is only sent when an existing item is edited.
      */
-    function setFormMode(mode) {
+    function setFormMode(mode, id = '') {
       const { title, submitLabel, minQuantity, actionAttribute } = FORM_MODES[mode];
       const isEditing = mode === 'edit';
 
-      itemForm.action = itemForm.dataset[actionAttribute];
+      itemForm.action = itemForm.dataset[actionAttribute]
+        .replace(ID_PLACEHOLDER, encodeURIComponent(id));
       itemIdInput.disabled = !isEditing;
       document.getElementById('item-form-title').textContent = title;
       document.getElementById('item-submit').textContent = submitLabel;
@@ -412,7 +419,7 @@
     function editItem(row) {
       const { id, name, category, quantity, minimum } = row.dataset;
 
-      setFormMode('edit');
+      setFormMode('edit', id);
       itemIdInput.value = id;
       document.getElementById('item-name').value = name;
       document.getElementById('item-category').value = category;

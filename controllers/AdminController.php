@@ -36,6 +36,7 @@ class AdminController {
             'deleteItem',
 
             'getSignalement',
+            'changeReportState',
             'validateSignalement',
             'removeSignalement',
 
@@ -50,102 +51,12 @@ class AdminController {
         return $adminActions;
     }
 
-    public function __construct() {
-        $action = $_GET['action'];
+    public function __construct() {}
 
-        switch ($action) {
-            // --- Navigation vers les pages ---
-            case 'goToInventory':
-                $this->goToInventory();
-                break;
-            case 'goToRoom':
-                $this->goToRoom();
-                break;
-            case 'goToAdherents':
-                $this->goToAdherents();
-                break;
-            case 'goToSignalements':
-                $this->goToSignalements();
-                break;
-            case 'goToReservations':
-                $this->goToReservations();
-                break;
+    public function run(?string $action, array $params): void {
+        $action ??= 'goToRoom'; // action par defaut
 
-            case 'createSalle':
-            case 'drawSalle':
-                $this->drawSalle();
-                break;
-            case 'updateSalle':
-                $this->updateSalle();
-                break;
-            case 'removeSalle':
-            case 'RemoveSalle':
-                $this->RemoveSalle();
-                break;
-            case 'addTable':
-                $this->addTable();
-                break;
-            case 'updateTable':
-                $this->updateTable();
-                break;
-            case 'removeTable':
-                $this->removeTable();
-                break;
-
-            case 'validateAdherent':
-                $this->validateAdherent();
-                break;
-            case 'removeAdherent':
-                $this->removeAdherent();
-                break;
-            case 'updateDroitsUser':
-                $this->updateDroitsUser();
-                break;
-            case 'deleteUser':
-                $this->deleteUser();
-                break;
-            // --- Inventaire (Maxime) ---
-            case 'addItem':
-                $this->addItem();
-                break;
-            case 'updateItem':
-                $this->updateItem();
-                break;
-            case 'deleteItem':
-                $this->deleteItem();
-                break;
-            // --- Signalements (Maxime) ---
-            case 'goToSignalement':
-                $this->goToSignalements();
-                break;
-            case 'changeReportState':
-                $this->changeReportState();
-                break;
-            case 'validateSignalement':
-                $this->validateSignalement();
-                break;
-            case 'removeSignalement':
-                $this->removeSignalement();
-                break;
-            // --- Réservations & AG ---
-            case 'getReservation':
-                $this->getReservation();
-                break;
-            case 'removeReservation':
-                $this->removeReservation();
-                break;
-            case 'deleteAG':
-                $this->deleteAG();
-                break;
-            default:
-                if ($action === null || $action === '') {
-                    $this->goToRoom();
-                }
-                // else {
-                //     parent::__construct();
-                // }
-                break;
-        }
+        $this->$action($params);
     }
 
     /** Bloque l'accès si l'utilisateur connecté n'est pas admin. */
@@ -187,6 +98,7 @@ class AdminController {
 
     public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
         global $twig, $basePath;
+
         require_once __DIR__ . '/../modeles/room.php';
         // Si la session n'a pas encore de salles, on l'initialise avec nos 2 salles :
         if (!isset($_SESSION['rooms']) || (isset($_SESSION['rooms'][1]) && is_a($_SESSION['rooms'][1], '__PHP_Incomplete_Class'))) {
@@ -202,6 +114,8 @@ class AdminController {
     }
 
     public function addItem(): void {
+        global $basePath;
+
         $gateway = new InventoryGateway();
 
         $name = $_POST['name'] ?? null;
@@ -211,13 +125,17 @@ class AdminController {
 
         $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
 
-        $this->goToInventory();
+        header('Location: ' . $basePath . '/admin/inventory');
+        exit;
     }
 
-    public function updateItem(): void {
+    public function updateItem(array $params): void {
+        global $basePath;
+
         $gateway = new InventoryGateway();
 
-        $id = $_POST['stock_id'] ?? null;
+        $id = $params['id'] ?? null;
+
         $name = $_POST['name'] ?? null;
         $category = $_POST['category'] ?? null;
         $remaining_quantity = $_POST['remaining_quantity'] ?? null;
@@ -225,22 +143,25 @@ class AdminController {
 
         $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
 
-        $this->goToInventory();
+        header('Location: ' . $basePath . '/admin/inventory');
+        exit;
     }
 
-    public function deleteItem(): void {
+    public function deleteItem(array $params): void {
+        global $basePath;
+
         $gateway = new InventoryGateway();
 
-        $id = $_GET['id'] ?? null;
-
+        $id = $params['id'] ?? null;
         $gateway->deleteItem($id);
 
-        $this->goToInventory();
+        header('Location: ' . $basePath . '/admin/inventory');
+        exit;
     }
 
     public function goToAdherents() //Adhérents
     {
-        global $twig;
+        global $twig, $basePath;
 
         // $this->requireAdmin();
 
@@ -252,6 +173,7 @@ class AdminController {
         $adherents    = array_values(array_filter($users, fn($u) => !$u->isPending()));
 
         echo $twig->render('adherents.html', [
+            "basePath" => $basePath,
             "newAdherents" => $newAdherents,
             "adherents"    => $adherents,
             "nbNew"        => count($newAdherents),
@@ -296,20 +218,23 @@ class AdminController {
         $reports = $gateway->findAllReports();
 
         echo $twig->render('reports.html', [
-            'reports' => $reports,
-            'basePath' => $basePath
+            'basePath' => $basePath,
+            'reports' => $reports
         ]);
     }
 
-    public function changeReportState() {
+    public function changeReportState(array $params) {
+        global $basePath;
+
         $gateway = new ReportGateway();
 
-        $id = $_GET['id'] ?? null;
-        $state = $_GET['state'] ?? null;
+        $id = $params['id'] ?? null;
+        $state = $params['state'] ?? null;
 
         $gateway->updateReportState($id, $state);
 
-        $this->goToSignalements();
+        header('Location: ' . $basePath . '/admin/reports');
+        exit;
     }
 
     public function removeSignalement() {

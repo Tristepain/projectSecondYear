@@ -207,7 +207,7 @@
         <div>
           <p class="nav-group-title">Club</p>
           <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}?action=removeSalle" aria-current="page" class="nav-link-active">Salles &amp; tables</a></li>
+            <li><a href="{{ basePath }}/admin/rooms" class="nav-link">Salles &amp; tables</a></li>
             <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
             <li><a href="reservations.html" class="nav-link">Réservations</a></li>
             <li><a href="events.html" class="nav-link">Événements</a></li>
@@ -216,9 +216,9 @@
         <div>
           <p class="nav-group-title">Administration</p>
           <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}?action=goToAdherents" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}?action=goToInventory" class="nav-link">Inventaire</a></li>
-            <li><a href="{{ basePath }}?action=goToSignalement" class="nav-link">Signalements</a></li>
+            <li><a href="{{ basePath }}/admin/adherents" class="nav-link">Adhérents</a></li>
+            <li><a href="{{ basePath }}/admin/inventory" aria-current="page" class="nav-link-active">Inventaire</a></li>
+            <li><a href="{{ basePath }}/admin/reports" class="nav-link">Signalements</a></li>
             <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
           </ul>
         </div>
