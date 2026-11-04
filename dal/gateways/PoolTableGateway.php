@@ -45,21 +45,19 @@ final class PoolTableGateway extends Gateway
      * @param string $type It is the type of the pool table.
      * @param int $coX It is the X coordinate of the pool table.
      * @param int $coY It is the Y coordinate of the pool table.
-     * @param int $rotation It is the rotation of the pool table.
      * 
      * @return int We return the ID of the inserted pool table.
      */
-    public function insert(int $number, string $type, int $coX, int $coY, int $rotation): int
+    public function insert(int $number, string $type, int $coX, int $coY): int
     {
-        $query = "INSERT INTO pool_table (number, type, coX, coY, rotation)
-            VALUES (:number, :type, :coX, :coY, :rotation)";
+        $query = "INSERT INTO pool_table (number, type, coX, coY)
+            VALUES (:number, :type, :coX, :coY)";
 
         $this->co->executeQuery($query, [
             ':number' => [$number, PDO::PARAM_INT],
             ':type' => [$type, PDO::PARAM_STR],
             ':coX' => [$coX, PDO::PARAM_INT],
             ':coY' => [$coY, PDO::PARAM_INT],
-            ':rotation' => [$rotation, PDO::PARAM_INT]
         ]);
 
         return (int) $this->co->lastInsertId();
@@ -73,14 +71,13 @@ final class PoolTableGateway extends Gateway
      * @param string $type It is the new type of the pool table.
      * @param int $coX It is the new X coordinate of the pool table.
      * @param int $coY It is the new Y coordinate of the pool table.
-     * @param int $rotation It is the new rotation of the pool table.
      * 
      * @return bool If the pool table is updated, we return `true`, else we return `false`.
      */
-    public function updateById(int $id, int $number, string $type, int $coX, int $coY, int $rotation): bool
+    public function update(int $id, int $number, string $type, int $coX, int $coY): bool
     {
         $query = "UPDATE pool_table
-            SET number = :number, type = :type, coX = :coX, coY = :coY, rotation = :rotation
+            SET number = :number, type = :type, coX = :coX, coY = :coY
             WHERE pool_table_id = :id";
 
         return $this->co->executeQuery($query, [
@@ -89,7 +86,6 @@ final class PoolTableGateway extends Gateway
             ':type' => [$type, PDO::PARAM_STR],
             ':coX' => [$coX, PDO::PARAM_INT],
             ':coY' => [$coY, PDO::PARAM_INT],
-            ':rotation' => [$rotation, PDO::PARAM_INT]
         ]);
     }
 
@@ -100,7 +96,7 @@ final class PoolTableGateway extends Gateway
      * 
      * @return bool If the pool table is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM pool_table
             WHERE pool_table_id = :id";

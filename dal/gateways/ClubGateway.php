@@ -63,7 +63,7 @@ final class ClubGateway extends Gateway
      * 
      * @return bool If the element is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM club
             WHERE club_id = :id";
@@ -96,7 +96,7 @@ final class ClubGateway extends Gateway
      * 
      * @return bool If the name has been updated we return `true`, else we return `false`.
      */
-    public function updateById(int $id, string $name): bool
+    public function update(int $id, string $name): bool
     {
         $query = "UPDATE club
             SET name = :name

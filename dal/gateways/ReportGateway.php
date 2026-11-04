@@ -45,7 +45,7 @@ final class ReportGateway extends Gateway
      * 
      * @return bool If the report is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM report
             WHERE report_id = :id";

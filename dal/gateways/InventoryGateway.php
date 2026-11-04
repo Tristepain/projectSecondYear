@@ -45,7 +45,7 @@ final class InventoryGateway extends Gateway
      * 
      * @return bool If the inventory is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM inventory
             WHERE inventory_id = :id";
@@ -101,7 +101,7 @@ final class InventoryGateway extends Gateway
      *
      * @return bool If the item is updated, we return `true`, else we return `false`.
      */
-    public function updateById(
+    public function update(
         int $id,
         string $name,
         string $category,

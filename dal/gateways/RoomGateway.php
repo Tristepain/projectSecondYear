@@ -74,7 +74,7 @@ final class RoomGateway extends Gateway
      * 
      * @return bool If the room is updated, we return `true`, else we return `false`.
      */
-    public function updateById(int $id, string $name, string $city, string $street, int $postalCode): bool
+    public function update(int $id, string $name, string $city, string $street, int $postalCode): bool
     {
         $query = "UPDATE room
             SET name = :name, city = :city, street = :street, postalCode = :postalCode
@@ -96,7 +96,7 @@ final class RoomGateway extends Gateway
      * 
      * @return bool If the room is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM room
             WHERE room_id = :id";

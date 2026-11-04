@@ -45,7 +45,7 @@ final class AdhesionGateway extends Gateway
      * 
      * @return bool If the adhesion is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM adhesion
             WHERE adhesion_id = :id";

@@ -45,7 +45,7 @@ final class ReservationGateway extends Gateway
      * 
      * @return bool If the reservation is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM reservation
             WHERE reservation_id = :id";

@@ -17,7 +17,7 @@ abstract class Gateway
 
     abstract public function findAll(): array;
 
-    abstract public function deleteById(int $id): bool;
+    abstract public function delete(int $id): bool;
 }
 
 ?>

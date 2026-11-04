@@ -45,7 +45,7 @@ final class GeneralAssemblyGateway extends Gateway
      * 
      * @return bool If the element is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM general_assembly
             WHERE general_assembly_id = :id";

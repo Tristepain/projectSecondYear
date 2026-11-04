@@ -192,8 +192,8 @@
     </nav>
 
     <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
-    <div class="relative border-t border-white/10 px-4 py-4">
-      <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
+    <div id="account-footer" class="relative border-t border-white/10 px-4 py-4">
+      <div id="notifications-panel" class="fixed right-3 top-16 hidden w-[calc(100%-1.5rem)] max-w-sm overflow-hidden lg:absolute lg:bottom-full lg:left-3 lg:right-3 lg:top-auto lg:mb-2 lg:w-auto lg:max-w-none rounded-xl border border-line bg-white text-ink shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <p class="text-sm font-medium">Notifications</p>
           <button id="notifications-read" type="button" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
@@ -230,9 +230,9 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <a href="profile.html" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
+        <a href="profile.html" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
-          <span class="truncate text-xs text-white">Laurent Provot</span>
+          <span class="hidden truncate text-xs text-white lg:inline">Laurent Provot</span>
         </a>
         <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel" aria-expanded="false" class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -241,12 +241,13 @@
           </svg>
           <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
-        <a href="login.html" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+        <a href="login.html" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <path d="M16 17l5-5-5-5"/>
             <path d="M21 12H9"/>
           </svg>
+          <span class="lg:hidden">Se déconnecter</span>
         </a>
       </div>
     </div>
@@ -264,7 +265,8 @@
         <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
         <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
       </svg>
-      <span class="font-display text-lg leading-none">Compagnon Billard</span>
+      <span class="min-w-0 truncate font-display text-lg leading-none">Compagnon Billard</span>
+      <div id="mobile-account" class="ml-auto flex shrink-0 items-center gap-1 lg:hidden"></div>
     </div>
 
     <!-- HEADER -->
@@ -500,6 +502,10 @@
       const notificationsPanel = document.getElementById('notifications-panel');
       const notificationsCount = document.getElementById('notifications-count');
       const notificationsReadButton = document.getElementById('notifications-read');
+      const accountFooter = document.getElementById('account-footer');
+      const mobileAccount = document.getElementById('mobile-account');
+      const profileLink = document.getElementById('profile-link');
+      const logoutLink = document.getElementById('logout-link');
 
       /**
        * Checks whether the viewport uses the desktop layout.
@@ -563,6 +569,22 @@
         notificationsPanel.querySelectorAll('.notification-dot').forEach(dot => dot.classList.add('invisible'));
       }
 
+      /**
+       * Places the profile and notification controls for the current layout.
+       *
+       * @returns {void}
+       * On mobile they sit at the top right of the bar, the profile button being the rightmost one;
+       * on desktop they go back to the sidebar footer, before the logout button.
+       */
+      function placeAccountControls() {
+        if (isDesktop()) {
+          accountFooter.prepend(notificationsPanel);
+          logoutLink.before(profileLink, notificationsToggle);
+        } else {
+          mobileAccount.append(notificationsPanel, notificationsToggle, profileLink);
+        }
+      }
+
       menuOpenButton.addEventListener('click', () => setMenuOpen(true));
       menuCloseButton.addEventListener('click', () => setMenuOpen(false));
       overlay.addEventListener('click', () => setMenuOpen(false));
@@ -591,10 +613,13 @@
       });
 
       window.addEventListener('resize', () => {
+        placeAccountControls();
         if (isDesktop() && isMenuOpen()) {
           setMenuOpen(false);
         }
       });
+
+      placeAccountControls();
     })();
   </script>
 

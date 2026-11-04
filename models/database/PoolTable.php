@@ -11,7 +11,6 @@ class PoolTable
     private ?string $style;
     private int $xPosition;
     private int $yPosition;
-    private int $rotation;
     private int $roomId;
 
     public function __construct(
@@ -20,7 +19,6 @@ class PoolTable
         ?string $style,
         int $xPosition,
         int $yPosition,
-        int $rotation,
         int $roomId
     ) {
         $this->id = $id;
@@ -28,7 +26,6 @@ class PoolTable
         $this->style = $style;
         $this->xPosition = $xPosition;
         $this->yPosition = $yPosition;
-        $this->rotation = $rotation;
         $this->roomId = $roomId;
     }
 
@@ -55,11 +52,6 @@ class PoolTable
     public function getYPosition(): int
     {
         return $this->yPosition;
-    }
-
-    public function getRotation(): int
-    {
-        return $this->rotation;
     }
 
     public function getRoomId(): int

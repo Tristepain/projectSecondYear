@@ -228,7 +228,7 @@ final class UserController
     {
     }
 
-    private function deleteNotification()
+    private function readNotification()
     {
     }
 

@@ -45,7 +45,7 @@ final class AccountGateway extends Gateway
      * 
      * @return bool If the account is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM account
             WHERE account_id = :id";
@@ -151,7 +151,7 @@ final class AccountGateway extends Gateway
      *
      * @return bool If the account is updated, we return `true`, else we return `false`.
      */
-    public function updateById(
+    public function update(
         int $id,
         string $firstName,
         string $lastName,

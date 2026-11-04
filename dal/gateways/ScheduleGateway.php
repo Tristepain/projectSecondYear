@@ -45,7 +45,7 @@ final class ScheduleGateway extends Gateway
      * 
      * @return bool If the schedule is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM schedule
             WHERE schedule_id = :id";

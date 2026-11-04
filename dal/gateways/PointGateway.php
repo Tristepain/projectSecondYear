@@ -45,7 +45,7 @@ final class PointGateway extends Gateway
      * 
      * @return bool If the point is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM point
             WHERE point_id = :id";

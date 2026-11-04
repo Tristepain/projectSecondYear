@@ -45,7 +45,7 @@ final class PurchaseGateway extends Gateway
      * 
      * @return bool If the purchase is deleted, we return `true`, else we return `false`.
      */
-    public function deleteById(int $id): bool
+    public function delete(int $id): bool
     {
         $query = "DELETE FROM purchase
             WHERE purchase_id = :id";

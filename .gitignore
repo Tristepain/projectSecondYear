@@ -1,33 +1,26 @@
-<<<<<<< HEAD
-# --- Composer ---
-/vendor/
-
-# --- Twig / cache applicatif ---
+# Twig / cache
 /var/cache/
 /var/log/
 /var/sessions/
 
-# --- Environnement & secrets ---
+# Environnement & secrets
 .env
 .env.local
 .env.*.local
 !.env.example
 
-# --- macOS ---
+# macOS
 .DS_Store
 
-# --- IntelliJ / PhpStorm ---
+# IntelliJ / PhpStorm
 .idea/
 *.iml
 *.iws
 *.ipr
 out/
 
-# --- VS Code (au cas où) ---
+# VS Code
 .vscode/
-=======
-# Env files
-.env
 
 # Generated files
 .phpunit.result.cache
@@ -39,4 +32,3 @@ out/
 
 # Build data
 /build/
->>>>>>> 11-UserController
