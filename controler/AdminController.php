@@ -16,10 +16,8 @@ class AdminController
             "voirUser",
             "voirReservations",
             "supprimerReservation",
-
             "demoAction1",
             "demoAction2Num",
-
             "deconnecter"
         ];
     } 

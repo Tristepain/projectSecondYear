@@ -4,13 +4,12 @@ require_once(__DIR__."/AdminController.php");
 require_once(__DIR__."/UserController.php");
 require_once(__DIR__."/VisitorController.php");
 
-require_once(__DIR__."/../model/MdlAdmin.php");
-require_once(__DIR__."/../model/MdlUser.php");
-require_once(__DIR__."/../model/MdlVisitor.php");
+require_once(__DIR__."/../model/Admin.php");
+require_once(__DIR__."/../model/User.php");
+require_once(__DIR__."/../model/Visitor.php");
 
 class FrontController
 {
-
     private $match;
 
     public function __construct()
@@ -22,7 +21,7 @@ class FrontController
         $listeAction_User = UserController::getActions();
         $listeAction_Visitor = VisitorController::getActions();
 
-        $dVueErreur=array();
+        $dViewError=array();
         session_start();
         
         $this->match = $router->match();
@@ -30,7 +29,7 @@ class FrontController
         //Si aucune route match, alors url incorrect
         if(!$this->match)
         {
-            $dVueErreur[] = "404 - La page n'existe pas.";
+            $dViewError[] = "404 - La page n'existe pas.";
             require __DIR__ . "/../view/error.html";
             die;
         }
@@ -45,7 +44,7 @@ class FrontController
         
         
         if( isset($res['error'])){
-            $dVueErreur = $res['error'];
+            $dViewError = $res['error'];
             require __DIR__ . "/../view/error.html";
             die;
         }
@@ -94,22 +93,19 @@ class FrontController
 
         */
 
-
-        
-        
         switch($role)
         {
             case "admin":
-                $isAdmin = new MdlAdmin();
+                $isAdmin = new Admin();
                 $admin = NULL;
 
                 //Si l'action demandée est dans la liste des actions possibles du rôle
-                //ou si elle est nulle ( => appel de l'action default )
+                //ou si elle est nulle (=> appel de l'action default)
                 if ($action === NULL || in_array($action, $listeAction_Admin)) 
                 {
                     if (!$isAdmin->isAdmin())
                     {
-                        $dVueErreur[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
+                        $dViewError[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
                         require __DIR__ . "/../view/error.html";
                     }
                     else
@@ -119,20 +115,20 @@ class FrontController
                     
                 }
                 else{
-                    $dVueErreur[] = "404 - L'action demandée n'est pas valide.";
+                    $dViewError[] = "404 - L'action demandée n'est pas valide.";
                     require __DIR__ . "/../view/error.html";
                 }
                 break;
 
             case "user":
-                $isUser = new MdlUser();
+                $isUser = new User();
                 $user = NULL;
 
                 if ($action === NULL || in_array($action, $listeAction_User)) 
                 {
                     if (!$isUser->isUser())
                     {
-                        $dVueErreur[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
+                        $dViewError[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
                         require('view/error.html');
                     }
                     else
@@ -141,13 +137,13 @@ class FrontController
                     }
                 }
                 else{
-                    $dVueErreur[] = "404 - L'action demandée n'est pas valide.";
+                    $dViewError[] = "404 - L'action demandée n'est pas valide.";
                     require __DIR__ . "/../view/error.html";
                 }
                 break;
 
             case "visitor":
-                $isVisitor = new MdlVisitor();
+                $isVisitor = new Visitor();
                 $Visitor = NULL;
 
                 if ($action === NULL || in_array($action, $listeAction_Visitor)) 
@@ -155,7 +151,7 @@ class FrontController
                     if (!$isVisitor->isVisitor())
                     {
                         
-                        $dVueErreur[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
+                        $dViewError[] = "403 - Vous n'avez pas les droits pour accéder à cette page.";
                         require __DIR__ . "/../view/error.html";
                     }
                     else
@@ -164,16 +160,14 @@ class FrontController
                     }
                 }
                 else{
-                    $dVueErreur[] = "404 - L'action demandée n'est pas valide.";
+                    $dViewError[] = "404 - L'action demandée n'est pas valide.";
                     require __DIR__ . "/../view/error.html";
                 }
                 break;
 
             default:
-            
-                $dVueErreur[] = "Félicitation, vous venez de nous faire découvrir une erreur probablement relié au routage !\nPourriez-vous informer ceux chargés du système de routage ?";
+                $dViewError[] = "500 - Erreur système de routage du serveur.";
                 require('view/error.html');  
-                
                 break; 
         }
     }

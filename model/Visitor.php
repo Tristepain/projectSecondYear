@@ -1,6 +1,6 @@
 <?php
 
-class MdlUser{
+class Visitor{
     
     //ATTENTION: Classe de démo, elle ne sert que de démonstration du frontControler!
 
@@ -8,11 +8,14 @@ class MdlUser{
 
     }
 
-    public static function isUser(){
+    #TEMPORAIRE
+    public static function isVisitor(){
         return true;
     }
 
+    public function connection(){
 
+    }
 }
 
 ?>
