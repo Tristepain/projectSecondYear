@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace controllers;
 
+use models\dal\gateways\AccountGateway;
+use models\dal\gateways\InventoryGateway;
+use models\dal\gateways\RoomGateway;
+use models\dal\database\Room;
+
 final class AdminController
 {
     public static function getActions(): array
@@ -152,7 +157,7 @@ final class AdminController
 
         $this->requireAdmin();
 
-        $gateway = new UserGateway();
+        $gateway = new AccountGateway();
 
         $users = $gateway->findAll();
 
@@ -172,12 +177,11 @@ final class AdminController
     {
         global $twig;
 
-        require_once __DIR__ . '/../modeles/room.php';
 
         // En attendant la BDD, on simule des salles en dur :
         $rooms = [
-            new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
-            new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
+            new Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
+            new Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
         ];
         echo $twig->render('room.html', [
             "rooms" => $rooms
@@ -306,7 +310,7 @@ final class AdminController
     {
         $this->requireAdmin();
 
-        $gateway = new UserGateway();
+        $gateway = new AccountGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
@@ -325,7 +329,7 @@ final class AdminController
     {
         $this->requireAdmin();
 
-        $gateway = new UserGateway();
+        $gateway = new AccountGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 

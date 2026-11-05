@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace models\role;
 
-use dal\gateways\NotificationGateway;
+use models\dal\gateways\NotificationGateway;
 
 final class User
 {

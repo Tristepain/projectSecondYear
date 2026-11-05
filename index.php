@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-require_once(__DIR__."/vendor/AltoRouter.php");
-require_once(__DIR__."/controler/FrontController.php");
-require_once(__DIR__."/controler/AdminController.php");
-require_once __DIR__ . '/vendor/Autoload.php';
+
+require_once(__DIR__."/vendor/Autoload.php");
+use vendor\AltoRouter;
+use controllers\FrontController;
+
+
 require_once __DIR__ . '/config/config.php';
-
-$router = new AltoRouter();
-
 
 //Configuration du basePath de l'AltoRouter
 require_once(__DIR__."/config/basePath.php");
@@ -18,6 +17,7 @@ require_once(__DIR__."/config/basePath.php");
 require_once(__DIR__."/config/routes.php");
 
 
+$router = new AltoRouter();
 $front = new FrontController();
 
 

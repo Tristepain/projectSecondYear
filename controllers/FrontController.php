@@ -1,12 +1,14 @@
 <?php
 
-require_once(__DIR__."/AdminController.php");
-require_once(__DIR__."/UserController.php");
-require_once(__DIR__."/VisitorController.php");
+namespace controllers;
 
-require_once(__DIR__."/../model/Admin.php");
-require_once(__DIR__."/../model/User.php");
-require_once(__DIR__."/../model/Visitor.php");
+use controllers\AdminController;
+use controllers\UserController;
+use controllers\VisitorController;
+
+use models\role\Admin;
+use models\role\User;
+use models\role\Visitor;
 
 class FrontController
 {
