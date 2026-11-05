@@ -1,0 +1,99 @@
+stages:
+  - build
+  - tests
+  - analysis
+  - push
+  - deploy
+
+include:
+  - project: 'iut_inf63/generic-ci'
+    ref: 'main'
+    file:
+      - 'build/.docker-build.yml'
+      - 'build/.documentation-build.yml'
+      - 'deploy/.docker-deploy.yml'
+
+unit-tests:
+  stage: tests
+  image: composer:2
+  cache:
+    key:
+      files:
+        - composer.lock
+    paths:
+      - vendor/
+  script:
+    - composer install --no-interaction --prefer-dist --no-progress
+    - vendor/bin/phpunit --log-junit phpunit-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: phpunit-report.xml
+
+sonar-tests:
+  stage: analysis
+  image: codefirst.iut.uca.fr/iut_inf63/base-cicd/java21-slim:main
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script:
+    - echo "Starting SonarQube analysis"
+    - sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.host.url="$SONAR_HOST" -Dsonar.token="$SONAR_TOKEN" -Dsonar.projectKey="$CI_PROJECT_NAMESPACE:$CI_PROJECT_NAME" -Dsonar.projectName="$CI_PROJECT_NAME" -Dsonar.projectVersion="$CI_COMMIT_SHORT_SHA" -Dsonar.sources=. -Dsonar.sourceEncoding=UTF-8
+    - echo "SonarQube analysis completed"
+  allow_failure: true
+
+build-doxygen-documentation:
+  extends: .build-documentation
+  stage: build
+  variables:
+    DOXYGEN_FOLDER_PATH: Documentation/doxygen/
+    DOC_TYPE: DOXYGEN
+    DESTINATION_REGISTRY_IMAGE_NAME: codefirst.iut.uca.fr/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/doxygen
+    DESTINATION_REGISTRY_IMAGE_VERSION: main
+
+push-image:
+  extends: .build-and-push-docker-image
+  stage: push
+  variables:
+    DOCKERFILE_RELATIVE_PATH: docker/Dockerfile
+    DOCKERFILE_CONTEXT_PATH: .
+    DESTINATION_REGISTRY_IMAGE_NAME: codefirst.iut.uca.fr/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
+    DESTINATION_REGISTRY_IMAGE_VERSION: main
+  allow_failure: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+push-doxygen-documentation:
+  extends: .push-documentation-image
+  stage: push
+  needs:
+    - job: build-doxygen-documentation
+
+deploy-image:
+  extends: .deploy-image
+  stage: deploy
+  variables:
+    CONTAINER_NAME: $CI_PROJECT_NAME
+    CONTAINER_HTTP_PORT: 80
+    CONTAINER_IMAGE_PATH: codefirst.iut.uca.fr/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME:main
+    NAMESPACE_TOKEN: $KUBE_NAMESPACE_TOKEN
+    NAMESPACE_NAME: $CI_PROJECT_NAMESPACE
+  allow_failure: true
+  needs:
+    - job: push-image
+
+deploy-doxygen-documentation:
+  extends: .deploy-image
+  stage: deploy
+  variables:
+    CONTAINER_NAME: $CI_PROJECT_NAME-doxygen
+    CONTAINER_HTTP_PORT: 80
+    CONTAINER_IMAGE_PATH: codefirst.iut.uca.fr/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/doxygen:main
+    NAMESPACE_TOKEN: $KUBE_NAMESPACE_TOKEN
+    NAMESPACE_NAME: $CI_PROJECT_NAMESPACE
+  needs:
+    - job: push-doxygen-documentation

@@ -1,0 +1,17 @@
+{
+    "autoload": {
+        "psr-4": {
+            "config\\": "config/",
+            "controllers\\": "controllers/",
+            "connection\\": "models/dal/connection/",
+            "gateways\\": "models/dal/gateways/",
+            "objects\\": "models/dal/objects/",
+            "role\\": "models/role/",
+            "vendor\\": "vendor/"
+        }
+    },
+    "require": {
+        "twig/twig": "^3.30",
+        "ext-pdo": "*"
+    }
+}
