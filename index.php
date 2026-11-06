@@ -3,22 +3,33 @@
 declare(strict_types=1);
 
 use vendor\AltoRouter;
+use vendor\Autoload;
 use controllers\FrontController;
 
-require_once(__DIR__ . "/vendor/Autoload.php");
-require_once __DIR__  . '/config/config.php';
-require_once(__DIR__ . "/config/basePath.php"); // Configuration du basePath de l'AltoRouter
-require_once(__DIR__ . "/config/routes.php"); // Déclaration des routes
+$errors = [];
 
-$router = new AltoRouter();
-$front = new FrontController();
+try {
+    require_once(__DIR__ . '/vendor/Autoload.php'); // Autoloader
 
-$loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/views');
+    Autoload::charge();
+    $router = new AltoRouter();
 
-$twig = new \Twig\Environment($loader, ['cache' => False]);
+    require_once(__DIR__ . '/config/basePath.php'); // AltoRouter base path configuration
+    require_once(__DIR__ . '/config/routes.php'); // Route definitions
+    require_once __DIR__  . '/config/config.php'; // Database configuration
 
-$controller = new controllers\FrontController();
+    $frontController = new FrontController();
 
-exit(0);
+    $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/views');
+
+    $twig = new \Twig\Environment($loader, ['cache' => false]);
+
+} catch(\Throwable $e) {
+    http_response_code(500);
+    error_log($e->getMessage());
+    $errors[] = "Internal server error";
+    require(__DIR__ . '/views/error.html');
+    exit;
+}
 
 ?>

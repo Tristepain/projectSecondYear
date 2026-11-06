@@ -142,15 +142,15 @@ final class AdminController
 
                 default:
                     http_response_code(404);
-                    $errors[] = "The requested action isn't valid.";
+                    $errors[] = "The requested action isn't valid";
                     require(__DIR__ . '/../views/error.html');
                     exit;
             }
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             http_response_code(500);
             error_log($e->getMessage());
-            $errors[] = "Internal server error.";
+            $errors[] = "Internal server error";
             require(__DIR__ . '/../views/error.html');
             exit;
         }

@@ -37,7 +37,7 @@ final class Autoload
     {
         global $rep;
         $filename = $class . '.php';
-        $dir = array('controllers/', 'models/');
+        $dir = array('controllers/', 'models/', 'vendor/');
 
         foreach ($dir as $d) {
             $file = $rep . $d . $filename;
