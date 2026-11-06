@@ -16,14 +16,13 @@ class FrontController
 
     public function __construct()
     {
-        global $router, $action, $params;
+        global $router, $action, $params, $errors;
 
         // Déclaration des actions possibles pour chaque rôle
         $actionAdmin = AdminController::getActions();
         $actionUser = UserController::getActions();
         $actionVisitor = VisitorController::getActions();
 
-        $errors = array();
         session_start();
         
         $this->match = $router->match();
@@ -31,7 +30,7 @@ class FrontController
         // Si aucune route match alors URL incorrect
         if(!$this->match) {
             http_response_code(404);
-            $errors[] = "Page not found.";
+            $errors[] = "Page not found";
             require(__DIR__ . '/../views/error.html');
             exit;
         }
@@ -48,7 +47,7 @@ class FrontController
         if(isset($res['error'])) {
             http_response_code(500);
             error_log($res['error']);
-            $errors[] = "Internal server error.";
+            $errors[] = "Internal server error";
             require(__DIR__ . '/../views/error.html');
             exit;
         }
@@ -59,7 +58,7 @@ class FrontController
         /* EXPLICATTION : role
             Si le rôle est défini dans $res, alors on l'associe      => role est définie dans la route -> un role est demandé
 
-            Sinon, on regarde si les sessions indique le rôle,       => role n'est pa définie dans la route (par défaut du site) -> on demande le role de l'user
+            Sinon, on regarde si les sessions indique le rôle,       => role n'est pa définie dans la route (par défaut du site) -> on demande le role du user
                    si elle y est, alors on l'utilise                 => L'utilisateur est déjà connecté au site
                    sinon, on le met par visiteur                     => L'utilisateur ne l'est pas et est donc visiteur
         */
@@ -104,7 +103,7 @@ class FrontController
                 if ($action === NULL || in_array($action, $actionAdmin) || in_array($action, $actionUser)) {
                     if (!Admin::isAdmin()) {
                         http_response_code(403);
-                        $errors = "You don't have permission to access this page.";
+                        $errors = "You don't have permission to access this page";
                         require(__DIR__ . '/../views/error.html');
                         exit;
                     }
@@ -120,7 +119,7 @@ class FrontController
                 }
                 else {
                     http_response_code(404);
-                    $errors = "The requested action isn't valid.";
+                    $errors = "The requested action isn't valid";
                     require(__DIR__ . '/../views/error.html');
                     exit;
                 }
@@ -130,7 +129,7 @@ class FrontController
                 if ($action === NULL || in_array($action, $actionUser)) {
                     if (!User::isUser()) {
                         http_response_code(403);
-                        $errors = "You don't have permission to access this page.";
+                        $errors = "You don't have permission to access this page";
                         require(__DIR__ . '/../views/error.html');
                         exit;
                     }
@@ -140,7 +139,7 @@ class FrontController
                 }
                 else {
                     http_response_code(404);
-                    $errors = "The requested action isn't valid.";
+                    $errors = "The requested action isn't valid";
                     require(__DIR__ . '/../views/error.html');
                     exit;
                 }
@@ -148,11 +147,7 @@ class FrontController
 
             case "visitor":
                 if ($action === NULL || in_array($action, $actionVisitor)) {
-                    if (Admin::isAdmin()) {
-                        $action = AdminController::defaultAction();
-                        $adminController = new AdminController();
-                    }
-                    elseif (User::isUser()) {
+                    if (User::isUser()) {
                         $action = UserController::defaultAction();
                         $userController = new UserController();
                     }
@@ -162,7 +157,7 @@ class FrontController
                 }
                 else {
                     http_response_code(404);
-                    $errors = "The requested action isn't valid.";
+                    $errors = "The requested action isn't valid";
                     require(__DIR__ . '/../views/error.html');
                     exit;
                 }
@@ -170,8 +165,8 @@ class FrontController
 
             default:
                 http_response_code(500);
-                error_log("Server routing system error.");
-                $errors[] = "Internal server error.";
+                error_log("Server routing system error");
+                $errors[] = "Internal server error";
                 require(__DIR__ . '/../views/error.html');
                 exit;
         }
