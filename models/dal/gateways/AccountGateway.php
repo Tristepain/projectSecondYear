@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 namespace models\dal\gateways;
-
+use models\dal\objects\Account;
+use PDO;
+use DateTimeImmutable;
 final class AccountGateway extends Gateway
 {
     /**
@@ -21,6 +23,20 @@ final class AccountGateway extends Gateway
         $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
 
         return $this->co->getResults();
+    }
+
+    public function findAccount(string $login, string $passwordHash):Account
+    {
+        $query = "SELECT * FROM account
+            WHERE login = :login AND passwordHash LIKE :passwordHash";
+        
+        $this->co->executeQuery($query,array(
+            ":login"=>array($login,PDO::PARAM_STR),
+            ":passwordHash"=>array($passwordHash,PDO::PARAM_STR)
+        ));
+
+        return $this->toAccount($this->co->getResults());
+        
     }
 
     /**
@@ -260,10 +276,10 @@ final class AccountGateway extends Gateway
      *
      * @return Account The account built from the row.
      */
-    private function toAccount(array $row): Account
+    public function toAccount(array $row): Account
     {
         return new Account(
-            (int) $row['id'],
+            /*(int) $row['id'],
             $row['firstName'],
             $row['lastName'],
             $row['birthDate'],
@@ -282,7 +298,21 @@ final class AccountGateway extends Gateway
             $row['passwordHash'],
             (bool) $row['isReceivingMail'],
             $row['role'],
-            $row['status']
+            $row['status']*/
+            (int) $row['id'],
+            $row['firstName'],
+            $row['lastName'],
+            $row['birthDate'],
+            $row['birthCity'],
+            $row['nationality'],
+            $row['country'],
+            $row['city'],
+            $row['address'],
+            (string) $row['postalCode'],
+            $row['phoneNumber'],
+            $row['mail'],
+            $row['login']
+            
         );
     }
 }

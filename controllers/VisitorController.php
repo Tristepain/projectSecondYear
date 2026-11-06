@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace controllers;
 
 use models\role\Visitor;
+use config\Validation;
+use PDOException;
+use Exception;
 
 final class VisitorController
 {
+    private Visitor $modelVisitor = new Visitor();
+
     public static function getActions(): array
     {
         return [
@@ -28,7 +33,7 @@ final class VisitorController
 
     public function __construct()
     {
-        global $action, $errors;
+        global $action, $errors, $con, $view, $viewError;
 
         $errors = $errors ?? [];
 
@@ -41,7 +46,7 @@ final class VisitorController
 
                 // Navigation
                 case 'view-login':
-                    $this->viewLogin();
+                    $this->viewLoginPage();
                     break;
 
                 case 'view-register':
@@ -50,7 +55,14 @@ final class VisitorController
 
                 // Authentification
                 case 'login':
-                    $this->login();
+                    if(!isset($_REQUEST["login"]) || !isset($_REQUEST["password"]))
+                        {
+                            $this->viewLoginPage();
+                        }
+                    else{
+                        $this->login();
+                    }
+                    
                     break;
 
                 case 'register':
@@ -77,6 +89,7 @@ final class VisitorController
 
     private function viewLoginPage()
     {
+        require(__DIR__.$views["login"]);
     }
 
     private function viewSignupPage()
@@ -87,11 +100,29 @@ final class VisitorController
 
     private function login()
     {
-        $v = new Visitor();
+
+        $this->viewLoginPage();
+
+
+        Validation::val_form_login($_REQUEST["login"],$_REQUEST["password"],$viewError);
+
+
+        
 
         // To code
+        try{
+            $this->modelVisitor->login(1);
+        }
+        catch(PDOException $e)
+        {
 
-        $v->login(1);
+        }
+        catch(Exception $e)
+        {
+
+        }
+
+        
     }
 
     private function register()

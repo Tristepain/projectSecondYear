@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use models\dal\connection\Connection;
 use vendor\AltoRouter;
 use controllers\FrontController;
 
@@ -12,6 +13,8 @@ require_once(__DIR__ . "/config/routes.php"); // Déclaration des routes
 
 $router = new AltoRouter();
 $front = new FrontController();
+$con = new Connection();
+
 
 $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/views');
 
