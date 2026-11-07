@@ -7,6 +7,7 @@ namespace controllers;
 use models\role\Admin;
 use models\role\User;
 
+
 final class UserController
 {
     public static function getActions(): array
@@ -47,6 +48,7 @@ final class UserController
         return 'view-room';
     }
 
+
     public function __construct()
     {
         global $action, $errors;
@@ -55,6 +57,7 @@ final class UserController
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
+
         }
 
         try {
@@ -105,6 +108,7 @@ final class UserController
                     break;
 
                 // Account
+
                 case 'update-my-account':
                     $this->updateMyAccount();
                     break;
@@ -114,6 +118,7 @@ final class UserController
                     break;
 
                 // Notification
+
                 case 'delete-notification':
                     $this->deleteNotification();
                     break;
@@ -136,6 +141,7 @@ final class UserController
             $errors[] = "Internal server error";
             require(__DIR__ . '/../views/error.html');
             exit;
+
         }
     }
 
@@ -230,6 +236,7 @@ final class UserController
         $u = new User();
 
         $u->logout();
+
     }
 }
 

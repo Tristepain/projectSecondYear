@@ -23,6 +23,7 @@ class FrontController
         $actionUser = UserController::getActions();
         $actionVisitor = VisitorController::getActions();
 
+
         session_start();
         
         $this->match = $router->match();
@@ -38,6 +39,7 @@ class FrontController
         // Création des données à passer au controleur suivant
         $res = $this->match["target"];
         // $res contient un tableau avec des données qui permettent de :
+
         // - définir le rôle demandé
         // - définir l'action demandé
         // - définir les données à passer en paramètre de la méthode/action
@@ -59,6 +61,7 @@ class FrontController
             Si le rôle est défini dans $res, alors on l'associe      => role est définie dans la route -> un role est demandé
 
             Sinon, on regarde si les sessions indique le rôle,       => role n'est pa définie dans la route (par défaut du site) -> on demande le role du user
+
                    si elle y est, alors on l'utilise                 => L'utilisateur est déjà connecté au site
                    sinon, on le met par visiteur                     => L'utilisateur ne l'est pas et est donc visiteur
         */
@@ -83,6 +86,7 @@ class FrontController
                 $params[$i] = isset($this->match['params'][$i]) ? $this->match['params'][$i] : NULL ;
             }
         }
+
 
         /* EXPLICATION : params
 
@@ -122,6 +126,7 @@ class FrontController
                     $errors = "The requested action isn't valid";
                     require(__DIR__ . '/../views/error.html');
                     exit;
+
                 }
                 break;
 
@@ -142,6 +147,7 @@ class FrontController
                     $errors = "The requested action isn't valid";
                     require(__DIR__ . '/../views/error.html');
                     exit;
+
                 }
                 break;
 
@@ -169,6 +175,7 @@ class FrontController
                 $errors[] = "Internal server error";
                 require(__DIR__ . '/../views/error.html');
                 exit;
+
         }
     }
 }

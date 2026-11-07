@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+
 use vendor\AltoRouter;
 use vendor\Autoload;
 use controllers\FrontController;
@@ -31,5 +32,6 @@ try {
     require(__DIR__ . '/views/error.html');
     exit;
 }
+
 
 ?>
