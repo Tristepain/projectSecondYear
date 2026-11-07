@@ -25,7 +25,7 @@ final class AccountGateway extends Gateway
         return $this->co->getResults();
     }
 
-    public function findAccount(string $login, string $passwordHash):Account
+    public function findAccount(string $login, string $passwordHash): Account
     {
         $query = "SELECT * FROM account
             WHERE login = :login AND passwordHash LIKE :passwordHash";
@@ -38,6 +38,19 @@ final class AccountGateway extends Gateway
         return $this->toAccount($this->co->getResults());
         
     }
+
+    public function isAccount(string $login): bool
+    {
+        $query = "SELECT * FROM account
+            WHERE login = :login";
+        
+        $this->co->executeQuery($query,array(
+            ":login"=>array($login,PDO::PARAM_STR)
+        ));
+
+        return ($this->co->getResults() !== []);
+    }
+    
 
     /**
      * Find all accounts.
@@ -314,6 +327,16 @@ final class AccountGateway extends Gateway
             $row['login']
             
         );
+    }
+
+    public function createAccount(string $login, string $passwordHash, string $email): bool
+    {
+        $query = "INSERT INTO account (login, password_hash, email) VALUES (:login, :password_hash, :email)";
+        return $this->co->executeQuery($query, [
+            ':login' => [$login, PDO::PARAM_STR],
+            ':password_hash' => [$passwordHash, PDO::PARAM_STR],
+            ':email' => [$email, PDO::PARAM_STR],
+        ]);
     }
 }
 
