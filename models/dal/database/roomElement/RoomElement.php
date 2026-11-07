@@ -1,23 +1,11 @@
 <?php
 
-namespace Models\Dal\Database\RoomElement;
+namespace models\dal\database\roomElement;
 
-use Models\Dal\Database\Data;
+use models\dal\database\Data;
 
 abstract class RoomElement extends Data{
-    private int $xPosition;
-    private int $yPosition;
     private int $roomId;
-
-    public function getXPosition(): int
-    {
-        return $this->xPosition;
-    }
-
-    public function getYPosition(): int
-    {
-        return $this->yPosition;
-    }
 
     public function getRoomId(): int
     {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Models\Dal\Factory;
+namespace models\dal\factory;
 
 use models\dal\database\event\Reservation;
 use models\dal\database\GeneralAssembly;

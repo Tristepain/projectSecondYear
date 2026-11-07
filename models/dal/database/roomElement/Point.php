@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace models\dal\database\roomElement;
 
-use RoomElement;
+use models\dal\database\roomElement\RoomElement;
 
 class Point extends RoomElement
 {

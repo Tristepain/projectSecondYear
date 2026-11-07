@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database;
+namespace models\dal\database\clubElement;
 
-class Inventory
+use models\dal\database\clubElement\ClubElement;
+
+class Inventory extends ClubElement
 {
     private int $id;
     private string $name;
@@ -13,7 +15,7 @@ class Inventory
     private int $minimumQuantity;
     private int $clubId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         string $name,
         ?string $category,
@@ -27,6 +29,17 @@ class Inventory
         $this->remainingQuantity = $remainingQuantity;
         $this->minimumQuantity = $minimumQuantity;
         $this->clubId = $clubId;
+    }*/
+
+    public function __construct(
+        array $params
+    ) {
+        $this->id                   = $params["id"];
+        $this->name                 = $params["name"];
+        $this->category             = $params["category"];
+        $this->remainingQuantity    = $params["remainingQuantity"];
+        $this->minimumQuantity      = $params["minimumQuantity"];
+        $this->clubId               = $params["clubId"];
     }
 
     public function getId(): int

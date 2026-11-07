@@ -1,6 +1,6 @@
 <?php
 
-namespace Models\Dal\Database;
+namespace models\dal\database;
 
 abstract class Data{
     private int $id;

@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database;
+namespace models\dal\database\clubElement;
 
-class Purchase
+use models\dal\database\clubElement\ClubElement;
+
+use DateTimeImmutable;
+class Purchase extends ClubElement
 {
     private int $id;
     private DateTimeImmutable $purchaseDate;
@@ -12,7 +15,7 @@ class Purchase
     private string $price; // !!! It's a NUMERIC(10,2), so it is better to kept it as a string to avoid float rounding
     private int $inventoryId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         DateTimeImmutable $purchaseDate,
         int $quantity,
@@ -24,6 +27,16 @@ class Purchase
         $this->quantity = $quantity;
         $this->price = $price;
         $this->inventoryId = $inventoryId;
+    }*/
+
+    public function __construct(
+        array $params
+    ) {
+        $this->id           = $params["id"];
+        $this->purchaseDate = $params["purchaseDate"];
+        $this->quantity     = $params["quantity"];
+        $this->price        = $params["price"];
+        $this->inventoryId  = $params["inventoryId"];
     }
 
     public function getId(): int

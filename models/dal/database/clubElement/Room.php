@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database;
+namespace models\dal\database\clubElement;
 
-class Room
+use models\dal\database\clubElement\ClubElement;
+
+class Room extends ClubElement
 {
     private int $id;
     private string $name;
@@ -13,7 +15,7 @@ class Room
     private string $postalCode;
     private int $clubId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         string $name,
         string $street,
@@ -27,6 +29,17 @@ class Room
         $this->city = $city;
         $this->postalCode = $postalCode;
         $this->clubId = $clubId;
+    }*/
+    
+    public function __construct(
+        array $params
+    ) {
+        $this->id           = $params["id"];
+        $this->name         = $params["name"];
+        $this->street       = $params["street"];
+        $this->city         = $params["city"];
+        $this->postalCode   = $params["postalCode"];
+        $this->clubId       = $params["clubId"];
     }
 
     public function getId(): int

@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database;
+namespace models\dal\database\accountElement;
 
-class Notification
+use models\dal\database\accountElement\AccountElement;
+use DateTimeImmutable;
+
+class Notification extends AccountElement
 {
     private int $id;
     private ?string $description;
@@ -12,7 +15,7 @@ class Notification
     private bool $isRead;
     private int $accountId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         ?string $description,
         DateTimeImmutable $notificationDate,
@@ -24,6 +27,16 @@ class Notification
         $this->notificationDate = $notificationDate;
         $this->isRead = $isRead;
         $this->accountId = $accountId;
+    }*/
+
+    public function __construct(
+        array $params
+    ) {
+        $this->id               = $params["id"];
+        $this->description      = $params["description"];
+        $this->notificationDate = $params["notificationDate"];
+        $this->isRead           = $params["isRead"];
+        $this->accountId        = $params["accountId"];
     }
 
     public function getId(): int

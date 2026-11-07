@@ -1,8 +1,8 @@
 <?php
 
-namespace Models\Dal\Database\Event;
+namespace models\dal\database\event;
 
-use Models\Dal\Database\Data;
+use models\dal\database\Data;
 use DateTimeImmutable;
 
 abstract class Event extends Data{
