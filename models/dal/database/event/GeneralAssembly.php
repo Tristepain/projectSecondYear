@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace models\dal\database;
 
 use models\dal\database\event\Event;
+use DateTimeImmutable;
 
 class GeneralAssembly extends Event
 {
@@ -14,7 +15,7 @@ class GeneralAssembly extends Event
     private int $duration;
     private int $roomId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         string $name,
         DateTimeImmutable $startDate,
@@ -26,6 +27,16 @@ class GeneralAssembly extends Event
         $this->startDate = $startDate;
         $this->duration = $duration;
         $this->roomId = $roomId;
+    }*/
+
+
+    public function __construct( array $params
+    ) {
+        $this->id           = $params["id"];
+        $this->name         = $params["name"];
+        $this->startDate    = $params["startDate"];
+        $this->duration     = $params["duration"];
+        $this->roomId       = $params["roomId"];
     }
 
     public function getId(): int

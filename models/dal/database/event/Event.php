@@ -3,6 +3,7 @@
 namespace Models\Dal\Database\Event;
 
 use Models\Dal\Database\Data;
+use DateTimeImmutable;
 
 abstract class Event extends Data{
     private DateTimeImmutable $startDate;

@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database;
+namespace models\dal\database\roomElement;
 
-class Point
+use RoomElement;
+
+class Point extends RoomElement
 {
     private int $id;
     private int $number;
@@ -12,7 +14,7 @@ class Point
     private int $yPosition;
     private int $roomId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         int $number,
         int $xPosition,
@@ -24,6 +26,16 @@ class Point
         $this->xPosition = $xPosition;
         $this->yPosition = $yPosition;
         $this->roomId = $roomId;
+    }*/
+
+    public function __construct(
+        array $params
+    ) {
+        $this->id        = $params['id'];
+        $this->number    = $params['number'];
+        $this->xPosition = $params['xPosition'];
+        $this->yPosition = $params['yPosition'];
+        $this->roomId    = $params['roomId'];
     }
 
     public function getId(): int

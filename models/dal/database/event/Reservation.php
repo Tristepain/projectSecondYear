@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace models\dal\database\event;
 
 use models\dal\database\event\Event;
+use DateTimeImmutable;
 
 class Reservation extends Event
 {
@@ -15,7 +16,7 @@ class Reservation extends Event
     private int $poolTableId;
     private int $accountId;
 
-    public function __construct(
+    /*public function __construct(
         int $id,
         DateTimeImmutable $startDate,
         int $duration,
@@ -29,7 +30,20 @@ class Reservation extends Event
         $this->isTournament = $isTournament;
         $this->poolTableId = $poolTableId;
         $this->accountId = $accountId;
+    }*/
+
+    public function __construct(
+        array $params
+    ) {
+        $this->id               = $params["id"];
+        $this->startDate        = $params["startDate"];
+        $this->duration         = $params["duration"];
+        $this->isTournament     = $params["isTournament"];
+        $this->poolTableId      = $params["poolTableId"];
+        $this->accountId        = $params["accountId"];
     }
+
+    
 
     public function getId(): int
     {
