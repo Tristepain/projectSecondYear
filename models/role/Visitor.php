@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace models\role;
 
+
 use models\dal\gateways\AccountGateway;
 
 final class Visitor
@@ -31,6 +32,7 @@ final class Visitor
         }
 
         $_SESSION['accountId'] = $accountId;
+
     }
 }
 

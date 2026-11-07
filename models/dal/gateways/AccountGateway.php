@@ -235,6 +235,7 @@ final class AccountGateway extends Gateway
     }
 
     /**
+
      * Verify if an account is an admin with its ID.
      * 
      * @param int $id It is the ID of the account that we are looking for.
@@ -251,39 +252,6 @@ final class AccountGateway extends Gateway
         $results = $this->co->getResults();
 
         return (bool) ($results[0]['is_admin'] ?? false);
-    }
-
-    /**
-     * Convert a database row into a Account object.
-     *
-     * @param array $row A row returned by the database.
-     *
-     * @return Account The account built from the row.
-     */
-    private function toAccount(array $row): Account
-    {
-        return new Account(
-            (int) $row['id'],
-            $row['firstName'],
-            $row['lastName'],
-            $row['birthDate'],
-            $row['birthCountry'],
-            $row['birthCity'],
-            $row['nationality'],
-            $row['country'],
-            $row['city'],
-            $row['address'],
-            (int) $row['postalCode'],
-            $row['phoneNumber'],
-            $row['mail'],
-            (bool) $row['handicap'],
-            $row['gender'],
-            $row['login'],
-            $row['passwordHash'],
-            (bool) $row['isReceivingMail'],
-            $row['role'],
-            $row['status']
-        );
     }
 }
 

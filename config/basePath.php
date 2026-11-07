@@ -15,4 +15,5 @@ if ($basePath === '.' || $basePath === '/') {
 // Configure AltoRouter
 $router->setBasePath($basePath);
 
+
 ?>

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace models\role;
 
+
 use models\dal\gateways\AccountGateway;
+
 use models\dal\gateways\NotificationGateway;
 
 final class User
@@ -25,6 +27,7 @@ final class User
 
         header('Location: index.php');
         exit;
+
     }
 
     public function createNotification(string $description, DateTimeImmutable $date, int $accountId): int

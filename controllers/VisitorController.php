@@ -6,6 +6,7 @@ namespace controllers;
 
 use models\role\Visitor;
 
+
 final class VisitorController
 {
     public static function getActions(): array
@@ -26,6 +27,7 @@ final class VisitorController
         return 'view-login-page';
     }
 
+
     public function __construct()
     {
         global $action, $errors;
@@ -34,6 +36,7 @@ final class VisitorController
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
+
         }
 
         try {
@@ -92,6 +95,7 @@ final class VisitorController
         // To code
 
         $v->login(1);
+
     }
 
     private function register()

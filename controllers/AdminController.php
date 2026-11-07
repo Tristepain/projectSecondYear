@@ -8,7 +8,8 @@ use models\role\Admin;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\objects\Room;
+use models\dal\database\clubElement\Room;
+
 
 final class AdminController
 {
@@ -50,6 +51,7 @@ final class AdminController
         return 'view-members';
     }
 
+
     public function __construct()
     {
         global $action, $errors;
@@ -58,6 +60,7 @@ final class AdminController
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
+
         }
 
         try {
@@ -153,6 +156,7 @@ final class AdminController
             $errors[] = "Internal server error";
             require(__DIR__ . '/../views/error.html');
             exit;
+
         }
     }
 
