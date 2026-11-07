@@ -89,7 +89,7 @@ final class VisitorController
 
     private function viewLobbyPage()
     {
-        require(__DIR__.$views["profile"]);
+        require(__DIR__.$views["room-view"]);
     }
 
     private function viewErrorPage()
