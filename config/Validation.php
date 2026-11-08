@@ -3,12 +3,15 @@
 namespace config;
 
 use Exception;
+use ValueError;
+
 class Validation
 {
 
     static function val_action($action)
     {
-        if (!isset($action)) {
+        if (!isset($action)) 
+        {
             throw new Exception('pas d\'action');
             //on pourrait aussi utiliser
 //$action = $_GET['action'] ?? 'no';
@@ -17,23 +20,23 @@ class Validation
         }
     }
 
-    static function val_form_signUp(string &$login, string &$password, string $email, array &$dVueErreur) : array
+    static function val_form_signUp(string &$login, string &$password, string &$email, array &$dVueErreur) : array
     {
-        $errLogin = validate_var($login);
-        if ($errLogin !== []) {
-            $dVueErreur = array_merge($dVueErreur, $errLogin);
+        $dVueErreur = self::validate_var($login, $dVueErreur);
+        if ($dVueErreur !== []) 
+        {
             $login = "";
         }
 
-        $errPassword = validate_password($password);
-        if ($errPassword !== []) {
-            $dVueErreur = array_merge($dVueErreur, $errPassword);
+        $dVueErreur = self::validate_password($password, $dVueErreur);
+        if ($dVueErreur !== []) 
+        {
             $password = "";
         }
 
-        $errEmail = validate_email($email);
-        if ($errEmail !== []) {
-            $dVueErreur = array_merge($dVueErreur, $errEmail);
+        $dVueErreur = self::validate_email($email, $dVueErreur);
+        if ($dVueErreur !== []) 
+        {
             $email = "";
         }
 
@@ -43,15 +46,15 @@ class Validation
 
     static function val_form_login(string &$login, string &$password, array &$dVueErreur) : array
     {
-        $errLogin = validate_var($login);
-        if ($errLogin !== []) {
-            $dVueErreur = array_merge($dVueErreur, $errLogin);
+        $dVueErreur = self::validate_var($login, $dVueErreur);
+        if ($dVueErreur !== []) 
+        {
             $login = "";
         }
 
-        $errPassword = validate_password($password);
-        if ($errPassword !== []) {
-            $dVueErreur = array_merge($dVueErreur, $errPassword);
+        $dVueErreur = self::validate_password($password, $dVueErreur);
+        if ($dVueErreur !== []) 
+        {
             $password = "";
         }
 
@@ -71,13 +74,12 @@ class Validation
         
     }
 
-    static function validate_password(string $password): array
+    static function validate_password(string $password, $dVueErreur): array
     {
-        $dVueErreur = [];
 
         if (!isset($password) || $password === "") 
         {
-            $dVueErreur[] = "pas de password";
+            $dVueErreur[] = "Pas de password";
         } 
         else 
         {
@@ -97,28 +99,30 @@ class Validation
         return $dVueErreur;
     }
 
-    static validate_email(string $email) : array
+    static function validate_email(string $email, array $dVueErreur) : array
     {
         if (!isset($email) || $email == "") 
         {
             $dVueErreur[] = "pas de email";
+            return $dVueErreur;
         }
 
-        if (validate_update_email($email) !== []) 
+        if ($email !== filter_var($email, FILTER_VALIDATE_EMAIL)) 
         {
             $dVueErreur[] = "mauvais format pour email";
         }
         return $dVueErreur;
     }
 
-    static validate_var(string $var) : array
+    static function validate_var(string $var, array $dVueErreur) : array
     {
         if (!isset($var) || $var == "") 
         {
             $dVueErreur[] = "information manquante";
+            return $dVueErreur;
         }
 
-        if (validate_update_var($var) !== [])
+        if ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) 
         {
             $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
         }
@@ -126,9 +130,9 @@ class Validation
         return $dVueErreur;
     }
 
-    static validate_update_var(string $var) : array
+    static function validate_update_var(string $var, array $dVueErreur) : array
     { 
-        if ($var != filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) 
+        if ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) 
         {
             $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
         }
@@ -136,13 +140,28 @@ class Validation
         return $dVueErreur;
     }
 
-    static validate_update_email(string $email) : array
+    static function validate_update_email(string $email, array $dVueErreur) : array
     { 
-        if ($var != filter_email($email)) 
+        if ($email !== filter_var($email, FILTER_VALIDATE_EMAIL)) 
         {
-            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
+            $dVueErreur[] = "mauvais format pour email";
         }
 
+        return $dVueErreur;
+    }
+
+    static function validate_update_password(string $password, array $dVueErreur) : array
+    { 
+        $options = [
+            'options' => [
+                // Au moins 8 caractères, au moins une lettre et un chiffre
+                'regexp' => '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+={}\[\]|:;"<>,.?\/~`-]{8,}$/']
+        ];
+
+        if (!filter_var($password, FILTER_VALIDATE_REGEXP, $options)) 
+        {
+            $dVueErreur[] = "Le mot de passe doit contenir au moins 8 caractères, incluant des lettres et des chiffres.";
+        }
         return $dVueErreur;
     }
 
@@ -152,17 +171,17 @@ class Validation
         {
             foreach($params as $key => $value)
             {
-                $dVueErreur[] = self::validate_update_var($value);
+                $dVueErreur = self::validate_update_var($value, $dVueErreur);
             }
 
-            $dVueErreur[] = self::validate_update_var($password);
-            $dVueErreur[] = self::validate_update_email($email);
+            $dVueErreur = self::validate_update_password($password, $dVueErreur);
+            $dVueErreur = self::validate_update_email($email, $dVueErreur);
 
-            if($dVueErreur !== [])
-            {
-                throw new Exception($dVueErreur);
+            if (!empty($dVueErreur)) {
+                throw new Exception(implode(', ', $dVueErreur));
             }
-            $params["password_hash"] = Validation::hash_password($password);
+            
+            $params["password_hash"] = self::hash_password($password);
             $params["email"] = $email;
             return $params;   
         }

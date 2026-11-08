@@ -12,6 +12,8 @@ use models\dal\objects\Room;
 
 final class AdminController
 {
+    private Admin $modelAdmin = new Admin();
+
     public static function getActions(): array
     {
         return [
@@ -331,19 +333,43 @@ final class AdminController
     {
     }
 
-    private function deleteUserAccount()
+    private function deleteUserAccount(int $id)
     {
-        $this->requireAdmin();
+        try
+        {
+            
+            if(!$this->requireAdmin())
+            {
+                throw new Exception("403 Forbidden access");
+            }
 
-        $gateway = new AccountGateway();
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-        if ($id !== null && $id !== false) {
-            $gateway->deletePending($id);
+            $this->viewMembers();
         }
+        catch(PDOException $e)
+        {
+            $this->viewErrorPage();
+        }
+        catch(Exception $e)
+        {
+            $this->viewErrorPage();
+        }
+    }
 
-        $this->viewMembers();
+    private function viewErrorPage()
+    {
+        global $dVueErreur;
+        require(__DIR__.$views["error"]);
+    }
+
+    private function requireAdmin() : bool
+    {
+        if (!isset($_SESSION['user'])) 
+        {
+            $this->viewErrorPage();
+        }
+        return $_SESSION['user']->isAdmin();
+
     }
 }
 

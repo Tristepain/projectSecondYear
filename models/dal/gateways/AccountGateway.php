@@ -238,7 +238,7 @@ final class AccountGateway extends Gateway
      */
     public function validate(int $id): bool
     {
-        $query = "UPDATE User
+        $query = "UPDATE Account
                 SET status = 'valid',
                     role = 'Utilisateur'
                 WHERE id = :id
@@ -255,11 +255,10 @@ final class AccountGateway extends Gateway
      *
      * @return bool If the query is executed, we return `true`, else we return `false`.
      */
-    public function deletePending(int $id): bool
+    public function deleteAccount(int $id): bool
     {
-        $query = "DELETE FROM User
-                WHERE id = :id
-                    AND status = 'pending'";
+        $query = "DELETE FROM Account
+                WHERE id = :id";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
