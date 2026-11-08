@@ -42,6 +42,52 @@ final class User
             throw new Exception("Notification id not found");
         }
     }
+
+    public function deleteAccount(int $id) : bool
+    {
+        try
+        {
+            $g = new AccountGateway();
+            return($g->delete($id));
+        }
+        catch(PDOException $e)
+        {
+            throw $e;
+            return false;
+        }
+        catch(Exception $e)
+        {
+            throw $e;
+            return false;
+        }
+    }
+
+    public function update(array $params) : bool
+    {
+        try
+        {
+            $paramsUser = $_SESSION['user']->toArray();
+            $g = new AccountGateway();
+            foreach($paramsUser as $key => $value)
+            {
+                if($value != $params[$key])
+                {
+                    $paramsUser[$key] = $params[$key];
+                }
+            }
+            return($g->update($paramsUser));
+        }
+        catch(PDOException $e)
+        {
+            throw $e;
+            return false;
+        }
+        catch(Exception $e)
+        {
+            throw $e;
+            return false;
+        }
+    }
 }
 
 ?>

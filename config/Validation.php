@@ -17,65 +17,41 @@ class Validation
         }
     }
 
-    static function val_form_signUp(string &$login, string &$password, string $email, array &$dVueErreur) :array
+    static function val_form_signUp(string &$login, string &$password, string $email, array &$dVueErreur) : array
     {
-
-        if (!isset($login) || $login == "") {
-            $dVueErreur[] = "pas de login";
+        $errLogin = validate_var($login);
+        if ($errLogin !== []) {
+            $dVueErreur = array_merge($dVueErreur, $errLogin);
             $login = "";
         }
 
-        if ($login != filter_var($login, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $dVueErreur[] = "testative d'injection de code (attaque sécurité)";
-            $login = "";
-        }
-
-        /*verfification fausse du mot de passe, il faudra faire le hashage avec password_hash()*/
-        if (!isset($password) || $password == "") {
-            $dVueErreur[] = "pas de password";
+        $errPassword = validate_password($password);
+        if ($errPassword !== []) {
+            $dVueErreur = array_merge($dVueErreur, $errPassword);
             $password = "";
         }
 
-        if ($password != filter_var($password, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $dVueErreur[] = "testative d'injection de code (attaque sécurité)";
-            $password = "";
-        }
-
-        if (!isset($email) || $email == "") {
-            $dVueErreur[] = "pas de email";
-            $email = "";
-        }
-
-        if ($email != filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $dVueErreur[] = "mauvais format pour email";
+        $errEmail = validate_email($email);
+        if ($errEmail !== []) {
+            $dVueErreur = array_merge($dVueErreur, $errEmail);
             $email = "";
         }
 
         return $dVueErreur;
-
     }
 
 
-    static function val_form_login(string &$login, string &$password, array &$dVueErreur) :array
+    static function val_form_login(string &$login, string &$password, array &$dVueErreur) : array
     {
-
-        if (!isset($login) || $login == "") {
-            $dVueErreur[] = "pas de login";
+        $errLogin = validate_var($login);
+        if ($errLogin !== []) {
+            $dVueErreur = array_merge($dVueErreur, $errLogin);
             $login = "";
         }
 
-        if ($login != filter_var($login, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $dVueErreur[] = "testative d'injection de code (attaque sécurité)";
-            $login = "";
-        }
-
-        if (!isset($password) || $password == "") {
-            $dVueErreur[] = "pas de password";
-            $password = "";
-        }
-
-        if ($password != filter_var($password, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) {
-            $dVueErreur[] = "testative d'injection de code (attaque sécurité)";
+        $errPassword = validate_password($password);
+        if ($errPassword !== []) {
+            $dVueErreur = array_merge($dVueErreur, $errPassword);
             $password = "";
         }
 
@@ -93,6 +69,107 @@ class Validation
             throw $e;
         }
         
+    }
+
+    static function validate_password(string $password): array
+    {
+        $dVueErreur = [];
+
+        if (!isset($password) || $password === "") 
+        {
+            $dVueErreur[] = "pas de password";
+        } 
+        else 
+        {
+            $options = [
+                'options' => [
+                    // Au moins 8 caractères, au moins une lettre et un chiffre
+                    'regexp' => '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+={}\[\]|:;"<>,.?\/~`-]{8,}$/'
+                ]
+            ];
+
+            if (!filter_var($password, FILTER_VALIDATE_REGEXP, $options)) 
+            {
+                $dVueErreur[] = "Le mot de passe doit contenir au moins 8 caractères, incluant des lettres et des chiffres.";
+            }
+        }
+
+        return $dVueErreur;
+    }
+
+    static validate_email(string $email) : array
+    {
+        if (!isset($email) || $email == "") 
+        {
+            $dVueErreur[] = "pas de email";
+        }
+
+        if (validate_update_email($email) !== []) 
+        {
+            $dVueErreur[] = "mauvais format pour email";
+        }
+        return $dVueErreur;
+    }
+
+    static validate_var(string $var) : array
+    {
+        if (!isset($var) || $var == "") 
+        {
+            $dVueErreur[] = "information manquante";
+        }
+
+        if (validate_update_var($var) !== [])
+        {
+            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
+        }
+
+        return $dVueErreur;
+    }
+
+    static validate_update_var(string $var) : array
+    { 
+        if ($var != filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) 
+        {
+            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
+        }
+
+        return $dVueErreur;
+    }
+
+    static validate_update_email(string $email) : array
+    { 
+        if ($var != filter_email($email)) 
+        {
+            $dVueErreur[] = "tentative d'injection de code (attaque sécurité)";
+        }
+
+        return $dVueErreur;
+    }
+
+    static function validate_update(array $params, string &$password, string &$email, array &$dVueErreur) : array
+    {
+        try
+        {
+            foreach($params as $key => $value)
+            {
+                $dVueErreur[] = self::validate_update_var($value);
+            }
+
+            $dVueErreur[] = self::validate_update_var($password);
+            $dVueErreur[] = self::validate_update_email($email);
+
+            if($dVueErreur !== [])
+            {
+                throw new Exception($dVueErreur);
+            }
+            $params["password_hash"] = Validation::hash_password($password);
+            $params["email"] = $email;
+            return $params;   
+        }
+        catch(Exception $e)
+        {
+            throw $e;
+        }
     }
 }
 
