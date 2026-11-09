@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 namespace models\dal\gateways;
-
+use PDO;
 final class PoolTableGateway extends Gateway
 {
     /**

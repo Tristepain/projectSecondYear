@@ -6,6 +6,9 @@ namespace models\dal\gateways;
 
 use models\dal\connection\Connection;
 
+use PDO;
+use DateTimeImmutable;
+
 abstract class Gateway
 {
     protected Connection $co;

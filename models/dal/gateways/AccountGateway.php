@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 namespace models\dal\gateways;
-
+use models\dal\objects\Account;
+use PDO;
+use DateTimeImmutable;
 final class AccountGateway extends Gateway
 {
     /**
@@ -22,6 +24,33 @@ final class AccountGateway extends Gateway
 
         return $this->co->getResults();
     }
+
+    public function findAccount(string $login, string $passwordHash): Account
+    {
+        $query = "SELECT * FROM account
+            WHERE login = :login AND passwordHash LIKE :passwordHash";
+        
+        $this->co->executeQuery($query,array(
+            ":login"=>array($login,PDO::PARAM_STR),
+            ":passwordHash"=>array($passwordHash,PDO::PARAM_STR)
+        ));
+
+        return $this->toAccount($this->co->getResults());
+        
+    }
+
+    public function isAccount(string $login): bool
+    {
+        $query = "SELECT * FROM account
+            WHERE login = :login";
+        
+        $this->co->executeQuery($query,array(
+            ":login"=>array($login,PDO::PARAM_STR)
+        ));
+
+        return ($this->co->getResults() !== []);
+    }
+    
 
     /**
      * Find all accounts.
@@ -152,20 +181,20 @@ final class AccountGateway extends Gateway
      * @return bool If the account is updated, we return `true`, else we return `false`.
      */
     public function update(
-        int $id,
-        string $firstName,
-        string $lastName,
-        ?DateTimeImmutable $birthDate,
-        ?string $street,
-        ?string $city,
-        ?string $postalCode,
-        ?string $phoneNumber,
-        string $email,
-        string $passwordHash,
-        bool $isEmail = true,
-        bool $isAdmin = false,
-        bool $isTournament = true
-    ): bool {
+    //     int $id,
+    //     string $firstName,
+    //     string $lastName,
+    //     ?DateTimeImmutable $birthDate,
+    //     ?string $street,
+    //     ?string $city,
+    //     ?string $postalCode,
+    //     ?string $phoneNumber,
+    //     string $email,
+    //     string $passwordHash,
+    //     bool $isEmail = true,
+    //     bool $isAdmin = false,
+    //     bool $isTournament = true
+        array $params): bool {
         $query = "UPDATE account
                 SET first_name = :first_name,
                     last_name = :last_name,
@@ -182,19 +211,20 @@ final class AccountGateway extends Gateway
                 WHERE account_id = :id";
 
         return $this->co->executeQuery($query, [
-            ':id'            => [$id, PDO::PARAM_INT],
-            ':first_name'    => [trim($firstName), PDO::PARAM_STR],
-            ':last_name'     => [trim($lastName), PDO::PARAM_STR],
-            ':birth_date'    => [$birthDate?->format('Y-m-d'), $birthDate === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':street'        => [$street !== null ? trim($street) : null, $street === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':city'          => [$city !== null ? trim($city) : null, $city === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':postal_code'   => [$postalCode !== null ? trim($postalCode) : null, $postalCode === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':phone_number'  => [$phoneNumber !== null ? trim($phoneNumber) : null, $phoneNumber === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':email'         => [trim($email), PDO::PARAM_STR],
-            ':password_hash' => [$passwordHash, PDO::PARAM_STR],
-            ':is_email'      => [$isEmail, PDO::PARAM_BOOL],
-            ':is_admin'      => [$isAdmin, PDO::PARAM_BOOL],
-            ':is_tournament' => [$isTournament, PDO::PARAM_BOOL],
+            ':id'            => [$params['id'], PDO::PARAM_INT],
+            ':login'         => [$params['login'], PDO::PARAM_STR],
+            ':first_name'    => [trim($params['first_name']), PDO::PARAM_STR],
+            ':last_name'     => [trim($params['last_name']), PDO::PARAM_STR],
+            ':birth_date'    => [$params['birth_date']?->format('Y-m-d'), $params['birth_date'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':street'        => [$params['street'] !== null ? trim($params['street']) : null, $params['street'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':city'          => [$params['city'] !== null ? trim($params['city']) : null, $params['city'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':postal_code'   => [$params['postal_code'] !== null ? trim($params['postal_code']) : null, $params['postal_code'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':phone_number'  => [$params['phone_number'] !== null ? trim($params['phone_number']) : null, $params['phone_number'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
+            ':email'         => [trim($params['email']), PDO::PARAM_STR],
+            ':password_hash' => [$params['password_hash'], PDO::PARAM_STR],
+            ':is_email'      => [$params['is_email'], PDO::PARAM_BOOL],
+            ':is_admin'      => [$params['is_admin'], PDO::PARAM_BOOL],
+            ':is_tournament' => [$params['is_tournament'], PDO::PARAM_BOOL],
         ]);
     }
 
@@ -208,7 +238,7 @@ final class AccountGateway extends Gateway
      */
     public function validate(int $id): bool
     {
-        $query = "UPDATE User
+        $query = "UPDATE Account
                 SET status = 'valid',
                     role = 'Utilisateur'
                 WHERE id = :id
@@ -225,11 +255,10 @@ final class AccountGateway extends Gateway
      *
      * @return bool If the query is executed, we return `true`, else we return `false`.
      */
-    public function deletePending(int $id): bool
+    public function deleteAccount(int $id): bool
     {
-        $query = "DELETE FROM User
-                WHERE id = :id
-                    AND status = 'pending'";
+        $query = "DELETE FROM Account
+                WHERE id = :id";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
@@ -252,6 +281,64 @@ final class AccountGateway extends Gateway
         $results = $this->co->getResults();
 
         return (bool) ($results[0]['is_admin'] ?? false);
+    }
+
+
+    /**
+     * Convert a database row into a Account object.
+     *
+     * @param array $row A row returned by the database.
+     *
+     * @return Account The account built from the row.
+     */
+    public function toAccount(array $row): Account
+    {
+        return new Account(
+            /*(int) $row['id'],
+            $row['firstName'],
+            $row['lastName'],
+            $row['birthDate'],
+            $row['birthCountry'],
+            $row['birthCity'],
+            $row['nationality'],
+            $row['country'],
+            $row['city'],
+            $row['address'],
+            (int) $row['postalCode'],
+            $row['phoneNumber'],
+            $row['mail'],
+            (bool) $row['handicap'],
+            $row['gender'],
+            $row['login'],
+            $row['passwordHash'],
+            (bool) $row['isReceivingMail'],
+            $row['role'],
+            $row['status']*/
+            (int) $row['id'],
+            $row['firstName'],
+            $row['lastName'],
+            $row['birthDate'],
+            $row['birthCity'],
+            $row['nationality'],
+            $row['country'],
+            $row['city'],
+            $row['address'],
+            (string) $row['postalCode'],
+            $row['phoneNumber'],
+            $row['mail'],
+            $row['login']
+            
+        );
+    }
+
+    public function createAccount(string $login, string $passwordHash, string $email): bool
+    {
+        $query = "INSERT INTO account (login, password_hash, email) VALUES (:login, :password_hash, :email)";
+        return $this->co->executeQuery($query, [
+            ':login' => [$login, PDO::PARAM_STR],
+            ':password_hash' => [$passwordHash, PDO::PARAM_STR],
+            ':email' => [$email, PDO::PARAM_STR],
+        ]);
     }
 }
 

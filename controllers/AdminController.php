@@ -9,10 +9,13 @@ use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
 use models\dal\database\clubElement\Room;
-
+use PDOException;
+use Exception;
 
 final class AdminController
 {
+    private Admin $modelAdmin = new Admin();
+
     public static function getActions(): array
     {
         return [
@@ -54,7 +57,7 @@ final class AdminController
 
     public function __construct()
     {
-        global $action, $errors;
+        global $action, $errors, $con;
 
         $errors = $errors ?? [];
 
@@ -164,11 +167,11 @@ final class AdminController
 
     private function viewMembers()
     {
-        global $twig;
+        global $twig, $con;
 
         $this->requireAdmin();
 
-        $gateway = new AccountGateway();
+        $gateway = new AccountGateway($con);
 
         $users = $gateway->findAll();
 
@@ -204,9 +207,9 @@ final class AdminController
 
     private function viewInventory()
     {
-        global $twig, $basePath;
+        global $twig, $basePath, $con;
 
-        $gateway = new InventoryGateway();
+        $gateway = new InventoryGateway($con);
 
         $inventory = $gateway->findAllItems();
 
@@ -232,14 +235,15 @@ final class AdminController
 
     private function deleteRoom()
     {
-        $gateway = new RoomGateway();
+        global $con;
+        $gateway = new RoomGateway($con);
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
         if ($id !== null && $id !== false) {
             try {
                 $deleted = $gateway->delete($id);
-            } catch (\PDOException $e) {
+            } catch (PDOException $e) {
                 // Contrainte de clé étrangère : tables ou réservations encore rattachées
                 $deleted = false;
             }
@@ -262,7 +266,8 @@ final class AdminController
 
     private function createInventoryItem()
     {
-        $gateway = new InventoryGateway();
+        global $con;
+        $gateway = new InventoryGateway($con);
 
         $name = $_POST['name'] ?? null;
         $category = $_POST['category'] ?? null;
@@ -276,7 +281,8 @@ final class AdminController
 
     private function updateInventoryItem()
     {
-        $gateway = new InventoryGateway();
+        global $con;
+        $gateway = new InventoryGateway($con);
 
         $id = $_POST['stock_id'] ?? null;
         $name = $_POST['name'] ?? null;
@@ -291,7 +297,8 @@ final class AdminController
 
     private function deleteInventoryItem()
     {
-        $gateway = new InventoryGateway();
+        global $con;
+        $gateway = new InventoryGateway($con);
 
         $id = $_GET['id'] ?? null;
 
@@ -318,9 +325,10 @@ final class AdminController
 
     private function updateMembershipStatus() // ATTENTION : Gère seulement les validation, manque les refus et mise en attente
     {
+        global $con;
         $this->requireAdmin();
 
-        $gateway = new AccountGateway();
+        $gateway = new AccountGateway($con);
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
@@ -335,19 +343,43 @@ final class AdminController
     {
     }
 
-    private function deleteUserAccount()
+    private function deleteUserAccount(int $id)
     {
-        $this->requireAdmin();
+        try
+        {
+            
+            if(!$this->requireAdmin())
+            {
+                throw new Exception("403 Forbidden access");
+            }
 
-        $gateway = new AccountGateway();
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-        if ($id !== null && $id !== false) {
-            $gateway->deletePending($id);
+            $this->viewMembers();
         }
+        catch(PDOException $e)
+        {
+            $this->viewErrorPage();
+        }
+        catch(Exception $e)
+        {
+            $this->viewErrorPage();
+        }
+    }
 
-        $this->viewMembers();
+    private function viewErrorPage()
+    {
+        global $dVueErreur, $views;
+        require(__DIR__.$views["error"]);
+    }
+
+    private function requireAdmin() : bool
+    {
+        if (!isset($_SESSION['user'])) 
+        {
+            $this->viewErrorPage();
+        }
+        return $_SESSION['user']->isAdmin();
+
     }
 }
 
