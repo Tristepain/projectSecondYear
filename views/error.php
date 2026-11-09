@@ -1,3 +1,7 @@
+<?php
+$errors = $errors ?? [];
+$homeUrl = ($GLOBALS['basePath'] ?? '') . '/';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -149,7 +153,7 @@
 
   <!-- ERROR -->
   <main class="flex min-h-screen flex-col items-center justify-center px-6 py-14 text-center">
-    <a href="room-view.html" class="mb-14 flex items-center gap-2">
+    <a href="<?= htmlspecialchars($homeUrl) ?>" class="mb-14 flex items-center gap-2">
       <svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true">
         <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
         <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
@@ -157,12 +161,12 @@
       <span class="font-display text-xl text-felt">Compagnon Billard</span>
     </a>
     <p class="font-display text-8xl font-semibold leading-none text-felt sm:text-9xl"><?= http_response_code() ?></p>
-    <h1 class="mt-6 page-title"><?php foreach( $errors as $message ){ echo "<p>$message</p>"; } ?></h1>
+    <h1 class="mt-6 page-title"><?php foreach( $errors as $message ){ echo '<span class="block">' . htmlspecialchars($message) . '</span>'; } ?></h1>
 
 
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <button id="back-button" type="button" class="btn-secondary">Page précédente</button>
-      <a href="room-view.html" class="btn-primary">Retour à l'accueil</a>
+      <a href="<?= htmlspecialchars($homeUrl) ?>" class="btn-primary">Retour à l'accueil</a>
     </div>
   </main>
 
@@ -178,7 +182,7 @@
       if (window.history.length > 1) {
         window.history.back();
       } else {
-        window.location.href = 'room-view.html';
+        window.location.href = <?= json_encode($homeUrl) ?>;
       }
     }
 

@@ -19,7 +19,7 @@ final class ErrorController
         http_response_code($statusCode);
 
         $errors = [$message];
-        require(__DIR__ . '/../views/error.html');
+        require(__DIR__ . '/../views/error.php');
         exit;
     }
 

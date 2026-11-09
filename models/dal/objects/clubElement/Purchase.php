@@ -45,7 +45,7 @@ class Purchase extends ClubElement
         return $this->price;
     }
 
-    public function getInventoryId(): int
+    public function getinventoryId(): int
     {
         return $this->inventoryId;
     }

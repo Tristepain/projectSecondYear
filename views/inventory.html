@@ -289,46 +289,16 @@
             </tr>
           </thead>
           <tbody id="inventory-rows" class="divide-y divide-line">
-            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Boules de billard américain" data-category="Boules" data-quantity="8" data-minimum="2">
+            {% for item in inventory %}
+            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-id="{{ item.inventory_id }}" data-name="{{ item.name }}" data-category="{{ item.category }}" data-quantity="{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
               <td class="table-cell">
-                <p class="font-medium">Boules de billard américain</p>
-                <p class="text-xs text-ink/45">Boules</p>
+                <p class="font-medium">{{ item.name }}</p>
+                <p class="text-xs text-ink/45">{{ item.category }}</p>
               </td>
-              <td class="table-cell text-ink/60">8</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">45,00 €</td>
+              <td class="table-cell text-ink/60">{{ item.remaining_quantity }}</td>
+              <td class="table-cell whitespace-nowrap text-ink/60">0,00 €</td>
             </tr>
-            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Bleus de queue" data-category="Accessoires" data-quantity="3" data-minimum="5">
-              <td class="table-cell">
-                <p class="font-medium">Bleus de queue</p>
-                <p class="text-xs text-ink/45">Accessoires</p>
-              </td>
-              <td class="table-cell text-ink/60">3</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">0,80 €</td>
-            </tr>
-            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Tapis de billard américain" data-category="Tapis" data-quantity="1" data-minimum="1">
-              <td class="table-cell">
-                <p class="font-medium">Tapis de billard américain</p>
-                <p class="text-xs text-ink/45">Tapis</p>
-              </td>
-              <td class="table-cell text-ink/60">1</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">180,00 €</td>
-            </tr>
-            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Billard américain" data-category="Tables" data-quantity="1" data-minimum="0">
-              <td class="table-cell">
-                <p class="font-medium">Billard américain</p>
-                <p class="text-xs text-ink/45">Tables</p>
-              </td>
-              <td class="table-cell text-ink/60">1</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">2 400,00 €</td>
-            </tr>
-            <tr tabindex="0" class="cursor-pointer transition-colors hover:bg-paper" data-name="Queues de billard" data-category="Accessoires" data-quantity="14" data-minimum="4">
-              <td class="table-cell">
-                <p class="font-medium">Queues de billard</p>
-                <p class="text-xs text-ink/45">Accessoires</p>
-              </td>
-              <td class="table-cell text-ink/60">14</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">38,00 €</td>
-            </tr>
+            {% endfor %}
           </tbody>
         </table>
       </section>
@@ -336,14 +306,23 @@
       <!-- INVENTORY FORM (add / edit) -->
       <section class="card p-6 xl:sticky xl:top-6">
         <h2 id="item-form-title" class="card-title">Ajouter du matériel</h2>
-        <form id="item-form" class="mt-5 space-y-4">
+        <form id="item-form"
+              class="mt-5 space-y-4"
+              method="POST"
+              action="{{ basePath }}/admin/create-inventory-item"
+              data-add-action="{{ basePath }}/admin/create-inventory-item"
+              data-edit-action="{{ basePath }}/admin/update-inventory-item"
+              data-delete-action="{{ basePath }}/admin/delete-inventory-item">
+          <!-- Only sent in edit mode (disabled otherwise) -->
+          <input id="item-id" type="hidden" name="inventory_id" disabled>
+
           <div>
             <label for="item-name" class="form-label">Nom de l'article</label>
-            <input id="item-name" type="text" placeholder="Ex. Craies bleues" required class="form-input">
+            <input id="item-name" type="text" name="name" placeholder="Ex. Craies bleues" required class="form-input">
           </div>
           <div>
             <label for="item-category" class="form-label">Catégorie</label>
-            <select id="item-category" class="form-input">
+            <select id="item-category" name="category" class="form-input" required>
               <option>Boules</option>
               <option>Accessoires</option>
               <option>Tapis</option>
@@ -353,22 +332,22 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="item-quantity" class="form-label">Quantité</label>
-              <input id="item-quantity" type="number" min="1" value="1" required class="form-input">
+              <input id="item-quantity" type="number" name="remaining_quantity" min="1" value="1" required class="form-input">
             </div>
             <div>
               <label for="item-minimum" class="form-label">Seuil minimum</label>
-              <input id="item-minimum" type="number" min="0" value="0" class="form-input">
+              <input id="item-minimum" type="number" name="minimum_quantity" min="0" value="0" class="form-input">
             </div>
           </div>
           <fieldset id="purchase-fields" class="grid grid-cols-2 gap-3">
             <legend class="sr-only">Achat</legend>
             <div>
               <label for="item-price" class="form-label">Prix d'achat (€)</label>
-              <input id="item-price" type="number" min="0" step="0.01" placeholder="0,00" required class="form-input">
+              <input id="item-price" type="number" name="price" min="0" step="0.01" placeholder="0,00" required class="form-input">
             </div>
             <div>
               <label for="item-purchase-date" class="form-label">Date d'achat</label>
-              <input id="item-purchase-date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
+              <input id="item-purchase-date" type="text" name="purchase_date" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
             </div>
           </fieldset>
           <div class="flex gap-3">
@@ -383,11 +362,16 @@
 
   <!-- INVENTORY FORM SCRIPT -->
   <script>
+    /**
+     * Per-mode settings of the shared add / edit form.
+     * `actionAttribute` is the data-* attribute of the form holding the target URL.
+     */
     const FORM_MODES = {
-      add: { title: 'Ajouter du matériel', submitLabel: "Ajouter l'article", minQuantity: 1 },
-      edit: { title: 'Modifier le matériel', submitLabel: 'Enregistrer', minQuantity: 0 }
+      add: { title: 'Ajouter du matériel', submitLabel: "Ajouter l'article", minQuantity: 1, actionAttribute: 'addAction' },
+      edit: { title: 'Modifier le matériel', submitLabel: 'Enregistrer', minQuantity: 0, actionAttribute: 'editAction' }
     };
     const itemForm = document.getElementById('item-form');
+    const itemIdInput = document.getElementById('item-id');
     const purchaseFields = document.getElementById('purchase-fields');
     const cancelButton = document.getElementById('item-cancel');
     const deleteButton = document.getElementById('item-delete');
@@ -400,12 +384,17 @@
      *
      * @param {"add"|"edit"} mode - Form mode to apply.
      * @returns {void}
-     * Purchase fields only make sense for a new item (they create a PURCHASE),
-     * so they are hidden and disabled while an existing item is edited.
+     * Updates the target URL, the labels and the fields that apply to the mode:
+     * - purchase fields only make sense for a new item (they create a PURCHASE),
+     *   so they are hidden and disabled while an existing item is edited;
+     * - the hidden id is only sent when an existing item is edited.
      */
     function setFormMode(mode) {
-      const { title, submitLabel, minQuantity } = FORM_MODES[mode];
+      const { title, submitLabel, minQuantity, actionAttribute } = FORM_MODES[mode];
       const isEditing = mode === 'edit';
+
+      itemForm.action = itemForm.dataset[actionAttribute];
+      itemIdInput.disabled = !isEditing;
 
       document.getElementById('item-form-title').textContent = title;
       document.getElementById('item-submit').textContent = submitLabel;
@@ -435,9 +424,10 @@
      * @returns {void}
      */
     function editItem(row) {
-      const { name, category, quantity, minimum } = row.dataset;
+      const { id, name, category, quantity, minimum } = row.dataset;
 
       setFormMode('edit');
+      itemIdInput.value = id;
       document.getElementById('item-name').value = name;
       document.getElementById('item-category').value = category;
       quantityInput.value = quantity;
@@ -453,6 +443,7 @@
      */
     function resetForm() {
       itemForm.reset();
+      itemIdInput.value = '';
       setFormMode('add');
       highlightRow(null);
     }
@@ -461,6 +452,7 @@
      * Deletes the item being edited, after confirmation.
      *
      * @returns {void}
+     * The deletion is done by the server, which sends back the updated inventory.
      */
     function deleteItem() {
       if (!editedRow) {
@@ -469,8 +461,7 @@
       if (!window.confirm(`Supprimer « ${editedRow.dataset.name} » de l'inventaire ?`)) {
         return;
       }
-      editedRow.remove();
-      resetForm();
+      window.location.href = `${itemForm.dataset.deleteAction}?id=${encodeURIComponent(editedRow.dataset.id)}`;
     }
 
     inventoryRows.addEventListener('click', event => {

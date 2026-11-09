@@ -43,20 +43,20 @@ class FrontController
             ErrorController::render(500, "Internal server error");
         }
 
-        /* EXPLANATION: role
+        /*
             Defined by the route   => a role is requested
             Otherwise, from session => the user is already logged in
             Otherwise, 'visitor'   => the user is not logged in
         */
         $role = isset($res['role']) ? $res['role'] : ( isset($_SESSION['role']) ? $_SESSION['role'] : 'visitor' );
 
-        /* EXPLANATION: action
+        /*
             Taken from the URL first, then from the route target.
             NULL means the default action of the controller.
         */
         $action = isset($this->match['params']['action']) ?  $this->match['params']['action'] : ( isset($res['action']) ? $res['action'] : NULL );
 
-        /* EXPLANATION: params
+        /*
             $res['paramsName'] lists the parameter names to read from the route.
             A parameter missing from the URL is set to NULL.
         */
@@ -107,13 +107,7 @@ class FrontController
                 // A logged in account is sent to the default page of its role
                 if (User::isUser()) {
                     $action = NULL;
-
-                    if (Admin::isAdmin()) {
-                        $adminController = new AdminController();
-                    }
-                    else {
-                        $userController = new UserController();
-                    }
+                    $userController = new UserController();
                 }
                 else {
                     $visitorController = new VisitorController();

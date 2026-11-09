@@ -10,8 +10,8 @@ class Schedule extends RoomElement
 {
     private int $id;
     private int $dayOfWeek; // Between 0 and 6
-    private string $openTime; // Written HH:MM:SS
-    private string $closeTime; // Written HH:MM:SS
+    private string $openTime; // Writen HH:MM:SS
+    private string $closeTime; // Writen HH:MM:SS
     private int $roomId;
 
     public function __construct(array $params)

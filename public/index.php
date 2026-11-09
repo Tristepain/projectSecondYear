@@ -9,7 +9,7 @@ $rootPath = dirname(__DIR__);
 
 try {
     if (!is_file($rootPath . '/vendor/autoload.php')) {
-        throw new RuntimeException('Dependencies are missing, run "composer install"');
+        throw new RuntimeException('Dependencies are missing');
     }
 
     require_once($rootPath . '/vendor/autoload.php'); // Composer autoloader (PSR-4)
@@ -22,7 +22,7 @@ try {
     require_once($rootPath . '/config/basePath.php'); // AltoRouter base path configuration
     require_once($rootPath . '/config/routes.php'); // Route definitions
 
-    $loader = new \Twig\Loader\FilesystemLoader([$rootPath . '/views/twig', $rootPath . '/views']);
+    $loader = new \Twig\Loader\FilesystemLoader($rootPath . '/views');
 
     $twig = new \Twig\Environment($loader, ['cache' => false]);
     $twig->addGlobal('basePath', $basePath);
@@ -33,7 +33,7 @@ try {
     http_response_code(500);
     error_log(sprintf('%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
     $errors = ["Internal server error"];
-    require($rootPath . '/views/error.html');
+    require($rootPath . '/views/error.php');
     exit;
 }
 

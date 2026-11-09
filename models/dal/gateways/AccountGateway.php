@@ -202,6 +202,41 @@ final class AccountGateway extends Gateway
     }
 
     /**
+     * Validate a pending membership: the user becomes a valid regular user.
+     * Only users whose status is `pending` are affected.
+     *
+     * @param int $id It is the ID of the user that we want to validate.
+     *
+     * @return bool If the query is executed, we return `true`, else we return `false`.
+     */
+    public function validate(int $id): bool
+    {
+        $query = "UPDATE account
+                SET status = 'valid'
+                WHERE account_id = :id
+                    AND status = 'pending'";
+
+        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+    }
+
+    /**
+     * Delete a pending membership.
+     * An already validated member is never deleted by this method.
+     *
+     * @param int $id It is the ID of the pending user that we want to delete.
+     *
+     * @return bool If the query is executed, we return `true`, else we return `false`.
+     */
+    public function deletePending(int $id): bool
+    {
+        $query = "DELETE FROM account
+                WHERE account_id = :id
+                    AND status = 'pending'";
+
+        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+    }
+
+    /**
      * Find an account with its email address (case insensitive).
      *
      * @param string $email It is the email address of the account that we are looking for.
@@ -216,32 +251,6 @@ final class AccountGateway extends Gateway
         $this->co->executeQuery($query, [':email' => [trim($email), PDO::PARAM_STR]]);
 
         return $this->co->getResults();
-    }
-
-    /**
-     * Delete an account whose membership is still pending.
-     * An account with an adhesion in any other state is never deleted by this method.
-     *
-     * @param int $id It is the ID of the pending account that we want to delete.
-     *
-     * @return bool If the query is executed, we return `true`, else we return `false`.
-     */
-    public function deletePending(int $id): bool
-    {
-        $query = "DELETE FROM account
-                WHERE account_id = :id
-                    AND EXISTS (
-                        SELECT 1 FROM adhesion
-                        WHERE adhesion.account_id = account.account_id
-                            AND adhesion.state = 'pending'
-                    )
-                    AND NOT EXISTS (
-                        SELECT 1 FROM adhesion
-                        WHERE adhesion.account_id = account.account_id
-                            AND adhesion.state <> 'pending'
-                    )";
-
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**

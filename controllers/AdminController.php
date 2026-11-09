@@ -6,7 +6,6 @@ namespace controllers;
 
 use models\role\Admin;
 use models\dal\gateways\AccountGateway;
-use models\dal\gateways\AdhesionGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
 use models\dal\objects\clubElement\Room;
@@ -149,36 +148,18 @@ final class AdminController
         }
     }
 
-    // Access
-
-    /**
-     * Stop the action with a 403 error if the logged in account isn't an admin.
-     */
-    private function requireAdmin(): void
-    {
-        if (!Admin::isAdmin()) {
-            ErrorController::render(403, "You don't have permission to access this page");
-        }
-    }
-
     // Navigation
 
     private function viewMembers()
     {
         global $twig;
 
-        $this->requireAdmin();
+        $gateway = new AccountGateway();
 
-        $accountGateway = new AccountGateway();
-        $adhesionGateway = new AdhesionGateway();
+        $users = $gateway->findAll();
 
-        $users = $accountGateway->findAll();
-        $pendingIds = $adhesionGateway->findAccountIdsByState('pending');
-
-        $isPending = fn(array $u) => in_array((int) $u['account_id'], $pendingIds, true);
-
-        $newAdherents = array_values(array_filter($users, $isPending));
-        $adherents    = array_values(array_filter($users, fn($u) => !$isPending($u)));
+        $newAdherents = array_values(array_filter($users, fn($u) => $u['status'] === 'pending'));
+        $adherents    = array_values(array_filter($users, fn($u) => $u['status'] !== 'pending'));
 
         echo $twig->render('members.html', [
             "newAdherents" => $newAdherents,
@@ -198,7 +179,7 @@ final class AdminController
             new Room(['id' => 1, 'name' => 'Salle Principale', 'street' => '12 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1]),
             new Room(['id' => 2, 'name' => 'Salle Annexe', 'street' => '14 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1])
         ];
-        echo $twig->render('room.html', [
+        echo $twig->render('room-view.html', [
             "rooms" => $rooms
         ]);
     }
@@ -378,9 +359,7 @@ final class AdminController
 
     private function updateMembershipStatus() // WARNING: only handles validation, rejection and putting on hold are missing
     {
-        $this->requireAdmin();
-
-        $gateway = new AdhesionGateway();
+        $gateway = new AccountGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
@@ -397,8 +376,6 @@ final class AdminController
 
     private function deleteUserAccount()
     {
-        $this->requireAdmin();
-
         $gateway = new AccountGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);

@@ -13,6 +13,16 @@ La fonctionnalité principale de l'application est la **gestion des salles et la
 
 ---
 
+## 🔗 Liens utiles
+
+| Ressource | Lien |
+|-----------|------|
+| 🌐 **Application web** | [Accéder à l'application](https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-compagnon-billard/compagnon-billard-web/) |
+| 📜 **Logs de l'application** | [Consulter les logs](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard/pods/compagnon-billard-web-f79f6774-z5ssw/logs) |
+| 📚 **Wiki** | [Consulter le wiki](https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web/-/wikis) |
+
+---
+
 ## 🎯 Objectifs de l'application web
 
 L'application web a pour objectifs de fournir aux membres du bureau une interface permettant de :
@@ -83,6 +93,8 @@ Les principales fonctionnalités prévues pour l'application web sont :
 - Gestion des notifications
 - Information des utilisateurs concernant les événements, réservations ou problèmes
 
+---
+
 ## 📁 Organisation du projet
 
 Ce dépôt contient le code source de l'**application web Compagnon Billard**.
@@ -101,24 +113,85 @@ L'organisation du projet a pour objectif de séparer les différents éléments 
 
 ### Prérequis
 
-Avant de lancer l'application, il est nécessaire d'installer les outils et dépendances nécessaires au fonctionnement du projet.
+- **PHP 8.1** ou plus (PHP 8.5 est utilisé dans l'image Docker) avec l'extension **pdo_pgsql**
+- **Composer 2**
+- **PostgreSQL**
 
 ### Installation
 
-Cloner le dépôt puis installer les dépendances du projet :
+Cloner le dépôt puis installer les dépendances du projet (Twig, AltoRouter et l'autoloader PSR-4 sont installés dans `vendor/`) :
 
 ```bash
-git clone <URL_DU_DEPOT>
-cd <DOSSIER_DU_PROJET>
+git clone git@codefirst.iut.uca.fr:IUT_INF63/projets-etudiants/compagnon_billard/application-web.git
+cd application-web
+composer install
 ```
+
+Après l'ajout ou le déplacement d'une classe, régénérer l'autoloader avec `composer dump-autoload`.
+
+### Configuration
+
+Créer un fichier `.env` à la racine du projet :
+
+```ini
+BASE_PATH=/compagnon-billard
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=compagnon_billard
+DB_USER=<UTILISATEUR>
+DB_PASSWORD=<MOT_DE_PASSE>
+```
+
+La variable optionnelle `BASE_PATH` définit le préfixe d'URL lorsque l'application n'est pas servie à la racine du domaine.
+
+### Base de données
+
+Créer la base puis exécuter le script du schéma :
+
+```bash
+createdb -U <UTILISATEUR> compagnon_billard
+psql -U <UTILISATEUR> -d compagnon_billard -f schema.sql
+```
+
+L'inscription n'étant pas encore disponible, le premier compte administrateur se crée à la main. Générer le hash du mot de passe :
+
+```bash
+php -r "echo password_hash('<MOT_DE_PASSE>', PASSWORD_DEFAULT), PHP_EOL;"
+```
+
+Puis l'insérer en base :
+
+```sql
+INSERT INTO account (first_name, last_name, email, password_hash, is_admin, status)
+VALUES ('<PRENOM>', '<NOM>', '<EMAIL>', '<HASH>', TRUE, 'valid');
+```
+
+### Lancement
+
+Seul le dossier `public/` doit être servi :
+
+```bash
+php -S localhost:8000 -t public
+```
+
+L'application est alors accessible sur [http://localhost:8000](http://localhost:8000).
+
+### Lancement avec Docker
+
+```bash
+docker build -t compagnon-billard .
+docker run --rm -p 8080:80 --env-file .env compagnon-billard
+```
+
+L'application est alors accessible sur [http://localhost:8080](http://localhost:8080).
 
 ---
 
- ## 👥 Équipe
+## 👥 Équipe
 
- Le projet est réalisé par :
+Le projet est réalisé par :
 
- - Alexis PAVION
+- Alexis PAVION
 - Anis YOUNES
 - Axel DE GOUYON
 - Clément RICHARD
@@ -129,6 +202,6 @@ cd <DOSSIER_DU_PROJET>
 
 ---
 
- ## 🤝 Client
+## 🤝 Client
 
- Le client du projet est **Laurent PROVOT** et représente **Billiard Club 63**.
+Le client du projet est **Laurent PROVOT** et représente **Billiard Club 63**.

@@ -10,9 +10,24 @@ use DateTimeImmutable;
 
 abstract class Event extends Data
 {
-    abstract public function getStartDate(): DateTimeImmutable;
+    private DateTimeImmutable $startDate;
+    private int $duration;
+    private string $name;
 
-    abstract public function getDuration(): int;
+    public function getStartDate(): DateTimeImmutable
+    {
+        return $this->startDate;
+    }
+
+    public function getDuration(): int
+    {
+        return $this->duration;
+    }
+
+    public function getTitre(): string
+    {
+        return $this->name;
+    }
 }
 
 ?>

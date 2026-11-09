@@ -473,6 +473,7 @@
   </div>
 
   <!-- ROOM EDITOR SCRIPT -->
+  {# JSDoc types such as {{x: number}} are not Twig #}{% verbatim %}
   <script>
     const TABLE_WIDTH = 64;
     const TABLE_HEIGHT = 36;
@@ -991,6 +992,7 @@
     renderStep();
     renderEmptyListIfNeeded();
   </script>
+  {% endverbatim %}
 
   <!-- ROOM DELETE SCRIPT -->
   <script>

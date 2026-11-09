@@ -54,41 +54,6 @@ final class AdhesionGateway extends Gateway
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
-
-    /**
-     * Find the IDs of the accounts having an adhesion in the given state.
-     *
-     * @param string $state It is the adhesion state that we are looking for (e.g. `pending`).
-     *
-     * @return int[] We return the found account IDs, otherwise an empty array.
-     */
-    public function findAccountIdsByState(string $state): array
-    {
-        $query = "SELECT DISTINCT account_id FROM adhesion
-            WHERE state = :state";
-
-        $this->co->executeQuery($query, [':state' => [$state, PDO::PARAM_STR]]);
-
-        return array_map(fn(array $row) => (int) $row['account_id'], $this->co->getResults());
-    }
-
-    /**
-     * Validate the pending adhesions of an account.
-     * Only adhesions whose state is `pending` are affected.
-     *
-     * @param int $accountId It is the ID of the account that we want to validate.
-     *
-     * @return bool If the query is executed, we return `true`, else we return `false`.
-     */
-    public function validate(int $accountId): bool
-    {
-        $query = "UPDATE adhesion
-                SET state = 'valid'
-                WHERE account_id = :accountId
-                    AND state = 'pending'";
-
-        return $this->co->executeQuery($query, [':accountId' => [$accountId, PDO::PARAM_INT]]);
-    }
 }
 
 ?>
