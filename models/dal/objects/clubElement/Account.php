@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database\clubElement;
+namespace models\dal\objects;
+
+use models\dal\objects\ClubElement;
 
 use DateTimeImmutable;
-use models\dal\database\clubElement\ClubElement;
 
 class Account extends ClubElement
 {
@@ -22,40 +23,9 @@ class Account extends ClubElement
     private bool $isEmail;
     private bool $isAdmin;
     private bool $isTournament;
-
-    /*public function __construct(
-        int $id,
-        string $firstName,
-        string $lastName,
-        ?DateTimeImmutable $birthDate,
-        ?string $street,
-        ?string $city,
-        ?string $postalCode,
-        ?string $phoneNumber,
-        string $email,
-        string $passwordHash,
-        bool $isEmail = true,
-        bool $isAdmin = false,
-        bool $isTournament = true
-    ) {
-        $this->id = $id;
-        $this->firstName = $firstName;
-        $this->lastName = $lastName;
-        $this->birthDate = $birthDate;
-        $this->street = $street;
-        $this->city = $city;
-        $this->postalCode = $postalCode;
-        $this->phoneNumber = $phoneNumber;
-        $this->email = $email;
-        $this->passwordHash = $passwordHash;
-        $this->isEmail = $isEmail;
-        $this->isAdmin = $isAdmin;
-        $this->isTournament = $isTournament;
-    }*/
     
-    public function __construct(
-        array $params
-    ) {
+    public function __construct(array $params)
+    {
         $this->id           = $params["id"];
         $this->firstName    = $params["firstName"];
         $this->lastName     = $params["lastName"];
@@ -136,3 +106,5 @@ class Account extends ClubElement
         return $this->isTournament;
     }
 }
+
+?>

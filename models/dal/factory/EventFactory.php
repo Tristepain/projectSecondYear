@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace models\dal\factory;
 
 use models\dal\database\event\Reservation;
@@ -9,26 +11,27 @@ use models\dal\database\event\Event;
 
 use ValueError;
 
-class EventFactory implements IFactory{
+class EventFactory implements IFactory
+{
      public static function create(String $type, array $params): Event
      {
         $event= NULL;
-        switch ($type)
-        {
+
+        switch ($type) {
             case ("GeneralAssembly"):
                 $event = new GeneralAssembly($params);
                 break;
+
             case ("Reservation"):
                 $event = new Reservation($params);
                 break;
+
             default:
-                throw new ValueError("EventFactory : Mauvais type");
+                throw new ValueError("EventFactory: wrong type");
         }
+
         return $event;
-
      }
-    
 }
-
 
 ?>

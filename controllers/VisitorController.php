@@ -6,7 +6,6 @@ namespace controllers;
 
 use models\role\Visitor;
 
-
 final class VisitorController
 {
     public static function getActions(): array
@@ -26,7 +25,6 @@ final class VisitorController
     {
         return 'view-login-page';
     }
-
 
     public function __construct()
     {

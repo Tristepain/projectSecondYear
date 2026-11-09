@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database\roomElement;
+namespace models\dal\objects;
 
-use models\dal\database\roomElement\RoomElement;
+use models\dal\objects\RoomElement;
 
 class Schedule extends RoomElement
 {
@@ -14,23 +14,8 @@ class Schedule extends RoomElement
     private string $closeTime; // Writen HH:MM:SS
     private int $roomId;
 
-    /*public function __construct(
-        int $id,
-        int $dayOfWeek,
-        string $openTime,
-        string $closeTime,
-        int $roomId
-    ) {
-        $this->id = $id;
-        $this->dayOfWeek = $dayOfWeek;
-        $this->openTime = $openTime;
-        $this->closeTime = $closeTime;
-        $this->roomId = $roomId;
-    }*/
-
-    public function __construct(
-        array $params
-    ) {
+    public function __construct(array $params)
+    {
         $this->id           = $params["id"];
         $this->dayOfWeek    = $params["dayOfWeek"];
         $this->openTime     = $params["openTime"];
@@ -63,3 +48,5 @@ class Schedule extends RoomElement
         return $this->roomId;
     }
 }
+
+?>

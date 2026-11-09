@@ -1,7 +1,5 @@
 <?php
 
-
-
 /*
 MIT License
 
@@ -311,6 +309,4 @@ class AltoRouter
     }
 }
 
-
 ?>
-

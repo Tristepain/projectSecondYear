@@ -5,7 +5,6 @@ namespace controllers;
 use controllers\AdminController;
 use controllers\UserController;
 use controllers\VisitorController;
-
 use models\role\Admin;
 use models\role\User;
 use models\role\Visitor;
@@ -22,7 +21,6 @@ class FrontController
         $actionAdmin = AdminController::getActions();
         $actionUser = UserController::getActions();
         $actionVisitor = VisitorController::getActions();
-
 
         session_start();
         
@@ -44,8 +42,7 @@ class FrontController
         // - définir l'action demandé
         // - définir les données à passer en paramètre de la méthode/action
         // - détecter si la route matché correspond à une détection d'erreur
-        
-        
+
         if(isset($res['error'])) {
             http_response_code(500);
             error_log($res['error']);
@@ -86,7 +83,6 @@ class FrontController
                 $params[$i] = isset($this->match['params'][$i]) ? $this->match['params'][$i] : NULL ;
             }
         }
-
 
         /* EXPLICATION : params
 

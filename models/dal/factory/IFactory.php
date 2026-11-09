@@ -6,12 +6,9 @@ namespace models\dal\factory;
 
 use models\dal\database\Data;
 
-interface IFactory{
+interface IFactory
+{
     public static function create(String $type, array $params): Data;
-
 }
-
-
-
 
 ?>

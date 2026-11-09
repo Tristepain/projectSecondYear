@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace models\dal\objects;
+
+use models\dal\objects\Data;
+
+abstract class RoomElement extends Data
+{
+    private int $roomId;
+
+    public function getRoomId(): int
+    {
+        return $this->roomId;
+    }
+}
+
+?>

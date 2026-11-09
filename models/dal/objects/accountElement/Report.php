@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database\accountElement;
+namespace models\dal\objects;
 
-use models\dal\database\accountElement\AccountElement;
+use models\dal\objects\AccountElement;
+
 use DateTimeImmutable;
+
 class Report extends AccountElement
 {
     private int $id;
@@ -15,25 +17,8 @@ class Report extends AccountElement
     private int $poolTableId;
     private int $accountId;
 
-    /*public function __construct(
-        int $id,
-        ?string $description,
-        DateTimeImmutable $reportDate,
-        string $state,
-        int $poolTableId,
-        int $accountId
-    ) {
-        $this->id = $id;
-        $this->description = $description;
-        $this->reportDate = $reportDate;
-        $this->state = $state;
-        $this->poolTableId = $poolTableId;
-        $this->accountId = $accountId;
-    }*/
-
-    public function __construct(
-        array $params
-    ) {
+    public function __construct(array $params)
+    {
         $this->id           = $params["id"];
         $this->description  = $params["description"];
         $this->reportDate   = $params["reportDate"];
@@ -72,3 +57,5 @@ class Report extends AccountElement
         return $this->accountId;
     }
 }
+
+?>

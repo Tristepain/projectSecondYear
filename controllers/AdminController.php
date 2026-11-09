@@ -8,8 +8,7 @@ use models\role\Admin;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\database\clubElement\Room;
-
+use models\dal\objects\Room;
 
 final class AdminController
 {
@@ -50,7 +49,6 @@ final class AdminController
     {
         return 'view-members';
     }
-
 
     public function __construct()
     {

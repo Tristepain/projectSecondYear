@@ -7,7 +7,6 @@ namespace controllers;
 use models\role\Admin;
 use models\role\User;
 
-
 final class UserController
 {
     public static function getActions(): array
@@ -47,7 +46,6 @@ final class UserController
     {
         return 'view-room';
     }
-
 
     public function __construct()
     {

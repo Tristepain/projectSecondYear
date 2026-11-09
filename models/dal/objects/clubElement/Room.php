@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database\clubElement;
+namespace models\dal\objects;
 
-use models\dal\database\clubElement\ClubElement;
+use models\dal\objects\ClubElement;
 
 class Room extends ClubElement
 {
@@ -14,26 +14,9 @@ class Room extends ClubElement
     private string $city;
     private string $postalCode;
     private int $clubId;
-
-    /*public function __construct(
-        int $id,
-        string $name,
-        string $street,
-        string $city,
-        string $postalCode,
-        int $clubId
-    ) {
-        $this->id = $id;
-        $this->name = $name;
-        $this->street = $street;
-        $this->city = $city;
-        $this->postalCode = $postalCode;
-        $this->clubId = $clubId;
-    }*/
     
-    public function __construct(
-        array $params
-    ) {
+    public function __construct(array $params)
+    {
         $this->id           = $params["id"];
         $this->name         = $params["name"];
         $this->street       = $params["street"];
@@ -72,3 +55,5 @@ class Room extends ClubElement
         return $this->clubId;
     }
 }
+
+?>

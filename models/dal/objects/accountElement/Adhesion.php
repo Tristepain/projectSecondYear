@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database\accountElement;
+namespace models\dal\objects;
 
-use models\dal\database\accountElement\AccountElement;
+use models\dal\objects\AccountElement;
+
 use DateTimeImmutable;
 
 class Adhesion extends AccountElement
@@ -16,25 +17,8 @@ class Adhesion extends AccountElement
     private ?string $adhesionFileName;
     private string $state;
 
-    /*public function __construct(
-        int $clubId,
-        int $accountId,
-        DateTimeImmutable $adhesionDate,
-        ?string $adhesionForm,
-        ?string $adhesionFileName,
-        string $state = 'pending'
-    ) {
-        $this->clubId = $clubId;
-        $this->accountId = $accountId;
-        $this->adhesionDate = $adhesionDate;
-        $this->adhesionForm = $adhesionForm;
-        $this->adhesionFileName = $adhesionFileName;
-        $this->state = $state;
-    }*/
-
-    public function __construct(
-        array $params
-    ) {
+    public function __construct(array $params)
+    {
         $this->clubId           = $params["clubId"];
         $this->accountId        = $params["accountId"];
         $this->adhesionDate     = $params["adhesionDate"];
@@ -73,3 +57,5 @@ class Adhesion extends AccountElement
         return $this->state;
     }
 }
+
+?>

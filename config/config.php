@@ -42,5 +42,4 @@ $dbName = getEnvValue('DB_NAME');
 $dbUser = getEnvValue('DB_USER');
 $dbPassword = getEnvValue('DB_PASSWORD');
 
-
 ?>

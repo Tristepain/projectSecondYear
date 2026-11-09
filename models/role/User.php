@@ -27,7 +27,6 @@ final class User
 
         header('Location: index.php');
         exit;
-
     }
 
     public function createNotification(string $description, DateTimeImmutable $date, int $accountId): int
