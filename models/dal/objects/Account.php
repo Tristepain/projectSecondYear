@@ -179,6 +179,25 @@ class Account
     {
         $this->isTournament = $isTournament;
     }
+
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'firstName' => $this->firstName,
+            'lastName' => $this->lastName,
+            'birthDate' => $this->birthDate,
+            'street' => $this->street,
+            'city' => $this->city,
+            'postalCode' => $this->postalCode,
+            'phoneNumber' => $this->phoneNumber,
+            'email' => $this->email,
+            'passwordHash' => $this->passwordHash,
+            'isEmail' => $this->isEmail,
+            'isAdmin' => $this->isAdmin,
+            'isTournament' => $this->isTournament,
+        ];
+    }
 }
 
 ?>
