@@ -18,7 +18,7 @@ final class Connection extends PDO
 	public function __construct(string $dsn, string $username, string $password)
 	{
 		parent::__construct($dsn, $username, $password, [
-			PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+			PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 		]);
 	}
@@ -51,7 +51,11 @@ final class Connection extends PDO
 				throw new RuntimeException('The database connection is not configured');
 			}
 
-			self::$instance = new self(...self::$settings);
+			self::$instance = new self(
+				self::$settings[0],
+				self::$settings[1],
+				self::$settings[2]
+			);
 		}
 
 		return self::$instance;

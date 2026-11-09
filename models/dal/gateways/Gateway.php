@@ -10,9 +10,9 @@ abstract class Gateway
 {
     protected Connection $co;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct()
     {
-        $this->co = $connection ?? Connection::getInstance();
+        $this->co = Connection::getInstance();
     }
 
     abstract public function findById(int $id): array;
