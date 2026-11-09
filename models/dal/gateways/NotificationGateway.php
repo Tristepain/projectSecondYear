@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 namespace models\dal\gateways;
-
+use DateTimeImmutable;
+use PDO;
 final class NotificationGateway extends Gateway
 {
     /**

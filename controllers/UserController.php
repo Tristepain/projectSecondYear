@@ -6,7 +6,9 @@ namespace controllers;
 
 use models\role\Admin;
 use models\role\User;
-
+use config\Validation;
+use PDOException;
+use Exception;
 final class UserController
 {
     private User $modelUser = new User();
@@ -161,6 +163,7 @@ final class UserController
 
     private function viewProfile()
     {
+        global $views;
         if (!isset($_SESSION['user'])) 
         {
             require(__DIR__.$views["login"]);
@@ -213,11 +216,15 @@ final class UserController
     // Account
     private function updateMyAccount()
     {
-        if(Validation::val_form_signUp($_REQUEST["login"],$_REQUEST["password"],$_REQUEST["email"],$dVueErreur) == []);
+        global $views, $errors;
+        
         {
             try
             {
-                $result = $this->modelUser->update($_SESSION['user']->getId(), $_REQUEST["login"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
+                $params = Validation::validate_update([$_REQUEST["login"]],$_REQUEST["password"],$_REQUEST["email"],$errors);
+                //$result = $this->modelUser->update([$_SESSION['user']->getId(), $_REQUEST["login"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]]);
+                $result = $this->modelUser->update($params);
+
                 require(__DIR__.$views["profile"]);
             }
             catch(PDOException $e)
@@ -235,6 +242,7 @@ final class UserController
 
     private function deleteMyAccount()
     {
+        global $views;
         if (!isset($_SESSION['user'])) 
         {
             require(__DIR__.$views["login"]);
@@ -244,6 +252,10 @@ final class UserController
             try
             {
                 $result = $this->modelUser->delete($_SESSION['user']->getId());
+                if (!$result)
+                    {
+                        throw new PDOException("La requete en base de donnée a échouée",500);
+                    }
                 require(__DIR__.$views["signup"]);
             }
             catch(PDOException $e)

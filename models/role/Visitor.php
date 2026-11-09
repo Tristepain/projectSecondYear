@@ -58,13 +58,13 @@ final class Visitor
         }
     }
 
-    public function signUp(string $login, string $password, string $email)
+    public function signUp(string $login, string $passwordHash, string $email)
     {
         try
         {
             if(!$this->accountGateway->isAccount($login))
             {
-                $result = $this->accountGateway->createAccount($login, $password, $email);
+                $result = $this->accountGateway->createAccount($login, $passwordHash, $email);
                 
                 if(!$result)
                 {

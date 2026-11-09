@@ -15,7 +15,10 @@ $router = new AltoRouter();
 $front = new FrontController();
 $con = new Connection();
 
-
+$views = ["login" => "views/login.html",
+    "profile" => "views/profile.html",
+    "signup" => "views/signup.html"
+    ];
 $loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/views');
 
 $twig = new \Twig\Environment($loader, ['cache' => False]);

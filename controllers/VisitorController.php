@@ -8,6 +8,7 @@ use models\role\Visitor;
 use config\Validation;
 use PDOException;
 use Exception;
+use ValueError;
 
 final class VisitorController
 {
@@ -18,10 +19,10 @@ final class VisitorController
         return [
             // Navigation
             'view-login',
-            'view-register',
+            'view-signup',
 
             // Authentification
-            'register',
+            'signup',
             'login',
         ];
     }
@@ -33,9 +34,9 @@ final class VisitorController
 
     public function __construct()
     {
-        global $action, $dVueErreur, $con, $view;
+        global $action, $errors, $con, $views;
 
-        $dVueErreur = $dVueErreur ?? [];
+        $errors = $errors ?? [];
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
@@ -49,8 +50,8 @@ final class VisitorController
                     $this->viewLoginPage();
                     break;
 
-                case 'view-register':
-                    $this->viewRegister();
+                case 'view-signup':
+                    $this->viewSignupPage();
                     break;
 
                 // Authentification
@@ -65,13 +66,13 @@ final class VisitorController
                     
                     break;
 
-                case 'register':
-                    $this->register();
+                case 'signup':
+                    $this->signUp();
                     break;
 
                 default:
                     http_response_code(404);
-                    $dVueErreur[] = "The requested action isn't valid.";
+                    $errors[] = "The requested action isn't valid.";
                     viewErrorPage();
                     exit;
             }
@@ -79,7 +80,7 @@ final class VisitorController
         } catch (Exception $e) {
             http_response_code(500);
             error_log($e->getMessage());
-            $dVueErreur[] = "Internal server error.";
+            $errors[] = "Internal server error.";
             viewErrorPage();
             exit;
         }
@@ -89,35 +90,38 @@ final class VisitorController
 
     private function viewLobbyPage()
     {
+        global $views;
         require(__DIR__.$views["room-view"]);
     }
 
     private function viewErrorPage()
     {
-        global $dVueErreur;
+        global $errors,$views;
         require(__DIR__.$views["error"]);
     }
 
     private function viewLoginPage()
     {
+        global $views;
         require(__DIR__.$views["login"]);
     }
 
     private function viewSignupPage()
     {
+        global $views;
         require(__DIR__.$views["signup"]);
     }
 
     // Authentification
     private function login()
     {
+        global $errors;
         try{
-            $this->viewLoginPage();
 
-            $dVueErreur[]=Validation::val_form_login($_REQUEST["login"],$_REQUEST["password"],$dVueErreur);
+            $errors[]=Validation::val_form_login($_REQUEST["login"],$_REQUEST["password"],$errors);
 
-            if(count($dVueErreur) > 0)
-                    throw new Exception($dVueErreur);
+            if(count($errors) > 0)
+                    $this->viewErrorPage();
         
             $this->modelVisitor->login($_REQUEST["login"], Validation::hash_password($_REQUEST["password"]));
 
@@ -139,11 +143,12 @@ final class VisitorController
 
     private function signUp()
     {
+        global $errors;
         try
         {
-            if(Validation::validate_signUp($login, $password, $email) == [])
+            if(Validation::val_form_signUp($_REQUEST["login"], $_REQUEST["password"], $_REQUEST["email"], $errors) == [])
             {
-                $this->modelVisitor->signUp($login, Validation::hash_password($password), $email);
+                $this->modelVisitor->signUp($_REQUEST["login"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
                 $this->viewLoginPage();
             }
         }
