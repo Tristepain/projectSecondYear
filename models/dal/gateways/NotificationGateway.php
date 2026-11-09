@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace models\dal\gateways;
 
+use PDO;
+use DateTimeImmutable;
+
 final class NotificationGateway extends Gateway
 {
     /**
@@ -66,7 +69,7 @@ final class NotificationGateway extends Gateway
                 SET is_read = TRUE
                 WHERE notification_id = :id";
         
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_BOOL]]);
+        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**

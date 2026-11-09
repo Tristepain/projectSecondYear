@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects;
+namespace models\dal\objects\clubElement;
 
-use models\dal\objects\ClubElement;
+use models\dal\objects\clubElement\ClubElement;
 
 use DateTimeImmutable;
 
@@ -45,7 +45,7 @@ class Purchase extends ClubElement
         return $this->price;
     }
 
-    public function getinventoryId(): int
+    public function getInventoryId(): int
     {
         return $this->inventoryId;
     }

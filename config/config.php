@@ -2,8 +2,17 @@
 
 declare(strict_types=1);
 
-// Retrieve environment variables
-function getEnvValue(string $key, bool $required = true): string
+/**
+ * Read a configuration value from the environment, then from the local .env file.
+ *
+ * @param string $key It is the name of the variable.
+ * @param bool $required If `true`, a missing or empty value stops the application.
+ *
+ * @return ?string We return the value, or `null` when an optional variable is missing.
+ *
+ * @throws RuntimeException When a required variable is missing.
+ */
+function getEnvValue(string $key, bool $required = true): ?string
 {
     global $env;
 
@@ -13,11 +22,15 @@ function getEnvValue(string $key, bool $required = true): string
         $value = $env[$key] ?? null;
     }
 
-    if ($value === null || ($required && $value === '')) {
-        throw new RuntimeException("Missing environment variable: $key");
+    if ($value === null || $value === '') {
+        if ($required) {
+            throw new RuntimeException("Missing environment variable: $key");
+        }
+
+        return null;
     }
 
-    return $value;
+    return (string) $value;
 }
 
 // Load local environment file if available
@@ -31,9 +44,6 @@ if (is_file($envPath)) {
         throw new RuntimeException('Unable to parse .env file.');
     }
 }
-
-// Path
-$basePath = getEnvValue('BASE_PATH', false);
 
 // Database
 $dbHost = getEnvValue('DB_HOST');

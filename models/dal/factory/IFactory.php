@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace models\dal\factory;
 
-use models\dal\database\Data;
+use models\dal\objects\Data;
 
 interface IFactory
 {

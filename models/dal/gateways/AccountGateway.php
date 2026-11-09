@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace models\dal\gateways;
 
+use PDO;
+use DateTimeImmutable;
+
 final class AccountGateway extends Gateway
 {
     /**
@@ -199,48 +202,54 @@ final class AccountGateway extends Gateway
     }
 
     /**
-     * Validate a pending membership: the user becomes a valid regular user.
-     * Only users whose status is `pending` are affected.
+     * Find an account with its email address (case insensitive).
      *
-     * @param int $id It is the ID of the user that we want to validate.
+     * @param string $email It is the email address of the account that we are looking for.
      *
-     * @return bool If the query is executed, we return `true`, else we return `false`.
+     * @return array We return the found row, otherwise an empty array.
      */
-    public function validate(int $id): bool
+    public function findByEmail(string $email): array
     {
-        $query = "UPDATE User
-                SET status = 'valid',
-                    role = 'Utilisateur'
-                WHERE id = :id
-                    AND status = 'pending'";
+        $query = "SELECT * FROM account
+            WHERE LOWER(email) = LOWER(:email)";
 
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query, [':email' => [trim($email), PDO::PARAM_STR]]);
+
+        return $this->co->getResults();
     }
 
     /**
-     * Delete a pending membership.
-     * An already validated member is never deleted by this method.
+     * Delete an account whose membership is still pending.
+     * An account with an adhesion in any other state is never deleted by this method.
      *
-     * @param int $id It is the ID of the pending user that we want to delete.
+     * @param int $id It is the ID of the pending account that we want to delete.
      *
      * @return bool If the query is executed, we return `true`, else we return `false`.
      */
     public function deletePending(int $id): bool
     {
-        $query = "DELETE FROM User
-                WHERE id = :id
-                    AND status = 'pending'";
+        $query = "DELETE FROM account
+                WHERE account_id = :id
+                    AND EXISTS (
+                        SELECT 1 FROM adhesion
+                        WHERE adhesion.account_id = account.account_id
+                            AND adhesion.state = 'pending'
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1 FROM adhesion
+                        WHERE adhesion.account_id = account.account_id
+                            AND adhesion.state <> 'pending'
+                    )";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
     /**
-
      * Verify if an account is an admin with its ID.
-     * 
+     *
      * @param int $id It is the ID of the account that we are looking for.
-     * 
-     * @return array We return `true` if it is an admin, otherwise `false`.
+     *
+     * @return bool We return `true` if it is an admin, otherwise `false`.
      */
     public function isAdmin(int $id): bool
     {

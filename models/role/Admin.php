@@ -8,11 +8,15 @@ use models\dal\gateways\AccountGateway;
 
 final class Admin
 {
-    public static function isAdmin()
+    public static function isAdmin(): bool
     {
+        if (!isset($_SESSION['accountId'])) {
+            return false;
+        }
+
         $g = new AccountGateway();
 
-        return $g->isAdmin($_SESSION['accountId']);
+        return $g->isAdmin((int) $_SESSION['accountId']);
     }
 }
 

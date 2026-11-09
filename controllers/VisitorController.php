@@ -23,14 +23,12 @@ final class VisitorController
 
     public static function defaultAction(): string
     {
-        return 'view-login-page';
+        return 'view-login';
     }
 
     public function __construct()
     {
-        global $action, $errors;
-
-        $errors = $errors ?? [];
+        global $action;
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
@@ -59,41 +57,58 @@ final class VisitorController
                     break;
 
                 default:
-                    http_response_code(404);
-                    $errors[] = "The requested action isn't valid";
-                    require(__DIR__ . '/../views/error.html');
-                    exit;
+                    ErrorController::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
-            http_response_code(500);
-            error_log($e->getMessage());
-            $errors[] = "Internal server error";
-            require(__DIR__ . '/../views/error.html');
-            exit;
+            ErrorController::renderException($e);
         }
     }
 
     // Navigation
 
-    private function viewLoginPage()
+    private function viewLogin(array $data = [])
     {
+        global $twig;
+
+        echo $twig->render('login.html', $data);
     }
 
-    private function viewSignupPage()
+    private function viewRegister()
     {
+        global $twig;
+
+        echo $twig->render('signup.html');
     }
 
     // Authentification
 
     private function login()
     {
+        global $basePath;
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->viewLogin();
+            return;
+        }
+
+        $email = trim((string) filter_input(INPUT_POST, 'email'));
+        $password = (string) filter_input(INPUT_POST, 'password');
+
         $v = new Visitor();
 
-        // To code
+        $accountId = ($email !== '' && $password !== '') ? $v->authenticate($email, $password) : null;
 
-        $v->login(1);
+        if ($accountId === null) {
+            http_response_code(401);
+            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
+            return;
+        }
 
+        $v->login($accountId);
+
+        header('Location: ' . $basePath . '/');
+        exit;
     }
 
     private function register()

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-// Calculate the router base path
-$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+// BASE_PATH (optional) overrides the path computed from the script location
+$basePath = getEnvValue('BASE_PATH', false) ?? dirname($_SERVER['SCRIPT_NAME'] ?? '');
 
-$basePath = str_replace('\\', '/', dirname($scriptName));
+$basePath = str_replace('\\', '/', $basePath);
 $basePath = rtrim($basePath, '/');
 
-if ($basePath === '.' || $basePath === '/') {
+if ($basePath === '.') {
     $basePath = '';
 }
 

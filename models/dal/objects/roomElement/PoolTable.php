@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects;
+namespace models\dal\objects\roomElement;
 
-use models\dal\objects\RoomElement;
+use models\dal\objects\roomElement\RoomElement;
 
 class PoolTable extends RoomElement
 {

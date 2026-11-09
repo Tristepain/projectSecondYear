@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace models\dal\factory;
 
-use models\dal\database\event\Reservation;
-use models\dal\database\GeneralAssembly;
+use models\dal\objects\event\Reservation;
+use models\dal\objects\event\GeneralAssembly;
 use models\dal\factory\IFactory;
-use models\dal\database\event\Event;
+use models\dal\objects\event\Event;
 
 use ValueError;
 

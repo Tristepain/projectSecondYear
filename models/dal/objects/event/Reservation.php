@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects;
+namespace models\dal\objects\event;
 
-use models\dal\objects\Event;
+use models\dal\objects\event\Event;
 
 use DateTimeImmutable;
 

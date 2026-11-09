@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects;
+namespace models\dal\objects\accountElement;
 
-use models\dal\objects\AccountElement;
+use models\dal\objects\accountElement\AccountElement;
 
 use DateTimeImmutable;
 

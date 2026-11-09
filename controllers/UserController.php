@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace controllers;
 
-use models\role\Admin;
 use models\role\User;
 
 final class UserController
@@ -49,9 +48,7 @@ final class UserController
 
     public function __construct()
     {
-        global $action, $errors;
-
-        $errors = $errors ?? [];
+        global $action;
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
@@ -127,19 +124,11 @@ final class UserController
                     break;
 
                 default:
-                    http_response_code(404);
-                    $errors[] = "The requested action isn't valid";
-                    require(__DIR__ . '/../views/error.html');
-                    exit;
+                    ErrorController::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
-            http_response_code(500);
-            error_log($e->getMessage());
-            $errors[] = "Internal server error";
-            require(__DIR__ . '/../views/error.html');
-            exit;
-
+            ErrorController::renderException($e);
         }
     }
 

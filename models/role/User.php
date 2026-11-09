@@ -5,27 +5,28 @@ declare(strict_types=1);
 namespace models\role;
 
 
-use models\dal\gateways\AccountGateway;
-
 use models\dal\gateways\NotificationGateway;
+
+use DateTimeImmutable;
+use Exception;
 
 final class User
 {
-    public static function isUser()
+    public static function isUser(): bool
     {
-        $g = new AccountGateway();
-
         return isset($_SESSION['accountId']);
     }
 
     public function logout()
     {
+        global $basePath;
+
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
             session_destroy();
         }
 
-        header('Location: index.php');
+        header('Location: ' . $basePath . '/');
         exit;
     }
 
@@ -40,7 +41,7 @@ final class User
     {
         $g = new NotificationGateway();
 
-        if(!g->read($id)) {
+        if(!$g->read($id)) {
             throw new Exception("Notification id not found");
         }
     }

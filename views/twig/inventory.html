@@ -264,7 +264,7 @@
           </thead>
           <tbody id="inventory-rows" class="divide-y divide-line">
             {% for item in inventory %}
-                <tr data-id="{{ item.stock_id }}" data-name="{{ item.name }}" data-category="{{ item.category }}" data-quantity="{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
+                <tr data-id="{{ item.inventory_id }}" data-name="{{ item.name }}" data-category="{{ item.category }}" data-quantity="{{ item.remaining_quantity }}" data-minimum="{{ item.minimum_quantity }}">
                     <td class="table-cell">
                         <p class="font-medium">{{ item.name }}</p>
                         <p class="text-xs text-ink/45">{{ item.category }}</p>
@@ -274,7 +274,7 @@
                     <td class="table-cell">
                         <div class="flex justify-end gap-2">
                             <button type="button" data-action="edit" class="btn-edit">Modifier</button>
-                            <a class="btn-delete" href="{{ basePath }}?action=deleteItem&id={{ item.stock_id }}">Supprimer</a>
+                            <a class="btn-delete" href="{{ basePath }}/admin/delete-inventory-item?id={{ item.inventory_id }}">Supprimer</a>
                         </div>
                     </td>
                 </tr>
@@ -289,11 +289,11 @@
         <form id="item-form"
               class="mt-5 space-y-4"
               method="POST"
-              action="{{ basePath }}?action=addItem"
-              data-add-action="{{ basePath }}?action=addItem"
-              data-edit-action="{{ basePath }}?action=updateItem">
+              action="{{ basePath }}/admin/create-inventory-item"
+              data-add-action="{{ basePath }}/admin/create-inventory-item"
+              data-edit-action="{{ basePath }}/admin/update-inventory-item">
           <!-- Only sent in edit mode (disabled otherwise) -->
-          <input id="item-id" type="hidden" name="stock_id" disabled>
+          <input id="item-id" type="hidden" name="inventory_id" disabled>
 
           <div>
             <label for="item-name" class="form-label">Nom de l'article</label>

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects;
+namespace models\dal\objects\event;
 
 use models\dal\objects\Data;
 
@@ -10,24 +10,9 @@ use DateTimeImmutable;
 
 abstract class Event extends Data
 {
-    private DateTimeImmutable $startDate;
-    private int $duration;
-    private string $name;
+    abstract public function getStartDate(): DateTimeImmutable;
 
-    public function getStartDate(): DateTimeImmutable
-    {
-        return $this->startDate;
-    }
-
-    public function getDuration(): int
-    {
-        return $this->duration;
-    }
-
-    public function getTitre(): string
-    {
-        return $this->name;
-    }
+    abstract public function getDuration(): int;
 }
 
 ?>

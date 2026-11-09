@@ -6,9 +6,10 @@ namespace controllers;
 
 use models\role\Admin;
 use models\dal\gateways\AccountGateway;
+use models\dal\gateways\AdhesionGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\objects\Room;
+use models\dal\objects\clubElement\Room;
 
 final class AdminController
 {
@@ -52,9 +53,7 @@ final class AdminController
 
     public function __construct()
     {
-        global $action, $errors;
-
-        $errors = $errors ?? [];
+        global $action;
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
@@ -142,19 +141,23 @@ final class AdminController
                     break;
 
                 default:
-                    http_response_code(404);
-                    $errors[] = "The requested action isn't valid";
-                    require(__DIR__ . '/../views/error.html');
-                    exit;
+                    ErrorController::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
-            http_response_code(500);
-            error_log($e->getMessage());
-            $errors[] = "Internal server error";
-            require(__DIR__ . '/../views/error.html');
-            exit;
+            ErrorController::renderException($e);
+        }
+    }
 
+    // Access
+
+    /**
+     * Stop the action with a 403 error if the logged in account isn't an admin.
+     */
+    private function requireAdmin(): void
+    {
+        if (!Admin::isAdmin()) {
+            ErrorController::render(403, "You don't have permission to access this page");
         }
     }
 
@@ -166,14 +169,18 @@ final class AdminController
 
         $this->requireAdmin();
 
-        $gateway = new AccountGateway();
+        $accountGateway = new AccountGateway();
+        $adhesionGateway = new AdhesionGateway();
 
-        $users = $gateway->findAll();
+        $users = $accountGateway->findAll();
+        $pendingIds = $adhesionGateway->findAccountIdsByState('pending');
 
-        $newAdherents = array_values(array_filter($users, fn($u) => $u->isPending()));
-        $adherents    = array_values(array_filter($users, fn($u) => !$u->isPending()));
+        $isPending = fn(array $u) => in_array((int) $u['account_id'], $pendingIds, true);
 
-        echo $twig->render('adherents.html', [
+        $newAdherents = array_values(array_filter($users, $isPending));
+        $adherents    = array_values(array_filter($users, fn($u) => !$isPending($u)));
+
+        echo $twig->render('members.html', [
             "newAdherents" => $newAdherents,
             "adherents"    => $adherents,
             "nbNew"        => count($newAdherents),
@@ -186,10 +193,10 @@ final class AdminController
     {
         global $twig;
 
-        // En attendant la BDD, on simule des salles en dur :
+        // Placeholder rooms until the room table is filled
         $rooms = [
-            new Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
-            new Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
+            new Room(['id' => 1, 'name' => 'Salle Principale', 'street' => '12 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1]),
+            new Room(['id' => 2, 'name' => 'Salle Annexe', 'street' => '14 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1])
         ];
         echo $twig->render('room.html', [
             "rooms" => $rooms
@@ -202,15 +209,14 @@ final class AdminController
 
     private function viewInventory()
     {
-        global $twig, $basePath;
+        global $twig;
 
         $gateway = new InventoryGateway();
 
-        $inventory = $gateway->findAllItems();
+        $inventory = $gateway->findAll();
 
         echo $twig->render('inventory.html', [
-            "inventory" => $inventory,
-            "basePath" => $basePath
+            "inventory" => $inventory
         ]);
     }
 
@@ -238,14 +244,12 @@ final class AdminController
             try {
                 $deleted = $gateway->delete($id);
             } catch (\PDOException $e) {
-                // Contrainte de clé étrangère : tables ou réservations encore rattachées
+                // Foreign key constraint: tables or reservations are still attached to the room
                 $deleted = false;
             }
 
             if (!$deleted) {
-                http_response_code(409);
-                echo 'Impossible de supprimer cette salle : des tables ou des réservations y sont encore rattachées.';
-                exit;
+                ErrorController::render(409, "This room can't be deleted while tables or reservations are still attached to it");
             }
         }
 
@@ -262,12 +266,9 @@ final class AdminController
     {
         $gateway = new InventoryGateway();
 
-        $name = $_POST['name'] ?? null;
-        $category = $_POST['category'] ?? null;
-        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
-        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
+        $item = $this->readInventoryItemInput();
 
-        $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
+        $gateway->insert($item['name'], $item['category'], $item['remaining_quantity'], $item['minimum_quantity']);
 
         $this->viewInventory();
     }
@@ -276,13 +277,10 @@ final class AdminController
     {
         $gateway = new InventoryGateway();
 
-        $id = $_POST['stock_id'] ?? null;
-        $name = $_POST['name'] ?? null;
-        $category = $_POST['category'] ?? null;
-        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
-        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
+        $id = $this->readPositiveId(INPUT_POST, 'inventory_id');
+        $item = $this->readInventoryItemInput();
 
-        $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
+        $gateway->update($id, $item['name'], $item['category'], $item['remaining_quantity'], $item['minimum_quantity']);
 
         $this->viewInventory();
     }
@@ -291,11 +289,75 @@ final class AdminController
     {
         $gateway = new InventoryGateway();
 
-        $id = $_GET['id'] ?? null;
+        $id = $this->readPositiveId(INPUT_GET, 'id');
 
-        $gateway->deleteItem($id);
+        $gateway->delete($id);
 
         $this->viewInventory();
+    }
+
+    /**
+     * Read and validate the inventory item fields sent by the inventory form.
+     *
+     * @return array The `name`, `category`, `remaining_quantity` and `minimum_quantity` values.
+     */
+    private function readInventoryItemInput(): array
+    {
+        $name = trim((string) filter_input(INPUT_POST, 'name'));
+        $category = trim((string) filter_input(INPUT_POST, 'category'));
+        $remainingQuantity = $this->readQuantity('remaining_quantity', null);
+        $minimumQuantity = $this->readQuantity('minimum_quantity', 0);
+
+        if ($name === '' || $category === '' || $remainingQuantity === null || $minimumQuantity === null) {
+            ErrorController::render(400, "Invalid inventory item data");
+        }
+
+        return [
+            'name' => $name,
+            'category' => $category,
+            'remaining_quantity' => $remainingQuantity,
+            'minimum_quantity' => $minimumQuantity,
+        ];
+    }
+
+    /**
+     * Read a non negative quantity from the POST data.
+     *
+     * @param string $field It is the name of the form field.
+     * @param ?int $default It is the value used when the field is empty.
+     *
+     * @return ?int The quantity, or `null` if the value is invalid.
+     */
+    private function readQuantity(string $field, ?int $default): ?int
+    {
+        $value = trim((string) filter_input(INPUT_POST, $field));
+
+        if ($value === '') {
+            return $default;
+        }
+
+        $quantity = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+
+        return $quantity === false ? null : $quantity;
+    }
+
+    /**
+     * Read a positive ID from the request, or stop the action with a 400 error.
+     *
+     * @param int $type It is the input source (`INPUT_GET` or `INPUT_POST`).
+     * @param string $field It is the name of the parameter.
+     *
+     * @return int The ID.
+     */
+    private function readPositiveId(int $type, string $field): int
+    {
+        $id = filter_input($type, $field, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($id === null || $id === false) {
+            ErrorController::render(400, "Invalid or missing ID");
+        }
+
+        return $id;
     }
 
     // Tournament
@@ -314,11 +376,11 @@ final class AdminController
 
     // Account
 
-    private function updateMembershipStatus() // ATTENTION : Gère seulement les validation, manque les refus et mise en attente
+    private function updateMembershipStatus() // WARNING: only handles validation, rejection and putting on hold are missing
     {
         $this->requireAdmin();
 
-        $gateway = new AccountGateway();
+        $gateway = new AdhesionGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 

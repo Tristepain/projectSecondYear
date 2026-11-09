@@ -312,7 +312,7 @@
           <option value="{{ room.id }}">{{ room.name }}</option>
           {% endfor %}
         </select>
-        <form id="delete-room-form" method="post" action="index.php?action=RemoveSalle" onsubmit="return confirm('Supprimer définitivement cette salle ?');">
+        <form id="delete-room-form" method="post" action="{{ basePath }}/admin/delete-room" onsubmit="return confirm('Supprimer définitivement cette salle ?');">
           <button type="submit" class="btn-delete">Supprimer la salle</button>
         </form>
       </div>

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace models\dal\factory;
 
 use models\dal\factory\IFactory;
-use models\dal\database\roomElement\RoomElement;
-use models\dal\database\roomElement\PoolTable;
-use models\dal\database\roomElement\Point;
-use models\dal\database\roomElement\Schedule;
+use models\dal\objects\roomElement\RoomElement;
+use models\dal\objects\roomElement\PoolTable;
+use models\dal\objects\roomElement\Point;
+use models\dal\objects\roomElement\Schedule;
 
 use ValueError;
 
