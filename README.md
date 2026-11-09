@@ -113,13 +113,13 @@ L'organisation du projet a pour objectif de séparer les différents éléments 
 
 ### Prérequis
 
-- **PHP 8.1** ou plus (PHP 8.5 est utilisé dans l'image Docker) avec l'extension **pdo_pgsql**
+- **PHP 8.1** ou plus
 - **Composer 2**
 - **PostgreSQL**
 
 ### Installation
 
-Cloner le dépôt puis installer les dépendances du projet (Twig, AltoRouter et l'autoloader PSR-4 sont installés dans `vendor/`) :
+Cloner le dépôt puis installer les dépendances du projet :
 
 ```bash
 git clone git@codefirst.iut.uca.fr:IUT_INF63/projets-etudiants/compagnon_billard/application-web.git
