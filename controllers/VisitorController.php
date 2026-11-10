@@ -10,35 +10,31 @@ use PDOException;
 use Exception;
 use ValueError;
 
-
 final class VisitorController
 {
-    private Visitor $modelVisitor = new Visitor();
-
     public static function getActions(): array
     {
         return [
             // Navigation
             'view-login',
-            'view-signup',
+            'view-register',
+            'view-password-forgotten',
 
             // Authentification
-            'signup',
+            'register',
             'login',
+            'password-forgotten',
         ];
     }
 
     public static function defaultAction(): string
     {
-        return 'view-login-page';
+        return 'view-login';
     }
-
 
     public function __construct()
     {
-        global $action, $errors, $con, $views;
-
-        $errors = $errors ?? [];
+        global $action;
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
@@ -50,125 +46,97 @@ final class VisitorController
 
                 // Navigation
                 case 'view-login':
-                    $this->viewLoginPage();
+                    $this->viewLogin();
                     break;
 
-                case 'view-signup':
-                    $this->viewSignupPage();
+                case 'view-register':
+                    $this->viewRegister();
+                    break;
+                
+                case 'view-password-forgotten':
+                    $this->viewPasswordForgotten();
                     break;
 
                 // Authentification
                 case 'login':
                     if(!isset($_REQUEST["login"]) || !isset($_REQUEST["password"]))
-                        {
-                            $this->viewLoginPage();
-                        }
-                    else{
+                    {
+                        $this->viewLogin();
+                    }
+                    else {
                         $this->login();
                     }
-                    
                     break;
 
-                case 'signup':
-                    $this->signUp();
+                case 'register':
+                    $this->register();
+                    break;
+                
+                case 'password-forgotten':
+                    $this->passwordForgotten();
                     break;
 
                 default:
-                    http_response_code(404);
-                    $errors[] = "The requested action isn't valid.";
-                    viewErrorPage();
-                    exit;
+                    ErrorMaker::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
-            http_response_code(500);
-            error_log($e->getMessage());
-            $errors[] = "Internal server error.";
-            viewErrorPage();
-            exit;
+            ErrorMaker::renderException($e);
         }
     }
 
     // Navigation
 
-    private function viewLobbyPage()
+    private function viewLogin(array $data = [])
     {
-        global $views;
-        require(__DIR__.$views["room-view"]);
+        global $twig;
+
+        echo $twig->render('login.html', $data);
     }
 
-    private function viewErrorPage()
+    private function viewRegister()
     {
-        global $errors,$views;
-        require(__DIR__.$views["error"]);
+        global $twig;
+
+        echo $twig->render('register.html');
     }
 
-    private function viewLoginPage()
+    private function viewPasswordForgotten()
     {
-        global $views;
-        require(__DIR__.$views["login"]);
-    }
-
-    private function viewSignupPage()
-    {
-        global $views;
-        require(__DIR__.$views["signup"]);
     }
 
     // Authentification
+
     private function login()
     {
-        global $errors;
-        try{
+        global $twig, $basePath;
 
-            $errors[]=Validation::val_form_login($_REQUEST["login"],$_REQUEST["password"],$errors);
+        $visitor = new Visitor();
 
-            if(count($errors) > 0)
-                {
-                    $this->viewErrorPage();
-                }
-            $this->modelVisitor->login($_REQUEST["login"], Validation::hash_password($_REQUEST["password"]));
+        Validation::val_form_login($_REQUEST["email"],$_REQUEST["password"]);
 
-            $this->viewLobbyPage();
-        }
-        catch(ValueError $e)
-        {
-            $this->viewErrorPage();
-        }
-        catch(PDOException $e)
-        {
-            $this->viewErrorPage();
-        }
-        catch(Exception $e)
-        {
-            $this->viewErrorPage();
-        }
+        $this->visitor->login($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
 
+        header('Location: ' . $basePath . '/');
+        exit;
     }
 
-    private function signUp()
+    private function register()
     {
         global $errors;
-        try
-        {
-            if(Validation::val_form_signUp($_REQUEST["login"], $_REQUEST["password"], $_REQUEST["email"], $errors) == [])
-            {
-                $this->modelVisitor->signUp($_REQUEST["login"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
-                $this->viewLoginPage();
-            }
+
+        $visitor = new Visitor();
+
+        Validation::val_form_register($_REQUEST["email"], $_REQUEST["password"]);
+
+        if(empty($errors)) {
+            $this->visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
+            $this->viewLogin();
         }
-        catch(ValueError $e)
-        {
-            throw $e;
-        }
-        catch(PDOException $e)
-        {
-            throw $e;
-        }
-        catch(Exception $e)
-        {
-            throw $e;
-        }
+    }
+
+    private function passwordForgotten()
+    {
     }
 }
 

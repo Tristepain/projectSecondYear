@@ -2,49 +2,25 @@
 
 declare(strict_types=1);
 
-namespace models\dal\database\roomElement;
+namespace models\dal\objects\roomElement;
 
-use models\dal\database\roomElement\RoomElement;
+use models\dal\objects\roomElement\RoomElement;
 
 class PoolTable extends RoomElement
 {
-    private int $id;
     private int $number;
     private ?string $style;
     private int $xPosition;
     private int $yPosition;
-    private int $roomId;
 
-    /*public function __construct(
-        int $id,
-        int $number,
-        ?string $style,
-        int $xPosition,
-        int $yPosition,
-        int $roomId
-    ) {
-        $this->id = $id;
-        $this->number = $number;
-        $this->style = $style;
-        $this->xPosition = $xPosition;
-        $this->yPosition = $yPosition;
-        $this->roomId = $roomId;
-    }*/
-
-    public function __construct(
-        array $params
-    ) {
+    public function __construct(array $params)
+    {
         $this->id           =   $params["id"];
         $this->number       =   $params["number"];
         $this->style        =   $params["style"];
         $this->xPosition    =   $params["xPosition"];
         $this->yPosition    =   $params["yPosition"];
         $this->roomId       =   $params["roomId"];
-    }
-
-    public function getId(): int
-    {
-        return $this->id;
     }
 
     public function getNumber(): int
@@ -67,8 +43,25 @@ class PoolTable extends RoomElement
         return $this->yPosition;
     }
 
-    public function getRoomId(): int
+    public function setNumber(int $number)
     {
-        return $this->roomId;
+        $this->number = $number;
+    }
+
+    public function setStyle(?string $style)
+    {
+        $this->style = $style;
+    }
+
+    public function setXPosition(int $xPosition)
+    {
+        $this->xPosition = $xPosition;
+    }
+
+    public function setYPosition(int $yPosition)
+    {
+        $this->yPosition = $yPosition;
     }
 }
+
+?>

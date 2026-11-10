@@ -4,34 +4,24 @@ declare(strict_types=1);
 
 namespace models\dal\objects;
 
-class Inventory
+use models\dal\objects\Data;
+
+class Inventory extends Data
 {
-    private int $id;
     private string $name;
     private ?string $category;
     private int $remainingQuantity;
     private int $minimumQuantity;
     private int $clubId;
 
-    public function __construct(
-        int $id,
-        string $name,
-        ?string $category,
-        int $remainingQuantity,
-        int $minimumQuantity,
-        int $clubId
-    ) {
-        $this->id = $id;
-        $this->name = $name;
-        $this->category = $category;
-        $this->remainingQuantity = $remainingQuantity;
-        $this->minimumQuantity = $minimumQuantity;
-        $this->clubId = $clubId;
-    }
-
-    public function getId(): int
+    public function __construct(array $params)
     {
-        return $this->id;
+        $this->id                   = $params["id"];
+        $this->name                 = $params["name"];
+        $this->category             = $params["category"];
+        $this->remainingQuantity    = $params["remainingQuantity"];
+        $this->minimumQuantity      = $params["minimumQuantity"];
+        $this->clubId               = $params["clubId"];
     }
 
     public function getName(): string
@@ -62,11 +52,6 @@ class Inventory
     public function isLow(): bool
     {
         return $this->remainingQuantity <= $this->minimumQuantity;
-    }
-
-    public function setId(int $id)
-    {
-        $this->id = $id;
     }
 
     public function setName(string $name)

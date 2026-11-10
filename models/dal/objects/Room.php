@@ -4,34 +4,24 @@ declare(strict_types=1);
 
 namespace models\dal\objects;
 
-class Room
+use models\dal\objects\Data;
+
+class Room extends Data
 {
-    private int $id;
     private string $name;
     private string $street;
     private string $city;
     private string $postalCode;
     private int $clubId;
-
-    public function __construct(
-        int $id,
-        string $name,
-        string $street,
-        string $city,
-        string $postalCode,
-        int $clubId
-    ) {
-        $this->id = $id;
-        $this->name = $name;
-        $this->street = $street;
-        $this->city = $city;
-        $this->postalCode = $postalCode;
-        $this->clubId = $clubId;
-    }
-
-    public function getId(): int
+    
+    public function __construct(array $params)
     {
-        return $this->id;
+        $this->id           = $params["id"];
+        $this->name         = $params["name"];
+        $this->street       = $params["street"];
+        $this->city         = $params["city"];
+        $this->postalCode   = $params["postalCode"];
+        $this->clubId       = $params["clubId"];
     }
 
     public function getName(): string
@@ -57,11 +47,6 @@ class Room
     public function getClubId(): int
     {
         return $this->clubId;
-    }
-
-    public function setId(int $id)
-    {
-        $this->id = $id;
     }
 
     public function setName(string $name)

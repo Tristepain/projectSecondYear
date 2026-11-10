@@ -309,8 +309,9 @@
         <p class="page-subtitle">Consultez l'état des tables en temps réel.</p>
       </div>
       <select aria-label="Salle" class="form-input-compact">
-        <option>Salle du Puy-en-Velay</option>
-        <option>Salle d'Yssingeaux</option>
+        {% for room in rooms %}
+        <option value="{{ room.id }}">{{ room.name }}</option>
+        {% endfor %}
       </select>
     </header>
 

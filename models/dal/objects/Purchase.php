@@ -4,31 +4,24 @@ declare(strict_types=1);
 
 namespace models\dal\objects;
 
-class Purchase
+use models\dal\objects\Data;
+
+use DateTimeImmutable;
+
+class Purchase extends Data
 {
-    private int $id;
     private DateTimeImmutable $purchaseDate;
     private int $quantity;
     private string $price; // !!! It's a NUMERIC(10,2), so it is better to kept it as a string to avoid float rounding
     private int $inventoryId;
 
-    public function __construct(
-        int $id,
-        DateTimeImmutable $purchaseDate,
-        int $quantity,
-        string $price,
-        int $inventoryId
-    ) {
-        $this->id = $id;
-        $this->purchaseDate = $purchaseDate;
-        $this->quantity = $quantity;
-        $this->price = $price;
-        $this->inventoryId = $inventoryId;
-    }
-
-    public function getId(): int
+    public function __construct(array $params)
     {
-        return $this->id;
+        $this->id           = $params["id"];
+        $this->purchaseDate = $params["purchaseDate"];
+        $this->quantity     = $params["quantity"];
+        $this->price        = $params["price"];
+        $this->inventoryId  = $params["inventoryId"];
     }
 
     public function getPurchaseDate(): DateTimeImmutable
@@ -49,11 +42,6 @@ class Purchase
     public function getinventoryId(): int
     {
         return $this->inventoryId;
-    }
-
-    public function setId(int $id)
-    {
-        $this->id = $id;
     }
 
     public function setPurchaseDate(DateTimeImmutable $purchaseDate)

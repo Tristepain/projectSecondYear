@@ -13,9 +13,9 @@ abstract class Gateway
 {
     protected Connection $co;
 
-    public function __construct(Connection $connection)
+    public function __construct()
     {
-        $this->co = $connection;
+        $this->co = Connection::getInstance();
     }
 
     abstract public function findById(int $id): array;
