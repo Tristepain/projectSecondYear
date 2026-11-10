@@ -4,17 +4,11 @@ declare(strict_types=1);
 
 namespace controllers;
 
-use models\role\Admin;
 use models\role\User;
-
 use config\Validation;
-use PDOException;
-use Exception;
 
 final class UserController
 {
-    private User $modelUser = new User();
-
     public static function getActions(): array
     {
         return [
@@ -23,7 +17,7 @@ final class UserController
             'view-room',
             'view-calendar',
             'view-event',
-            'view-profile',
+            'view-my-account',
 
             // Reservation
             'make-my-reservation',
@@ -41,7 +35,7 @@ final class UserController
             'delete-my-account',
 
             // Notification
-            'delete-notification',
+            'read-notification',
 
             // Authentification
             'logout',
@@ -53,12 +47,9 @@ final class UserController
         return 'view-room';
     }
 
-
     public function __construct()
     {
-        global $action, $errors;
-
-        $errors = $errors ?? [];
+        global $action;
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
@@ -85,8 +76,8 @@ final class UserController
                     $this->viewEvent();
                     break;
 
-                case 'view-profile':
-                    $this->viewProfile();
+                case 'view-my-account':
+                    $this->viewMyAccount();
                     break;
 
                 // Reservation
@@ -124,8 +115,8 @@ final class UserController
 
                 // Notification
 
-                case 'delete-notification':
-                    $this->deleteNotification();
+                case 'read-notification':
+                    $this->readNotification();
                     break;
 
                 // Authentication
@@ -134,19 +125,11 @@ final class UserController
                     break;
 
                 default:
-                    http_response_code(404);
-                    $errors[] = "The requested action isn't valid";
-                    require(__DIR__ . '/../views/error.html');
-                    exit;
+                    ErrorMaker::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
-            http_response_code(500);
-            error_log($e->getMessage());
-            $errors[] = "Internal server error";
-            require(__DIR__ . '/../views/error.html');
-            exit;
-
+            ErrorMaker::renderException($e);
         }
     }
 
@@ -168,18 +151,13 @@ final class UserController
     {
     }
 
-    private function viewProfile()
+    private function viewMyAccount()
     {
         global $views;
-        if (!isset($_SESSION['user'])) 
-        {
-            require(__DIR__.$views["login"]);
-        }
-        else
-        {
-            $params=$_SESSION['user']->toArray();
-            require(__DIR__.$views["profile"]);
-        }
+
+        $params = $_SESSION['user']->toArray();
+        
+        $twig->render('profile.html');
     }
 
     // Reservation
@@ -208,81 +186,41 @@ final class UserController
     {
     }
 
-    // Table
-
-    private function getTableData()
-    {
-    }
-
-    // Calendar
-
-    private function viewCalendarData()
-    {
-    }
-
     // Account
+
     private function updateMyAccount()
     {
-        global $views, $errors;
+        global $errors;
         
-        {
-            try
-            {
-                $params = Validation::validate_update([$_REQUEST["login"]],$_REQUEST["password"],$_REQUEST["email"],$errors);
-                //$result = $this->modelUser->update([$_SESSION['user']->getId(), $_REQUEST["login"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]]);
-                $result = $this->modelUser->update($params);
+        $user = new User();
 
-                require(__DIR__.$views["profile"]);
-            }
-            catch(PDOException $e)
-            {
-                $dVueErreur[] = $e;
-                require(__DIR__.$views["error"]);
-            }
-            catch(Exception $e)
-            {
-                $dVueErreur[] = $e;
-                require(__DIR__.$views["error"]);
-            }
-        }
+        $paramsA = Validation::validate_update($_REQUEST["password"],$_REQUEST["email"]);
+        $result = $this->user->update($paramsA);
+
+        $twig->render('profile.html');
     }
 
     private function deleteMyAccount()
     {
-        global $views;
-        if (!isset($_SESSION['user'])) 
-        {
-            require(__DIR__.$views["login"]);
+        global $twig;
+
+        $user = new User();
+
+        if (!isset($_SESSION['user'])) {
+            $twig->render('login.html');
         }
-        else
-        {
-            try
-            {
-                $result = $this->modelUser->delete($_SESSION['user']->getId());
-                if (!$result)
-                    {
-                        throw new PDOException("La requete en base de donnée a échouée",500);
-                    }
-                require(__DIR__.$views["signup"]);
+        else {
+            $result = $this->user->delete($_SESSION['user']->getId());
+
+            if (!$result) {
+                throw new PDOException("La requete en base de donnée a échouée",500);
             }
-            catch(PDOException $e)
-            {
-                $dVueErreur[] = $e;
-                require(__DIR__.$views["error"]);
-            }
-            catch(Exception $e)
-            {
-                $dVueErreur[] = $e;
-                require(__DIR__.$views["error"]);
-            }
+
+            $twig->render('register.html');
         }
     }
 
     // Notification
-
-    private function getNotificationData()
-    {
-    }
 
     private function readNotification()
     {
@@ -292,10 +230,11 @@ final class UserController
 
     private function logout()
     {
-        $u = new User();
+        $user = new User();
 
-        $u->logout();
+        $user->logout();
 
+        $twig->render('login.html');
     }
 }
 

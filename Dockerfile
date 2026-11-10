@@ -1,10 +1,11 @@
 FROM php:8.5-cli
 
-# Installation of system dependencies and the PHP ZIP extension
+# Installation of system dependencies, the PHP ZIP extension and the PostgreSQL PDO driver
 RUN apt-get update && apt-get install -y \
     unzip \
     libzip-dev \
-    && docker-php-ext-install zip \
+    libpq-dev \
+    && docker-php-ext-install zip pdo_pgsql \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -17,11 +18,15 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 
 # Installation of PHP dependencies
-RUN composer install --no-dev --no-scripts --prefer-dist --optimize-autoloader
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 
 # Copy the rest of the project
 COPY . .
 
+# Generate the autoloader once the project classes are present
+RUN composer dump-autoload --no-dev --optimize
+
 EXPOSE 80
 
-CMD ["php", "-S", "0.0.0.0:80", "-t", "."]
+# Only the public folder is served
+CMD ["php", "-S", "0.0.0.0:80", "-t", "public"]

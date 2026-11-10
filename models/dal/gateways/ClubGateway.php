@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace models\dal\gateways;
 
+use PDO;
+
 final class ClubGateway extends Gateway
 {
     /**
@@ -76,9 +78,9 @@ final class ClubGateway extends Gateway
      * 
      * @param string $name It is the name of the created row.
      * 
-     * @return bool It is the ID of the created row.
+     * @return int It is the ID of the created row.
      */
-    public function insert(string $name): bool
+    public function insert(string $name): int
     {
         $query = "INSERT INTO club (name)
             VALUES (:name)";

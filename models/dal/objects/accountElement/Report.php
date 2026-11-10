@@ -2,36 +2,27 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects;
+namespace models\dal\objects\accountElement;
 
-class Report
+use models\dal\objects\accountElement\AccountElement;
+
+use DateTimeImmutable;
+
+class Report extends AccountElement
 {
-    private int $id;
     private ?string $description;
     private DateTimeImmutable $reportDate;
     private string $state;
     private int $poolTableId;
-    private int $accountId;
 
-    public function __construct(
-        int $id,
-        ?string $description,
-        DateTimeImmutable $reportDate,
-        string $state,
-        int $poolTableId,
-        int $accountId
-    ) {
-        $this->id = $id;
-        $this->description = $description;
-        $this->reportDate = $reportDate;
-        $this->state = $state;
-        $this->poolTableId = $poolTableId;
-        $this->accountId = $accountId;
-    }
-
-    public function getId(): int
+    public function __construct(array $params)
     {
-        return $this->id;
+        $this->id           = $params["id"];
+        $this->description  = $params["description"];
+        $this->reportDate   = $params["reportDate"];
+        $this->state        = $params["state"];
+        $this->poolTableId  = $params["poolTableId"];
+        $this->accountId    = $params["accountId"];
     }
 
     public function getDescription(): ?string
@@ -54,16 +45,6 @@ class Report
         return $this->poolTableId;
     }
 
-    public function getAccountId(): int
-    {
-        return $this->accountId;
-    }
-
-    public function setId(int $id)
-    {
-        $this->id = $id;
-    }
-
     public function setDescription(?string $description)
     {
         $this->description = $description;
@@ -82,11 +63,6 @@ class Report
     public function setPoolTableId(int $poolTableId)
     {
         $this->poolTableId = $poolTableId;
-    }
-
-    public function setAccountId(int $accountId)
-    {
-        $this->accountId = $accountId;
     }
 }
 

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace models\dal\objects;
 
-class Account
+use models\dal\objects\Data;
+
+use DateTimeImmutable;
+
+class Account extends Data
 {
-    private int $id;
     private string $firstName;
     private string $lastName;
     private ?DateTimeImmutable $birthDate;
@@ -19,40 +22,22 @@ class Account
     private bool $isEmail;
     private bool $isAdmin;
     private bool $isTournament;
-
-    public function __construct(
-        int $id,
-        string $firstName,
-        string $lastName,
-        ?DateTimeImmutable $birthDate,
-        ?string $street,
-        ?string $city,
-        ?string $postalCode,
-        ?string $phoneNumber,
-        string $email,
-        string $passwordHash,
-        bool $isEmail = true,
-        bool $isAdmin = false,
-        bool $isTournament = true
-    ) {
-        $this->id = $id;
-        $this->firstName = $firstName;
-        $this->lastName = $lastName;
-        $this->birthDate = $birthDate;
-        $this->street = $street;
-        $this->city = $city;
-        $this->postalCode = $postalCode;
-        $this->phoneNumber = $phoneNumber;
-        $this->email = $email;
-        $this->passwordHash = $passwordHash;
-        $this->isEmail = $isEmail;
-        $this->isAdmin = $isAdmin;
-        $this->isTournament = $isTournament;
-    }
-
-    public function getId(): int
+    
+    public function __construct(array $params)
     {
-        return $this->id;
+        $this->id           = $params["id"];
+        $this->firstName    = $params["firstName"];
+        $this->lastName     = $params["lastName"];
+        $this->birthDate    = $params["birthDate"];
+        $this->street       = $params["street"];
+        $this->city         = $params["city"];
+        $this->postalCode   = $params["postalCode"];
+        $this->phoneNumber  = $params["phoneNumber"];
+        $this->email        = $params["email"];
+        $this->passwordHash = $params["passwordHash"];
+        $this->isEmail      = $params["isEmail"];
+        $this->isAdmin      = $params["isAdmin"];
+        $this->isTournament = $params["isTournament"];
     }
 
     public function getFirstName(): string
@@ -113,11 +98,6 @@ class Account
     public function isTournament(): bool
     {
         return $this->isTournament;
-    }
-
-    public function setId(int $id)
-    {
-        $this->id = $id;
     }
 
     public function setFirstName(string $firstName)

@@ -4,95 +4,74 @@ declare(strict_types=1);
 
 namespace models\role;
 
-
+use models\dal\gateways\NotificationGateway;
 use models\dal\gateways\AccountGateway;
 
-use models\dal\gateways\NotificationGateway;
 use DateTimeImmutable;
 use Exception;
 use PDOException;
+
 final class User
 {
-    public static function isUser()
+    public static function isUser(): bool
     {
-        global $con;
-        $g = new AccountGateway($con);
+        $g = new AccountGateway();
 
         return isset($_SESSION['accountId']);
     }
 
     public function logout()
     {
+        global $basePath;
+
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
             session_destroy();
         }
 
-        header('Location: index.php');
+        header('Location: ' . $basePath . '/');
         exit;
-
     }
 
     public function createNotification(string $description, DateTimeImmutable $date, int $accountId): int
     {
-        global $con;
-        $g = new NotificationGateway($con);
+        $g = new NotificationGateway();
 
-        return $g->insert($description, $date, FALSE, $accountId);
+        return $g->insert($description, $date, false, $accountId);
     }
 
     public function readNotification(int $id)
     {
-        global $con;
-        $g = new NotificationGateway($con);
+        global $errors;
+
+        $g = new NotificationGateway();
 
         if(!$g->read($id)) {
-            throw new Exception("Notification id not found");
+            $errors[] = "Notification Id not found";
         }
     }
 
-    public function delete(int $id) : bool
+    public function delete(int $id): bool
     {
-        global $con;
-        try
-        {
-            $g = new AccountGateway($con);
-            return($g->delete($id));
-        }
-        catch(PDOException $e)
-        {
-            throw $e;
-        }
-        catch(Exception $e)
-        {
-            throw $e;
-        }
+        $g = new AccountGateway();
+
+        return($g->delete($id));
     }
 
-    public function update(array $params) : bool
+    public function update(array $params): bool
     {
-        global $con;
-        try
+        $g = new AccountGateway();
+
+        $paramsUser = $_SESSION['user']->toArray();
+
+        foreach($paramsUser as $key => $value)
         {
-            $paramsUser = $_SESSION['user']->toArray();
-            $g = new AccountGateway($con);
-            foreach($paramsUser as $key => $value)
+            if($value != $params[$key] && $params[$key] != "")
             {
-                if($value != $params[$key] && $params[$key] != "")
-                {
-                    $paramsUser[$key] = $params[$key];
-                }
+                $paramsUser[$key] = $params[$key];
             }
-            return($g->update($paramsUser));
         }
-        catch(PDOException $e)
-        {
-            throw $e;
-        }
-        catch(Exception $e)
-        {
-            throw $e;
-        }
+        return($g->update($paramsUser));
     }
 }
 
