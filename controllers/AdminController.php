@@ -217,17 +217,19 @@ final class AdminController
 
     private function deleteRoom()
     {
-        $gateway = new RoomGateway();
+        global $params;
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $id = isset($params['id']) && $params['id'] !== null
+            ? filter_var($params['id'], FILTER_VALIDATE_INT)
+            : filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id === null || $id === false) {
+            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        }
 
         if ($id !== null && $id !== false) {
-            try {
-                $deleted = $gateway->delete($id);
-            } catch (\PDOException $e) {
-                // Foreign key constraint: tables or reservations are still attached to the room
-                $deleted = false;
-            }
+            $adminModel = new Admin();
+            $deleted = $adminModel->deleteRoom($id);
 
             if (!$deleted) {
                 ErrorController::render(409, "This room can't be deleted while tables or reservations are still attached to it");

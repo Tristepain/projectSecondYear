@@ -10,6 +10,19 @@ $router->map('GET|POST','/',array());
 $router->map('GET|POST','',array());
 
 // ADMIN ROUTES
+
+$router->map('GET|POST', '/admin/delete-room/[i:id]?', [
+    'role' => 'admin',
+    'action' => 'delete-room',
+    'paramsName' => ['id']
+]);
+
+$router->map('GET|POST', '/admin/deleteRoom/[i:id]?', [
+    'role' => 'admin',
+    'action' => 'delete-room',
+    'paramsName' => ['id']
+]);
+
 $router->map('GET|POST','/admin/[slug:action]?', [
     'role' => 'admin',
     'action' => NULL,
