@@ -183,6 +183,8 @@ class AdminController {
     }
 
     public function validateAdherent(): void {
+        global $basePath;
+
         // $this->requireAdmin();
 
         $gateway = new UserGateway();
@@ -193,10 +195,13 @@ class AdminController {
             $gateway->validate($id);
         }
 
-        $this->goToAdherents();
+        header('Location: ' . $basePath . '/admin/adherents');
+        exit;
     }
 
     public function removeAdherent(): void {
+        global $basePath;
+
         // $this->requireAdmin();
 
         $gateway = new UserGateway();
@@ -207,8 +212,9 @@ class AdminController {
         if ($id !== null && $id !== false) {
             $gateway->deletePending($id);
         }
-
-        $this->goToAdherents();
+        
+        header('Location: ' . $basePath . '/admin/adherents');
+        exit;
     }
 
     public function goToSignalements() {

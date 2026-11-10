@@ -6,7 +6,9 @@ global $router;
 $router->map('GET|POST','/',array());
 $router->map('GET|POST','',array());
 
-// Route inventaire
+// Routes Admin
+
+// Routes inventaire
 $router->map('GET', '/admin/inventory', [
     'role' => 'admin',
     'action' => 'goToInventory',
@@ -31,14 +33,14 @@ $router->map('GET', '/admin/inventory/delete/[i:id]', [
     'paramsName' => array("id")
 ]);
 
-// Route rooms
+// Routes rooms
 $router->map('GET', '/admin/rooms', [
     'role' => 'admin',
     'action' => 'goToRoom',
     'paramsName' => array()
 ]);
 
-// Route reports
+// Routes reports
 $router->map('GET', '/admin/reports', [
     'role' => 'admin',
     'action' => 'goToSignalements',
@@ -51,11 +53,23 @@ $router->map('GET', '/admin/reports/update/[i:id]/[a:state]', [
     'paramsName' => array("id", "state")
 ]);
 
-// Route adherents
+// Routes adherents
 $router->map('GET', '/admin/adherents', [
     'role' => 'admin',
     'action' => 'goToAdherents',
     'paramsName' => array()
+]);
+
+$router->map('GET', '/admin/adherents/validate/[i:id]', [
+    'role' => 'admin',
+    'action' => 'validateAdherent',
+    'paramsName' => array("id")
+]);
+
+$router->map('GET', '/admin/adherents/reject/[i:id]', [
+    'role' => 'admin',
+    'action' => 'removeAdherent',
+    'paramsName' => array("id")
 ]);
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

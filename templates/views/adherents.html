@@ -286,8 +286,8 @@
                 <td class="table-cell text-ink/60">18/09/2026</td>
                 <td class="table-cell">
                     <div class="flex justify-end gap-2">
-                    <a href="{{ basePath }}?action=validateAdherent&id={{ adherent.id }}" class="btn-edit">Valider</a>
-                    <a href="{{ basePath }}?action=removeAdherent&id={{ adherent.id }}" class="btn-delete">Rejeter</a>
+                    <a href="{{ basePath }}/admin/adherents/validate/{{ adherent.id }}" class="btn-edit">Valider</a>
+                    <a href="{{ basePath }}/admin/adherents/reject/{{ adherent.id }}" class="btn-delete">Rejeter</a>
                     </div>
                 </td>
             </tr>
@@ -308,7 +308,7 @@
                 <td class="table-cell">
                     <div class="flex justify-end gap-2">
                         <!-- <a href="{{ basePath }}?action=validateAdherent&id=1" class="btn-edit">Valider</a> -->
-                        <a href="{{ basePath }}?action=removeAdherent&id=1" class="btn-delete">Supprimer</a>
+                        <a href="{{ basePath }}/admin/adherents/validate/{{ adherent.id }}" class="btn-delete">Supprimer</a>
                     </div>
                 </td>
             </tr>
