@@ -140,11 +140,11 @@ final class AdminController
                     break;
 
                 default:
-                    ErrorController::render(404, "The requested action isn't valid");
+                    ErrorMaker::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
-            ErrorController::renderException($e);
+            ErrorMaker::renderException($e);
         }
     }
 
@@ -242,7 +242,7 @@ final class AdminController
             $deleted = $adminModel->deleteRoom($id);
 
             if (!$deleted) {
-                ErrorController::render(409, "This room can't be deleted while tables or reservations are still attached to it");
+                ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
             }
         }
 
@@ -302,7 +302,7 @@ final class AdminController
         $minimumQuantity = $this->readQuantity('minimum_quantity', 0);
 
         if ($name === '' || $category === '' || $remainingQuantity === null || $minimumQuantity === null) {
-            ErrorController::render(400, "Invalid inventory item data");
+            ErrorMaker::render(400, "Invalid inventory item data");
         }
 
         return [
@@ -347,7 +347,7 @@ final class AdminController
         $id = filter_input($type, $field, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
         if ($id === null || $id === false) {
-            ErrorController::render(400, "Invalid or missing ID");
+            ErrorMaker::render(400, "Invalid or missing ID");
         }
 
         return $id;
