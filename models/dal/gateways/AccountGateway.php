@@ -323,7 +323,7 @@ final class AccountGateway extends Gateway
 
     public function createAccount(string $passwordHash, string $email): bool
     {
-        $query = "INSERT INTO account (login, password_hash, email) VALUES (:login, :password_hash, :email)";
+        $query = "INSERT INTO account (password_hash, email) VALUES (:password_hash, :email)";
 
         return $this->co->executeQuery($query, [
             ':login' => [$login, PDO::PARAM_STR],
@@ -331,6 +331,5 @@ final class AccountGateway extends Gateway
             ':email' => [$email, PDO::PARAM_STR],
         ]);
     }
-}
 
 ?>

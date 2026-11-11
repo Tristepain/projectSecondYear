@@ -17,19 +17,19 @@ final class Visitor
         return !(isset($_SESSION['accountId']));
     }
 
-    public function login(string $login, string $passwordHash)
+    public function login(string $email, string $passwordHash)
     {
         $accountGateway = new AccountGateway();
 
-        $result = $this->accountGateway->findAccount($login, $passwordHash);
+        $result = $this->accountGateway->findAccount($email, $passwordHash);
 
         if($result == NULL) {
-            $errors[] = "Aucun compte n'a été trouvé";
+            $errors[] = "No account has been found";
         }
 
         // A finir
 
-        if(!isset($_SESSION['user'])) {
+        if(!isset($_SESSION['user']) && empty($errors)) {
             $_SESSION['user'] = $result;
             session_regenerate_id(true);
         }
@@ -43,19 +43,38 @@ final class Visitor
 
     public function register(string $email, string $passwordHash)
     {
-        global errors;
+        global $errors;
 
         $accountGateway = new AccountGateway();
 
         if(!$this->accountGateway->isAccount($email)) {
-            $result = $this->accountGateway->insert([$passwordHash, $email]);
+            $params=[];
+            $params['first_name'] = "";
+            $params['last_name'] = "";
+            $params['birth_date'] = NULL;
+            $params['street'] = NULL;
+            $params['city'] = NULL;
+            $params['postal_code'] = NULL;
+            $params['phone_number'] = NULL;
+            $params['email'] = $email;
+            $params['passwordHash'] = $passwordHash;
+            $params['is_email'] = false;
+            $params['is_admin'] = false;
+            $params['is_tournament'] = false;
 
-            if(!$result) {
-                $errors[] = "Une erreur est survenue dans la création du compte";
+            $result = NULL;
+            $result = $this->accountGateway->insert($params);
+
+            if($result == NULL) {
+                $errors[] = "An error occurred while creating the account";
+                
             }
+            $_SESSION['accountId'] = $result;
+
         }
         else {
-            $errors[] = "Cette email est déjà utilisé par un autre compte";
+            
+            $errors[] = "This email address is already in use by another account.";
         }
     }
 }

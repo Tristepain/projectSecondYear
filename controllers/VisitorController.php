@@ -86,7 +86,6 @@ final class VisitorController
     }
 
     // Navigation
-
     private function viewLogin(array $data = [])
     {
         global $twig;
@@ -106,7 +105,6 @@ final class VisitorController
     }
 
     // Authentification
-
     private function login()
     {
         global $twig, $basePath;
@@ -130,7 +128,7 @@ final class VisitorController
         Validation::val_form_register($_REQUEST["email"], $_REQUEST["password"]);
 
         if(empty($errors)) {
-            $this->visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
+            $this->visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
             $this->viewLogin();
         }
     }
