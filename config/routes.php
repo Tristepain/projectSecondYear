@@ -11,18 +11,19 @@ $router->map('GET|POST','',array());
 
 // ADMIN ROUTES
 
+// Route pour la suppression de salle (avec identifiant optionnel dans l'URL)
 $router->map('GET|POST', '/admin/delete-room/[i:id]?', [
     'role' => 'admin',
     'action' => 'delete-room',
     'paramsName' => ['id']
 ]);
-
 $router->map('GET|POST', '/admin/deleteRoom/[i:id]?', [
     'role' => 'admin',
     'action' => 'delete-room',
     'paramsName' => ['id']
 ]);
 
+// Route par défaut ADMIN
 $router->map('GET|POST','/admin/[slug:action]?', [
     'role' => 'admin',
     'action' => NULL,

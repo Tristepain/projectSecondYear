@@ -174,12 +174,22 @@ final class AdminController
     {
         global $twig;
 
-        // Placeholder rooms until the room table is filled
-        $rooms = [
-            new Room(['id' => 1, 'name' => 'Salle Principale', 'street' => '12 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1]),
-            new Room(['id' => 2, 'name' => 'Salle Annexe', 'street' => '14 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1])
-        ];
-        echo $twig->render('room-view.html', [
+        $gateway = new RoomGateway();
+
+        // The database columns are snake_case, the Room object expects camelCase keys
+        $rooms = array_map(
+            fn(array $row) => new Room([
+                'id'         => (int) $row['room_id'],
+                'name'       => $row['name'],
+                'street'     => $row['street'],
+                'city'       => $row['city'],
+                'postalCode' => $row['postal_code'],
+                'clubId'     => (int) $row['club_id'],
+            ]),
+            $gateway->findAll()
+        );
+
+        echo $twig->render('room.html', [
             "rooms" => $rooms
         ]);
     }
