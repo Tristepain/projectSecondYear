@@ -137,7 +137,22 @@ final class UserController
 
     private function viewReservation()
     {
+        global $twig, $con;
+
+        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
+        $tableGateway = new \models\dal\gateways\PoolTableGateway($con);
+
+        $accountId = $this->currentAccountId();
+
+        echo $twig->render('reservations.html', [
+            'myReservations' => $reservationGateway->findByFilters(['user_id' => $accountId]),
+            'tables' => $tableGateway->findAll(),
+            'preselectDate' => $_GET['date'] ?? (new \DateTimeImmutable('now'))->format('Y-m-d'),
+            'preselectTable' => isset($_GET['table']) ? (int) $_GET['table'] : null,
+            'error' => $_GET['error'] ?? null,
+        ]);
     }
+
 
     private function viewRoom()
     {
@@ -145,7 +160,17 @@ final class UserController
 
     private function viewCalendar()
     {
+        global $twig, $con;
+
+        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
+        $tableGateway = new \models\dal\gateways\PoolTableGateway($con);
+
+        echo $twig->render('calendar.html', [
+            'tables' => $tableGateway->findAll(),
+            'reservations' => $reservationGateway->findForCalendar(),
+        ]);
     }
+
 
     private function viewEvent()
     {
@@ -164,10 +189,73 @@ final class UserController
 
     private function makeMyReservation()
     {
+        global $con;
+
+        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
+
+        $accountId = $this->currentAccountId();
+
+        $date = $_POST['date'] ?? null;
+        $time = $_POST['time'] ?? null;
+        $duration = isset($_POST['duration']) ? (int) $_POST['duration'] : 0;
+        $poolTableId = isset($_POST['pool_table_id']) ? (int) $_POST['pool_table_id'] : 0;
+
+        if ($date === null || $time === null || $duration <= 0 || $poolTableId <= 0) {
+            $this->redirectWithError('Réservation invalide : date, heure, durée et table sont obligatoires.');
+        }
+
+        $startDate = new \DateTimeImmutable($date . ' ' . $time);
+
+        // Une table ne peut être réservée que si aucun créneau ne chevauche celui demandé.
+        if (count($reservationGateway->findOverlapping($poolTableId, $startDate, $duration)) > 0) {
+            $this->redirectWithError('Ce créneau est déjà réservé sur cette table.');
+        }
+
+        $reservationGateway->insert($startDate, $duration, false, $poolTableId, $accountId);
+
+        $this->redirectToReservations();
     }
+
 
     private function cancelMyReservation()
     {
+        global $con;
+
+        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
+
+        $accountId = $this->currentAccountId();
+        $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+
+        if ($id > 0) {
+            // Un membre ne peut annuler que ses propres réservations.
+            $reservation = $reservationGateway->findById($id);
+            if (count($reservation) > 0 && (int) $reservation[0]['account_id'] === $accountId) {
+                $reservationGateway->delete($id);
+            }
+        }
+
+        $this->redirectToReservations();
+    }
+
+
+    private function currentAccountId(): int
+    {
+        if (isset($_SESSION['user']) && method_exists($_SESSION['user'], 'getId')) {
+            return (int) $_SESSION['user']->getId();
+        }
+        return 1;
+    }
+
+    private function redirectToReservations(): void
+    {
+        header('Location: index.php?action=view-reservation');
+        exit;
+    }
+
+    private function redirectWithError(string $message): void
+    {
+        header('Location: index.php?action=view-reservation&error=' . urlencode($message));
+        exit;
     }
 
     // Report
