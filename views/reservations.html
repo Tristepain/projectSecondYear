@@ -158,7 +158,7 @@
     </button>
 
     <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
-      <a href="room-view.html" class="flex items-center gap-3">
+      <a href="{{ basePath }}/user/view-room" class="flex items-center gap-3">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
           <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
           <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
@@ -174,19 +174,19 @@
       <div>
         <p class="nav-group-title">Club</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="room-view.html" class="nav-link">Salles &amp; tables</a></li>
-          <li><a href="calendar.html" class="nav-link">Calendrier</a></li>
-          <li><a href="reservations.html" aria-current="page" class="nav-link-active">Réservations</a></li>
-          <li><a href="events.html" class="nav-link">Événements</a></li>
+          <li><a href="{{ basePath }}/user/view-room" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="{{ basePath }}/user/view-calendar" class="nav-link">Calendrier</a></li>
+          <li><a href="{{ basePath }}/user/view-reservation" aria-current="page" class="nav-link-active">Réservations</a></li>
+          <li><a href="{{ basePath }}/user/view-event" class="nav-link">Événements</a></li>
         </ul>
       </div>
       <div>
         <p class="nav-group-title">Administration</p>
         <ul class="space-y-1 text-sm">
-          <li><a href="members.html" class="nav-link">Adhérents</a></li>
-          <li><a href="inventory.html" class="nav-link">Inventaire</a></li>
-          <li><a href="reports.html" class="nav-link">Signalements</a></li>
-          <li><a href="room-editor.html" class="nav-link">Éditer une salle</a></li>
+          <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
+          <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
+          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
+          <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
         </ul>
       </div>
     </nav>
@@ -200,7 +200,7 @@
         </div>
         <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
           <li>
-            <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-members" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
               <span>
                 <span class="block font-medium">2 adhésions en attente</span>
@@ -209,7 +209,7 @@
             </a>
           </li>
           <li>
-            <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-report" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
               <span>
                 <span class="block font-medium">Nouveau signalement</span>
@@ -218,7 +218,7 @@
             </a>
           </li>
           <li>
-            <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-inventory" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
               <span>
                 <span class="block font-medium">Seuil de stock atteint</span>
@@ -230,7 +230,7 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <a href="profile.html" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
+        <a href="{{ basePath }}/user/view-my-account" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
           <span class="hidden truncate text-xs text-white lg:inline">Laurent Provot</span>
         </a>
@@ -241,7 +241,7 @@
           </svg>
           <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
-        <a href="login.html" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+        <a href="{{ basePath }}/visitor/view-login" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <path d="M16 17l5-5-5-5"/>
@@ -279,7 +279,7 @@
 
     <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_340px]">
       <!-- RESERVATION FORM -->
-      <form class="card space-y-8 p-6">
+      <form method="post" action="{{ basePath }}/user/make-my-reservation" class="card space-y-8 p-6">
         <fieldset class="grid gap-4 sm:grid-cols-2">
           <legend class="sr-only">Créneau</legend>
           <div class="sm:col-span-2">
@@ -291,16 +291,16 @@
           </div>
           <div>
             <label for="date" class="form-label">Date</label>
-            <input id="date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
+            <input id="date" name="date" type="date" value="{{ preselectDate is defined ? preselectDate : '' }}" required class="form-input">
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="start-time" class="form-label">Début</label>
-              <input id="start-time" type="time" value="19:00" required class="form-input">
+              <input id="start-time" name="time" type="time" value="19:00" required class="form-input">
             </div>
             <div>
               <label for="duration" class="form-label">Durée</label>
-              <select id="duration" class="form-input">
+              <select id="duration" name="duration" class="form-input">
                 <option value="60" selected>1 h</option>
                 <option value="120">2 h</option>
                 <option value="180">3 h</option>
@@ -314,36 +314,20 @@
           <legend class="sr-only">Table</legend>
           <p class="form-label" aria-hidden="true">Table</p>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-            <label class="form-choice">
-              <input type="radio" name="table" value="1" class="accent-felt">
-              T1 · Black Ball
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="2" class="accent-felt">
-              T2 · Black Ball
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="3" class="accent-felt">
-              T3 · Snooker
-            </label>
-            <label class="form-choice text-ink/40">
-              <input type="radio" name="table" value="4" disabled class="accent-felt">
-              T4 · Billard américain (hors service)
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="5" class="accent-felt">
-              T5 · Billard français
-            </label>
-            <label class="form-choice">
-              <input type="radio" name="table" value="6" class="accent-felt">
-              T6 · Black Ball
-            </label>
+<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+              {% for table in tables %}
+              <label class="form-choice">
+                <input type="radio" name="pool_table_id" value="{{ table.pool_table_id }}" {{ preselectTable is defined and preselectTable == table.pool_table_id ? 'checked' : '' }} class="accent-felt">
+                T{{ table.number }}
+              </label>
+              {% endfor %}
+            
           </div>
           <p class="mt-2 text-xs text-ink/45">Une seule table par réservation. Les tables hors service ne peuvent pas être réservées.</p>
         </fieldset>
 
         <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
-          <a href="room-view.html" class="btn-secondary">Annuler</a>
+          <a href="{{ basePath }}/user/view-room" class="btn-secondary">Annuler</a>
           <button type="submit" class="btn-primary">Réserver</button>
         </div>
       </form>
@@ -354,22 +338,22 @@
           <h2 class="card-title">Mes réservations</h2>
         </div>
         <ul class="divide-y divide-line">
-          <li class="flex items-start justify-between gap-3 px-5 py-4">
-            <div>
-              <p class="text-sm font-medium">Table 1 · Black Ball</p>
-              <p class="mt-0.5 text-xs text-ink/60">05/10/2026 · 18h00 – 19h00</p>
-              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
-            </div>
-            <button type="button" class="btn-delete">Annuler</button>
-          </li>
-          <li class="flex items-start justify-between gap-3 px-5 py-4">
-            <div>
-              <p class="text-sm font-medium">Table 5 · Billard français</p>
-              <p class="mt-0.5 text-xs text-ink/60">09/10/2026 · 20h00 – 22h00</p>
-              <p class="text-xs text-ink/40">Salle du Puy-en-Velay</p>
-            </div>
-            <button type="button" class="btn-delete">Annuler</button>
-          </li>
+<ul class="divide-y divide-line">
+            {% for r in myReservations %}
+            <li class="flex items-start justify-between gap-3 px-5 py-4">
+              <div>
+                <p class="text-sm font-medium">Table {{ r.table_number ?? r.pool_table_id }}</p>
+                <p class="mt-0.5 text-xs text-ink/60">{{ r.start_date | date('d/m/Y') }} · {{ r.start_date | date('H:i') }}</p>
+              </div>
+              <form method="post" action="{{ basePath }}/user/cancel-my-reservation">
+                <input type="hidden" name="id" value="{{ r.reservation_id }}">
+                <button type="submit" class="btn-delete">Annuler</button>
+              </form>
+            </li>
+            {% else %}
+            <li class="px-5 py-8 text-center text-sm text-ink/45">Aucune réservation pour le moment.</li>
+            {% endfor %}
+          
         </ul>
       </section>
     </main>
