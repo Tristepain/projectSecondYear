@@ -70,10 +70,10 @@ $router->map('POST','/admin/update-room', [
 ]);
 
 // Delete room
-$router->map('POST','/admin/delete-room', [
+$router->map('GET|POST', '/admin/delete-room/[i:id]?', [
     'role' => 'admin',
     'action' => 'delete-room',
-    'paramsName' => array()
+    'paramsName' => ['id']
 ]);
 
 // Update report status

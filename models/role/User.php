@@ -15,8 +15,6 @@ final class User
 {
     public static function isUser(): bool
     {
-        $g = new AccountGateway();
-
         return isset($_SESSION['accountId']);
     }
 

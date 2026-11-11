@@ -43,7 +43,7 @@ final class Visitor
 
     public function register(string $email, string $passwordHash)
     {
-        global errors;
+        global $errors;
 
         $accountGateway = new AccountGateway();
 
