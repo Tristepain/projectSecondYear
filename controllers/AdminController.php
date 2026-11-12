@@ -383,15 +383,22 @@ final class AdminController
 
     private function updateMembershipStatus() // WARNING: only handles validation, rejection and putting on hold are missing
     {
-        $gateway = new AccountGateway();
+        global $basePath;
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-
-        if ($id !== null && $id !== false) {
-            $gateway->validate($id);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            ErrorMaker::render(405, "This action requires a POST request");
         }
 
-        $this->viewMembers();
+        $id = $this->readPositiveId(INPUT_POST, 'id');
+
+        $adminModel = new Admin();
+
+        if (!$adminModel->validateMembership($id)) {
+            ErrorMaker::render(500, "The membership couldn't be validated");
+        }
+
+        header('Location: ' . $basePath . '/admin/view-members');
+        exit;
     }
 
     private function updatePermissions()
