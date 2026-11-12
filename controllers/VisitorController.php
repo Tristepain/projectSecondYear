@@ -103,6 +103,9 @@ final class VisitorController
 
     private function viewPasswordForgotten()
     {
+        global $twig;
+
+        echo $twig->render('signup.html');
     }
 
     // Authentification

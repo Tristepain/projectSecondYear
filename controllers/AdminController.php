@@ -199,13 +199,22 @@ final class AdminController
     {
         global $twig;
 
-        // Placeholder rooms until the room table is filled
-        $rooms = [
-            new Room(['id' => 1, 'name' => 'Salle Principale', 'street' => '12 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1]),
-            new Room(['id' => 2, 'name' => 'Salle Annexe', 'street' => '14 rue des Billards', 'city' => 'Clermont-Ferrand', 'postalCode' => '63000', 'clubId' => 1])
-        ];
+        $gateway = new RoomGateway();
 
-        echo $twig->render('room-view.html', [
+        // The database columns are snake_case, the Room object expects camelCase keys
+        $rooms = array_map(
+            fn(array $row) => new Room([
+                'id'         => (int) $row['room_id'],
+                'name'       => $row['name'],
+                'street'     => $row['street'],
+                'city'       => $row['city'],
+                'postalCode' => $row['postal_code'],
+                'clubId'     => (int) $row['club_id'],
+            ]),
+            $gateway->findAll()
+        );
+
+        echo $twig->render('room.html', [
             "rooms" => $rooms
         ]);
     }
@@ -253,17 +262,19 @@ final class AdminController
 
     private function deleteRoom()
     {
-        $gateway = new RoomGateway();
+        global $params;
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $id = isset($params['id']) && $params['id'] !== null
+            ? filter_var($params['id'], FILTER_VALIDATE_INT)
+            : filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id === null || $id === false) {
+            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        }
 
         if ($id !== null && $id !== false) {
-            try {
-                $deleted = $gateway->delete($id);
-            } catch (\PDOException $e) {
-                // Foreign key constraint: tables or reservations are still attached to the room
-                $deleted = false;
-            }
+            $adminModel = new Admin();
+            $deleted = $adminModel->deleteRoom($id);
 
             if (!$deleted) {
                 ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
