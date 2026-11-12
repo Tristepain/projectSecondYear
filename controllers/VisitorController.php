@@ -59,7 +59,7 @@ final class VisitorController
 
                 // Authentification
                 case 'login':
-                    if(!isset($_REQUEST["login"]) || !isset($_REQUEST["password"]))
+                    if(!isset($_POST["email"]) || !isset($_POST["password"]))
                     {
                         $this->viewLogin();
                     }
@@ -112,15 +112,22 @@ final class VisitorController
 
     private function login()
     {
-        global $twig, $basePath;
+        global $basePath;
 
         $visitor = new Visitor();
 
-        Validation::val_form_login($_REQUEST["email"],$_REQUEST["password"]);
+        $email = trim((string) $_POST["email"]);
+        $password = (string) $_POST["password"];
 
-        $this->visitor->login($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
+        if ($email === '' || $password === '' || !$visitor->login($email, $password)) {
+            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
+            return;
+        }
 
-        header('Location: ' . $basePath . '/');
+        // Each role lands on the default page of its controller
+        $home = $_SESSION['role'] === 'admin' ? '/admin/' : '/user/';
+
+        header('Location: ' . $basePath . $home);
         exit;
     }
 
@@ -133,7 +140,7 @@ final class VisitorController
         Validation::val_form_register($_REQUEST["email"], $_REQUEST["password"]);
 
         if(empty($errors)) {
-            $this->visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
+            $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
             $this->viewLogin();
         }
     }

@@ -8,7 +8,7 @@ use models\role\Admin;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\objects\clubElement\Room;
+use models\dal\objects\Room;
 
 final class AdminController
 {
@@ -21,6 +21,7 @@ final class AdminController
             'view-room-management',
             'view-report',
             'view-inventory',
+            'view-room-editor',
 
             // Reservation
             'delete-reservation',
@@ -35,6 +36,8 @@ final class AdminController
             'delete-inventory-item',
 
             // Tournament
+            'view-tournament',
+            'create-tournament',
             'delete-tournament',
             'create-general-assembly',
             'delete-general-assembly',
@@ -43,6 +46,7 @@ final class AdminController
             'update-membership-status',
             'update-permissions',
             'delete-user-account',
+
         ];
     }
 
@@ -84,6 +88,10 @@ final class AdminController
                     $this->viewInventory();
                     break;
 
+                case 'view-room-editor':
+                    $this->viewRoomEditor();
+                    break;
+
                 // Reservation
                 case 'delete-reservation':
                     $this->deleteReservation();
@@ -119,6 +127,14 @@ final class AdminController
                     break;
 
                 // Tournament
+                case 'view-tournament':
+                    $this->viewTournament();
+                    break;
+
+                case 'create-tournament':
+                    $this->createTournament();
+                    break;
+                
                 case 'delete-tournament':
                     $this->deleteTournament();
                     break;
@@ -205,13 +221,23 @@ final class AdminController
 
     private function viewReport()
     {
+        global $twig;
+
+        echo $twig->render('reports.html');
+    }
+
+    private function viewRoomEditor()
+    {
+        global $twig;
+
+        echo $twig->render('room-editor.html');
     }
 
     private function viewInventory()
     {
         global $twig;
 
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $inventory = $gateway->findAll();
 
@@ -266,8 +292,7 @@ final class AdminController
 
     private function createInventoryItem()
     {
-        global $con;
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $item = $this->readInventoryItemInput();
 
@@ -278,8 +303,7 @@ final class AdminController
 
     private function updateInventoryItem()
     {
-        global $con;
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $id = $this->readPositiveId(INPUT_POST, 'inventory_id');
         $item = $this->readInventoryItemInput();
@@ -291,8 +315,7 @@ final class AdminController
 
     private function deleteInventoryItem()
     {
-        global $con;
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $id = $this->readPositiveId(INPUT_GET, 'id');
 
@@ -367,8 +390,76 @@ final class AdminController
 
     // Tournament
 
+    private function viewTournament()
+    {
+        global $twig;
+        
+        $tournamentGateway = new \models\dal\gateways\TournamentGateway();
+        $assemblyGateway = new \models\dal\gateways\GeneralAssemblyGateway();
+
+        $tournaments = $tournamentGateway->findAll();
+        $assemblies = $assemblyGateway->findAll();
+
+        echo $twig->render('events.html', [
+            "tournaments" => $tournaments,
+            "assemblies" => $assemblies
+        ]);
+    }
+
+    private function createTournament()
+    {
+        $gateway = new \models\dal\gateways\TournamentGateway();
+        
+        $name = trim((string) filter_input(INPUT_POST, 'name'));
+        $format = trim((string) filter_input(INPUT_POST, 'format'));
+        $date = trim((string) filter_input(INPUT_POST, 'date'));
+        $startTime = trim((string) filter_input(INPUT_POST, 'start_time'));
+        $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($format === '') {
+            $format = 'direct_elimination';
+        }
+
+        if ($startTime === '') {
+            $startTime = '00:00';
+        }
+
+        // The form sends the date as dd/mm/yyyy: convert it to an ISO date-time for PostgreSQL
+        $startDate = \DateTimeImmutable::createFromFormat('!d/m/Y H:i', "$date $startTime");
+        $dateErrors = \DateTimeImmutable::getLastErrors();
+
+        if ($startDate === false || ($dateErrors !== false && $dateErrors['warning_count'] > 0)) {
+            ErrorMaker::render(400, "Invalid tournament date");
+        }
+
+        if ($name === '' || $duration === null || $duration === false) {
+            ErrorMaker::render(400, "Invalid tournament data");
+        }
+
+        $gateway->insert($name, $format, $startDate->format('Y-m-d H:i:s'), $duration);
+
+        $this->redirectToTournaments();
+    }
+
+    /**
+     * Redirect to the tournament page, taking the URL prefix into account.
+     */
+    private function redirectToTournaments(): never
+    {
+        global $basePath;
+
+        header('Location: ' . $basePath . '/admin/view-tournament');
+        exit;
+    }
+
     private function deleteTournament()
     {
+        $gateway = new \models\dal\gateways\TournamentGateway();
+        $id = $this->readPositiveId(INPUT_POST, 'id');
+
+        $gateway->delete($id);
+
+        $this->redirectToTournaments();
     }
 
     private function createGeneralAssembly()

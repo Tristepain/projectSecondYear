@@ -156,6 +156,9 @@ final class UserController
 
     private function viewRoom()
     {
+        global $twig;
+
+        echo $twig->render('room-view.html', ['rooms' => []]);
     }
 
     private function viewCalendar()
@@ -174,15 +177,16 @@ final class UserController
 
     private function viewEvent()
     {
+        global $twig;
+
+        echo $twig->render('events.html', ['tournaments' => [], 'assemblies' => []]);
     }
 
     private function viewMyAccount()
     {
-        global $views;
+        global $twig;
 
-        $params = $_SESSION['user']->toArray();
-        
-        $twig->render('profile.html');
+        echo $twig->render('profile.html');
     }
 
     // Reservation
