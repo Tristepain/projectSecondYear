@@ -8,7 +8,7 @@ use models\role\Admin;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\objects\clubElement\Room;
+use models\dal\objects\Room;
 
 final class AdminController
 {
@@ -21,6 +21,7 @@ final class AdminController
             'view-room-management',
             'view-report',
             'view-inventory',
+            'view-room-editor',
 
             // Reservation
             'delete-reservation',
@@ -85,6 +86,10 @@ final class AdminController
 
                 case 'view-inventory':
                     $this->viewInventory();
+                    break;
+
+                case 'view-room-editor':
+                    $this->viewRoomEditor();
                     break;
 
                 // Reservation
@@ -207,13 +212,23 @@ final class AdminController
 
     private function viewReport()
     {
+        global $twig;
+
+        echo $twig->render('reports.html');
+    }
+
+    private function viewRoomEditor()
+    {
+        global $twig;
+
+        echo $twig->render('room-editor.html');
     }
 
     private function viewInventory()
     {
         global $twig;
 
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $inventory = $gateway->findAll();
 
@@ -238,8 +253,7 @@ final class AdminController
 
     private function deleteRoom()
     {
-        global $con;
-        $gateway = new RoomGateway($con);
+        $gateway = new RoomGateway();
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
@@ -267,8 +281,7 @@ final class AdminController
 
     private function createInventoryItem()
     {
-        global $con;
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $item = $this->readInventoryItemInput();
 
@@ -279,8 +292,7 @@ final class AdminController
 
     private function updateInventoryItem()
     {
-        global $con;
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $id = $this->readPositiveId(INPUT_POST, 'inventory_id');
         $item = $this->readInventoryItemInput();
@@ -292,8 +304,7 @@ final class AdminController
 
     private function deleteInventoryItem()
     {
-        global $con;
-        $gateway = new InventoryGateway($con);
+        $gateway = new InventoryGateway();
 
         $id = $this->readPositiveId(INPUT_GET, 'id');
 
