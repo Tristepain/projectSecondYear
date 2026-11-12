@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace models\role;
 
 use models\dal\gateways\AccountGateway;
-use models\dal\objects\Account;
-
-use PDOException;
-use Exception;
 
 final class Visitor
 {
@@ -17,38 +13,53 @@ final class Visitor
         return !(isset($_SESSION['accountId']));
     }
 
-    public function login(string $login, string $passwordHash)
+    /**
+     * Log an account in with its email address and its password.
+     *
+     * @param string $email It is the email address typed in the login form.
+     * @param string $password It is the plain password typed in the login form.
+     *
+     * @return bool We return `true` if the account is now logged in, otherwise `false`.
+     */
+    public function login(string $email, string $password): bool
     {
         $accountGateway = new AccountGateway();
 
-        $result = $this->accountGateway->findAccount($login, $passwordHash);
+        $rows = $accountGateway->findByEmail($email);
 
-        if($result == NULL) {
-            $errors[] = "Aucun compte n'a été trouvé";
+        if ($rows === []) {
+            return false;
         }
 
-        // A finir
+        $account = $rows[0];
 
-        if(!isset($_SESSION['user'])) {
-            $_SESSION['user'] = $result;
-            session_regenerate_id(true);
+        // The hash stored in the database is checked against the typed password
+        if (!password_verify($password, $account['password_hash'])) {
+            return false;
         }
 
-        $_SESSION['accountId'] = $accountId;
-
-        if($accountGateway->isAdmin($accountId)) {
-            $_SESSION['role'] = 'admin';
+        // Accounts waiting for validation can't log in yet
+        if (($account['status'] ?? null) !== 'valid') {
+            return false;
         }
+
+        // New session ID after login to avoid session fixation
+        session_regenerate_id(true);
+
+        $_SESSION['accountId'] = (int) $account['account_id'];
+        $_SESSION['role'] = $account['is_admin'] ? 'admin' : 'user';
+
+        return true;
     }
 
     public function register(string $email, string $passwordHash)
     {
-        global errors;
+        global $errors;
 
         $accountGateway = new AccountGateway();
 
-        if(!$this->accountGateway->isAccount($email)) {
-            $result = $this->accountGateway->insert([$passwordHash, $email]);
+        if(!$accountGateway->isAccount($email)) {
+            $result = $accountGateway->insert([$passwordHash, $email]);
 
             if(!$result) {
                 $errors[] = "Une erreur est survenue dans la création du compte";
