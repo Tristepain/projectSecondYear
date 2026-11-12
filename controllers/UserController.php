@@ -137,27 +137,37 @@ final class UserController
 
     private function viewReservation()
     {
+        global $twig;
+
+        echo $twig->render('reservations.html');
     }
 
     private function viewRoom()
     {
+        global $twig;
+
+        echo $twig->render('room-view.html', ['rooms' => []]);
     }
 
     private function viewCalendar()
     {
+        global $twig;
+
+        echo $twig->render('calendar.html');
     }
 
     private function viewEvent()
     {
+        global $twig;
+
+        echo $twig->render('events.html', ['tournaments' => [], 'assemblies' => []]);
     }
 
     private function viewMyAccount()
     {
-        global $views;
+        global $twig;
 
-        $params = $_SESSION['user']->toArray();
-        
-        $twig->render('profile.html');
+        echo $twig->render('profile.html');
     }
 
     // Reservation

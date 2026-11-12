@@ -16,7 +16,7 @@ class Room extends Data
     
     public function __construct(array $params)
     {
-        $this->id           = $params["id"];
+        $this->setId((int) $params["id"]);
         $this->name         = $params["name"];
         $this->street       = $params["street"];
         $this->city         = $params["city"];
