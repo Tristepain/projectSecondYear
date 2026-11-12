@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a1b25daa0bb3bdc5080b96ceb13ab41a",
+    "content-hash": "1ba5afa81442c894cf69baa195b439dc",
     "packages": [
         {
             "name": "altorouter/altorouter",
@@ -33,7 +33,14 @@
                     "AltoRouter.php"
                 ]
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "scripts": {
+                "test": [
+                    "vendor/bin/phpunit"
+                ],
+                "check-syntax": [
+                    "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -59,9 +66,6 @@
                 "router",
                 "routing"
             ],
-            "support": {
-                "source": "https://github.com/dannyvankooten/AltoRouter/tree/2.0.3"
-            },
             "time": "2025-01-05T20:33:28+00:00"
         },
         {
@@ -391,8 +395,9 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "ext-pdo": "*"
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }

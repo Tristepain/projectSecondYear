@@ -1,14 +1,55 @@
 <?php
 
-$env = parse_ini_file(__DIR__ . '/../.env', false, INI_SCANNER_RAW);
-if ($env === false) {
-    die('Fichier .env introuvable ou illisible');
+declare(strict_types=1);
+
+/**
+ * Read a configuration value from the environment, then from the local .env file.
+ *
+ * @param string $key It is the name of the variable.
+ * @param bool $required If `true`, a missing or empty value stops the application.
+ *
+ * @return ?string We return the value, or `null` when an optional variable is missing.
+ *
+ * @throws RuntimeException When a required variable is missing.
+ */
+function getEnvValue(string $key, bool $required = true): ?string
+{
+    global $env;
+
+    $value = getenv($key);
+
+    if ($value === false || $value === '') {
+        $value = $env[$key] ?? null;
+    }
+
+    if ($value === null || $value === '') {
+        if ($required) {
+            throw new RuntimeException("Missing environment variable: $key");
+        }
+
+        return null;
+    }
+
+    return (string) $value;
 }
 
-// PATH
-$basePath = $env["BASE_PATH"];
+// Load local environment file if available
+$envPath = __DIR__ . '/../.env';
+$env = [];
 
-// DATABASE
-$dsn = $env['DB_HOST'];
-$login = $env['DB_LOGIN'];
-$password = $env['DB_PASSWORD'];
+if (is_file($envPath)) {
+    $env = parse_ini_file($envPath, false, INI_SCANNER_RAW);
+
+    if ($env === false) {
+        throw new RuntimeException('Unable to parse .env file.');
+    }
+}
+
+// Database
+$dbHost = getEnvValue('DB_HOST');
+$dbPort = getEnvValue('DB_PORT');
+$dbName = getEnvValue('DB_NAME');
+$dbUser = getEnvValue('DB_USER');
+$dbPassword = getEnvValue('DB_PASSWORD');
+
+?>

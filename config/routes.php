@@ -1,256 +1,317 @@
 <?php
 
-global $router;
+declare(strict_types=1);
 
-//Routes par défaut : NE PAS TOUCHER SVP
+// Kebab-case action names
+$router->addMatchTypes(['slug' => '[a-z0-9]++(?:-[a-z0-9]++)*']);
+
+// Default routes (do not modify)
 $router->map('GET|POST','/',array());
 $router->map('GET|POST','',array());
 
-// Routes Admin
 
-// Routes inventaire
-$router->map('GET', '/admin/inventory', [
+// ADMIN ROUTES
+
+// View members page
+$router->map('GET|POST','/admin/view-members', [
     'role' => 'admin',
-    'action' => 'goToInventory',
+    'action' => 'view-members',
     'paramsName' => array()
 ]);
 
-$router->map('POST', '/admin/inventory/add', [
+// View account page
+$router->map('GET|POST','/admin/view-account/[i:adherentId]?', [
     'role' => 'admin',
-    'action' => 'addItem',
+    'action' => 'view-account',
+    'paramsName' => array('adherentId')
+]);
+
+// View room management page
+$router->map('GET|POST','/admin/view-room-management', [
+    'role' => 'admin',
+    'action' => 'view-room-management',
     'paramsName' => array()
 ]);
 
-$router->map('POST', '/admin/inventory/update/[i:id]', [
+// View report page
+$router->map('GET|POST','/admin/view-report', [
     'role' => 'admin',
-    'action' => 'updateItem',
-    'paramsName' => array("id")
-]);
-
-$router->map('GET', '/admin/inventory/delete/[i:id]', [
-    'role' => 'admin',
-    'action' => 'deleteItem',
-    'paramsName' => array("id")
-]);
-
-// Routes rooms
-$router->map('GET', '/admin/rooms', [
-    'role' => 'admin',
-    'action' => 'goToRoom',
+    'action' => 'view-report',
     'paramsName' => array()
 ]);
 
-// Routes reports
-$router->map('GET', '/admin/reports', [
+// View inventory page
+$router->map('GET|POST','/admin/view-inventory', [
     'role' => 'admin',
-    'action' => 'goToSignalements',
+    'action' => 'view-inventory',
     'paramsName' => array()
 ]);
 
-$router->map('GET', '/admin/reports/update/[i:id]/[a:state]', [
+// Delete reservation
+$router->map('POST','/admin/delete-reservation', [
     'role' => 'admin',
-    'action' => 'changeReportState',
-    'paramsName' => array("id", "state")
-]);
-
-// Routes adherents
-$router->map('GET', '/admin/adherents', [
-    'role' => 'admin',
-    'action' => 'goToAdherents',
+    'action' => 'delete-reservation',
     'paramsName' => array()
 ]);
 
-$router->map('GET', '/admin/adherents/validate/[i:id]', [
+// Create room
+$router->map('POST','/admin/create-room', [
     'role' => 'admin',
-    'action' => 'validateAdherent',
-    'paramsName' => array("id")
+    'action' => 'create-room',
+    'paramsName' => array()
 ]);
 
-$router->map('GET', '/admin/adherents/reject/[i:id]', [
+// Update room
+$router->map('POST','/admin/update-room', [
     'role' => 'admin',
-    'action' => 'removeAdherent',
-    'paramsName' => array("id")
+    'action' => 'update-room',
+    'paramsName' => array()
 ]);
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Delete room
+$router->map('GET|POST', '/admin/delete-room/[i:id]?', [
+    'role' => 'admin',
+    'action' => 'delete-room',
+    'paramsName' => ['id']
+]);
 
+// Update report status
+$router->map('GET|POST','/admin/update-report-status/[i:id]/[a:status]', [
+    'role' => 'admin',
+    'action' => 'update-report-status',
+    'paramsName' => ['id', 'status']
+]);
 
-//* ROUTES ADMIN *//
+// Create inventory item
+$router->map('POST','/admin/create-inventory-item', [
+    'role' => 'admin',
+    'action' => 'create-inventory-item',
+    'paramsName' => array()
+]);
 
-//route action deconnecter
-$router->map('GET|POST','/admin/deconnecter', [
-    'role' => 'admin',          //role nécessaire pour utiler la route
-    'action' => "deconnecter",  //nom de l'action
-    'paramsName' => array()     //Nom des paramètres à extraire, ici aucun, voir routes par défaut de la catégorie comme exemple
-    ]
-);
+// Update inventory item
+$router->map('POST','/admin/update-inventory-item/[i:id]', [
+    'role' => 'admin',
+    'action' => 'update-inventory-item',
+    'paramsName' => ['id']
+]);
 
+// Delete inventory item
+$router->map('POST','/admin/delete-inventory-item/[i:id]', [
+    'role' => 'admin',
+    'action' => 'delete-inventory-item',
+    'paramsName' => ['id']
+]);
 
-//route action voirUser
-$router->map('GET|POST','/admin/voirUser/[i:id]?', [
-    'role' => 'admin',          //role nécessaire pour utiler la route
-    'action' => "deconnecter",  //nom de l'action
-    'paramsName' => array("id")     //Nom des paramètres à extraire, ici aucun, voir routes par défaut de la catégorie comme exemple
-    ]
-);
+// Delete tournament
+$router->map('POST','/admin/delete-tournament', [
+    'role' => 'admin',
+    'action' => 'delete-tournament',
+    'paramsName' => array()
+]);
 
-//route action demoAction1 : 2 var
-$router->map('GET','/admin/demoAction1/[a:parameter1]?/[a:parameter2]?',[
-        'role' => 'admin',
-        'action' => "demoAction1",
-        'paramsName' => ["parameter1","parameter2"]
-    ]
-);
+// Create general assembly
+$router->map('POST','/admin/create-general-assembly', [
+    'role' => 'admin',
+    'action' => 'create-general-assembly',
+    'paramsName' => array()
+]);
 
-//route action demoAction1 : 4 var
-$router->map('GET','/admin/demoAction1/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
-        'role' => 'admin',
-        'action' => "demoAction1",
-        'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
-    ]
-);
+// Delete general assembly
+$router->map('POST','/admin/delete-general-assembly', [
+    'role' => 'admin',
+    'action' => 'delete-general-assembly',
+    'paramsName' => array()
+]);
 
-//route action demoAction2Num
-$router->map('GET','/admin/demoAction2Num/[i:param1]/[i:param2]',[
-        'role' => 'admin',
-        'action' => "demoAction2Num",
-        'paramsName' => ["param1","param2"]
-    ]
-);
+// Update membership status
+$router->map('POST','/admin/update-membership-status', [
+    'role' => 'admin',
+    'action' => 'update-membership-status',
+    'paramsName' => array()
+]);
 
+// Update permissions
+$router->map('POST','/admin/update-permissions', [
+    'role' => 'admin',
+    'action' => 'update-permissions',
+    'paramsName' => array()
+]);
 
-//route erreur demoAction2Num : manque 2 params
-$router->map('GET','/admin/demoAction2Num/',[
-        "error" => array("Il manque les deux paramètres.")
-    ]
-);
+// Delete user account
+$router->map('POST','/admin/delete-user-account', [
+    'role' => 'admin',
+    'action' => 'delete-user-account',
+    'paramsName' => array()
+]);
 
-//route erreur demoAction2Var : manque second param
-$router->map('GET','/admin/demoAction2Num/[i:param1]',[
-        "error" => array("Il manque le second paramètre.")
-    ]
-);
-
-//route erreur demoAction2Var : manque second param + param 1 invalide
-$router->map('GET','/admin/demoAction2Num/[a:param1]',[
-        "error" => array("Le premier paramètre n'est pas un nombre.","Il manque le second paramètre.")
-    ]
-);
-
-//route erreur demoAction2Var : param 2 invalide
-$router->map('GET','/admin/demoAction2Num/[i:param1]/[a:param2]',[
-        "error" => array("Le deuxième paramètre n'est pas un nombre.")
-    ]
-);
-
-//route erreur demoAction2Var : param 1 invalide
-$router->map('GET','/admin/demoAction2Num/[a:param1]/[i:param2]',[
-        "error" => array("Le premier paramètre n'est pas un nombre.")
-    ]
-);
-
-//route erreur demoAction2Var : params 1&2 invalides
-$router->map('GET','/admin/demoAction2Num/[a:param1]/[a:param2]',[
-        "error" => array("Le premier paramètre n'est pas un nombre.","Le deuxième paramètre n'est pas un nombre.")
-    ]
-);
-
-
-
-
-
-
-
-
-
-
-
-
-//Routes par défaut, LAISSER EN DERNIER DE LA CATEGORIE
-$router->map('GET|POST','/admin/[a:action]?', [
+// Default action (last route)
+$router->map('GET|POST','/admin/[slug:action]?', [
     'role' => 'admin',
     'action' => NULL,
     'paramsName' => array()
-    ]
-);
-
-/* A éviter d'utiliser, pseudo-exemple
-$router->map('GET|POST','/admin/nomAction/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
-        'role' => 'admin',
-        'action' => nomAction,
-        'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
-    ]
-);
-*/
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+]);
 
 
-//* ROUTES USER *//
-$router->map('GET|POST','/user/deconnecter', [
+
+// USER ROUTES
+
+// View reservation page
+$router->map('GET|POST','/user/view-reservation', [
     'role' => 'user',
-    'action' => "deconnecter",
+    'action' => 'view-reservation',
     'paramsName' => array()
-    ]
-);
+]);
 
+// View room page
+$router->map('GET|POST','/user/view-room', [
+    'role' => 'user',
+    'action' => 'view-room',
+    'paramsName' => array()
+]);
 
+// View calendar page
+$router->map('GET|POST','/user/view-calendar', [
+    'role' => 'user',
+    'action' => 'view-calendar',
+    'paramsName' => array()
+]);
 
+// View event page
+$router->map('GET|POST','/user/view-event', [
+    'role' => 'user',
+    'action' => 'view-event',
+    'paramsName' => array()
+]);
 
+// View my account page
+$router->map('GET|POST','/user/view-my-account', [
+    'role' => 'user',
+    'action' => 'view-my-account',
+    'paramsName' => array()
+]);
 
+// Make my reservation
+$router->map('POST','/user/make-my-reservation', [
+    'role' => 'user',
+    'action' => 'make-my-reservation',
+    'paramsName' => array()
+]);
 
+// Cancel my reservation
+$router->map('POST','/user/cancel-my-reservation', [
+    'role' => 'user',
+    'action' => 'cancel-my-reservation',
+    'paramsName' => array()
+]);
 
+// Report table issue
+$router->map('POST','/user/report-table-issue', [
+    'role' => 'user',
+    'action' => 'report-table-issue',
+    'paramsName' => array()
+]);
 
+// Create my tournament
+$router->map('POST','/user/create-my-tournament', [
+    'role' => 'user',
+    'action' => 'create-my-tournament',
+    'paramsName' => array()
+]);
 
+// Cancel my tournament
+$router->map('POST','/user/cancel-my-tournament', [
+    'role' => 'user',
+    'action' => 'cancel-my-tournament',
+    'paramsName' => array()
+]);
 
+// Update my account
+$router->map('POST','/user/update-my-account', [
+    'role' => 'user',
+    'action' => 'update-my-account',
+    'paramsName' => array()
+]);
 
-//Routes par défaut, LAISSER EN DERNIER DE LA CATEGORIE
-$router->map('GET|POST','/user/[a:action]?', [
+// Delete my account
+$router->map('POST','/user/delete-my-account', [
+    'role' => 'user',
+    'action' => 'delete-my-account',
+    'paramsName' => array()
+]);
+
+// Read notification
+$router->map('POST','/user/read-notification', [
+    'role' => 'user',
+    'action' => 'read-notification',
+    'paramsName' => array()
+]);
+
+// Logout
+$router->map('POST','/user/logout', [
+    'role' => 'user',
+    'action' => 'logout',
+    'paramsName' => array()
+]);
+
+// Default action (last route)
+$router->map('GET|POST','/user/[slug:action]?', [
     'role' => 'user',
     'action' => NULL,
     'paramsName' => array()
-    ]
-);
-
-/* A éviter d'utiliser, pseudo-exemple
-$router->map('GET|POST','/admin/nomAction/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
-        'role' => 'admin',
-        'action' => nomAction,
-        'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
-    ]
-);
-*/
-
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-//* ROUTES VISITEUR *//
+]);
 
 
 
+// VISITOR ROUTES
 
+// View login page
+$router->map('GET|POST', '/visitor/view-login', [
+    'role' => 'visitor',
+    'action' => 'view-login',
+    'paramsName' => array()
+]);
 
+// View register page
+$router->map('GET|POST', '/visitor/view-register', [
+    'role' => 'visitor',
+    'action' => 'view-register',
+    'paramsName' => array()
+]);
 
+// View password forgotten page
+$router->map('GET|POST', '/visitor/view-password-forgotten', [
+    'role' => 'visitor',
+    'action' => 'view-password-forgotten',
+    'paramsName' => array()
+]);
 
+// Register
+$router->map('POST', '/visitor/register', [
+    'role' => 'visitor',
+    'action' => 'register',
+    'paramsName' => array()
+]);
 
+// Login
+$router->map('POST', '/visitor/login', [
+    'role' => 'visitor',
+    'action' => 'login',
+    'paramsName' => array()
+]);
 
+// Password forgotten
+$router->map('POST', '/visitor/password-forgotten', [
+    'role' => 'visitor',
+    'action' => 'password-forgotten',
+    'paramsName' => array()
+]);
 
-
-//Routes par défaut, LAISSER EN DERNIER DE LA CATEGORIE
-$router->map('GET|POST','/visit/[a:action]?', [
+// Default action (last route)
+$router->map('GET|POST','/visitor/[slug:action]?', [
     'role' => 'visitor',
     'action' => NULL,
     'paramsName' => array()
-    ]
-);
-
-/* A éviter d'utiliser, pseudo-exemple
-$router->map('GET|POST','/admin/nomAction/[a:parameter1]?/[a:parameter2]?/[a:parameter3]?/[a:parameter4]?',[
-        'role' => 'admin',
-        'action' => nomAction,
-        'paramsName' => ["parameter1","parameter2","parameter3","parameter4"]
-    ]
-);
-*/
+]);
 
 ?>

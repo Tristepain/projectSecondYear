@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendrier — Compagnon Billard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            felt: { DEFAULT: '#1F4D3D', light: '#2C6650', dark: '#153A2D' },
+            brass: { DEFAULT: '#C69B3D', light: '#E2C784' },
+            wood: '#7A4B28',
+            ink: '#1C1F1D',
+            paper: '#FAF9F5',
+            line: '#E4E1D8',
+            available: '#2F8F5B',
+            occupied: '#C0392B',
+            pending: '#C69B3D',
+            outoforder: '#8C8C88'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer components {
+      .nav-group-title {
+        @apply mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40;
+      }
+
+      .nav-link {
+        @apply flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white;
+      }
+
+      .nav-link-active {
+        @apply flex items-center rounded-md bg-white/10 px-3 py-2 font-medium text-white;
+      }
+
+      .page-header {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-5 sm:px-8;
+      }
+
+      .page-title {
+        @apply font-display text-2xl;
+      }
+
+      .page-subtitle {
+        @apply mt-0.5 text-sm text-ink/45;
+      }
+
+      .card {
+        @apply rounded-xl border border-line bg-white shadow-sm;
+      }
+
+      .card-title {
+        @apply font-display text-lg;
+      }
+
+      .section-label {
+        @apply mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40;
+      }
+
+      .form-input-compact {
+        @apply rounded-lg border border-line bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30;
+      }
+
+      .view-toggle-btn {
+        @apply rounded-md px-3 py-1.5 text-xs font-medium transition-colors text-ink/60 hover:text-ink;
+      }
+
+      .view-toggle-btn-active {
+        @apply rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-felt shadow-sm;
+      }
+
+      .closed-slot {
+        @apply bg-line/45 text-ink/30 select-none flex items-center justify-center text-[10px] uppercase font-medium tracking-wider;
+      }
+
+      .open-slot {
+        @apply bg-transparent transition-colors hover:bg-paper/80;
+      }
+
+      .nav-arrow-btn {
+        @apply flex h-8 w-8 items-center justify-center rounded-md border border-line text-sm font-semibold text-ink/70 hover:bg-paper hover:text-ink transition-colors active:scale-95;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-paper text-ink">
+
+  <!-- MENU OVERLAY -->
+  <div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 lg:hidden" aria-hidden="true"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 lg:translate-x-0">
+    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+
+    <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
+      <a href="{{ basePath }}/user/view-room" class="flex items-center gap-3">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+          <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
+          <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
+        </svg>
+        <div>
+          <p class="font-display text-lg leading-none text-white">Compagnon Billard</p>
+          <p class="mt-1 text-xs text-paper/60">Billiard Club 63</p>
+        </div>
+      </a>
+    </div>
+
+    <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
+        <div>
+          <p class="nav-group-title">Club</p>
+          <ul class="space-y-1 text-sm">
+            <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
+            <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
+            <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
+            <li><a href="" class="nav-link">Événements</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="nav-group-title">Administration</p>
+          <ul class="space-y-1 text-sm">
+            <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
+            <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
+            <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
+            <li><a href="" class="nav-link">Éditer une salle</a></li>
+          </ul>
+        </div>
+      </nav>
+
+    <!-- PROFIL & LOGOUT -->
+    <div class="relative border-t border-white/10 px-4 py-4">
+      <div class="flex items-center gap-1">
+        <a href="{{ basePath }}/user/view-my-account" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
+          <span class="truncate text-xs text-white">Laurent Provot</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="lg:pl-64">
+    <!-- MOBILE TOPBAR -->
+    <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
+      <button id="menu-open" type="button" aria-label="Ouvrir le menu" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <span class="font-display text-lg leading-none">Compagnon Billard</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Calendrier</h1>
+        <p class="page-subtitle">Réservations, tournois et assemblées générales du club.</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <select aria-label="Salle" class="form-input-compact">
+          <option>Salle du Puy-en-Velay</option>
+          <option>Salle d'Yssingeaux</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="space-y-6 p-4 sm:p-8">
+
+      <!-- BARRE DE RECHERCHE + BOUTONS MOIS/SEMAINE -->
+      <section class="card p-4">
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div class="relative flex-1">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink/40">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <input
+              type="text"
+              placeholder="Rechercher par adhérent, numéro de table, événement ou filtre..."
+              class="w-full rounded-lg border border-line bg-paper/50 py-2 pl-10 pr-24 text-sm text-ink placeholder:text-ink/35 focus:border-felt focus:bg-white focus:outline-none focus:ring-2 focus:ring-felt/30"
+              title="Barre de recherche (bientôt disponible)"
+            >
+            <div class="absolute inset-y-0 right-1 flex items-center pr-1.5">
+              <button type="button" class="flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink/65 hover:bg-paper" title="Options de filtrage détaillées">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+                <span>Filtres</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- COMMUTATEUR VUE MOIS / SEMAINE -->
+          <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0">
+            <span class="text-xs font-medium text-ink/40 uppercase tracking-wider hidden sm:inline">Affichage :</span>
+            <div class="inline-flex rounded-lg border border-line bg-paper p-1">
+              <button id="view-month-btn" type="button" class="view-toggle-btn-active flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Mois</span>
+              </button>
+              <button id="view-week-btn" type="button" class="view-toggle-btn flex items-center gap-1.5">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="8" y1="6" x2="21" y2="6"></line>
+                  <line x1="8" y1="12" x2="21" y2="12"></line>
+                  <line x1="8" y1="18" x2="21" y2="18"></line>
+                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                </svg>
+                <span>Semaine</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALENDRIER + DETAIL -->
+      <div class="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
+        <div>
+          <!-- VUE PAR MOIS -->
+          <section id="month-container" class="card p-6">
+            <div class="mb-4 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <button id="btn-prev-month" type="button" aria-label="Mois précédent" class="nav-arrow-btn">‹</button>
+                <button id="btn-today-month" type="button" class="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-paper">Aujourd'hui</button>
+                <button id="btn-next-month" type="button" aria-label="Mois suivant" class="nav-arrow-btn">›</button>
+              </div>
+              <p id="month-title" class="card-title select-none">Septembre 2026</p>
+              <div class="w-16"></div>
+            </div>
+            <div class="mb-2 grid grid-cols-7 text-xs font-medium text-ink/40 text-center">
+              <div class="py-1">Lun</div>
+              <div class="py-1">Mar</div>
+              <div class="py-1">Mer</div>
+              <div class="py-1">Jeu</div>
+              <div class="py-1">Ven</div>
+              <div class="py-1">Sam</div>
+              <div class="py-1">Dim</div>
+            </div>
+            <div id="month-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+          </section>
+
+          <!-- VUE PAR SEMAINE -->
+          <section id="week-container" class="card hidden p-6 overflow-hidden">
+            <div class="mb-4 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <button id="btn-prev-week" type="button" aria-label="Semaine précédente" class="nav-arrow-btn">‹</button>
+                <button id="btn-today-week" type="button" class="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-paper">Aujourd'hui</button>
+                <button id="btn-next-week" type="button" aria-label="Semaine suivante" class="nav-arrow-btn">›</button>
+              </div>
+              <div>
+                <p id="week-title" class="card-title text-base sm:text-lg text-center select-none">Semaine du 21 au 27 Septembre 2026</p>
+                <p class="text-[11px] text-center text-ink/45">Horaires réels d'ouverture appliqués</p>
+              </div>
+              <div class="w-16"></div>
+            </div>
+
+            <div class="overflow-x-auto rounded-lg border border-line">
+              <div class="min-w-[700px]">
+                <div id="week-header-cols" class="grid grid-cols-8 border-b border-line bg-paper text-center text-xs"></div>
+                <div id="week-grid-rows" class="divide-y divide-line/60 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Légende -->
+            <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-ink/60">
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-line bg-line/50"></span> Salle fermée</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-line bg-white"></span> Créneau disponible</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-felt"></span> Réservation</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-brass"></span> Tournoi</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-wood"></span> Assemblée</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- DETAILS DU JOUR SELECTIONNE -->
+        <section class="card p-5">
+          <p id="selected-day-label" class="section-label">22/09/2026</p>
+          <ul id="selected-day-list" class="space-y-3 text-sm"></ul>
+          <a
+            id="reserve-day-link"
+            href="{{ basePath }}/user/view-reservation"
+            class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-felt px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-felt-dark"
+          >
+            Réserver ce jour
+          </a>
+          <a
+            id="reserve-day-link"
+            href="{{ basePath }}/index.php?action=view-reservation&date=2026-09-22"
+            class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-felt px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-felt-dark"
+          >
+            Réserver ce jour
+          </a>
+          <ul id="selected-day-list" class="space-y-3 text-sm"></ul>
+          <div class="mt-5 space-y-2 border-t border-line pt-4 text-xs text-ink/50">
+            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-felt"></span>Réservation</p>
+            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brass"></span>Tournoi</p>
+            <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-wood"></span>Assemblée générale</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- SCRIPT DU CALENDRIER (NAVIGATION FONCTIONNELLE) -->
+  <script>
+    const BASE_PATH = '{{ basePath }}';
+    // Événements répartis sur plusieurs mois pour tester la navigation
+    const EVENTS = [
+      // Août 2026
+      { date: '2026-08-14', hour: 15, title: 'Table 2', desc: '15h00 - 17h00 · Réservation estivale', type: 'reservation' },
+      { date: '2026-08-28', hour: 19, title: 'Tournoi d\'été Snooker', desc: '19h00 - 22h00', type: 'tournament' },
+
+      // Septembre 2026
+      { date: '2026-09-03', hour: 14, title: 'Table 3', desc: '14h00 - 15h30 · Réservation', type: 'reservation' },
+      { date: '2026-09-08', hour: 18, title: 'Tournoi Découverte', desc: '18h00 - 21h00', type: 'tournament' },
+      { date: '2026-09-12', hour: 10, title: 'Table 1', desc: '10h00 - 11h30', type: 'reservation' },
+      { date: '2026-09-12', hour: 15, title: 'Table 4', desc: '15h00 - 17h00', type: 'reservation' },
+      { date: '2026-09-18', hour: 19, title: 'Assemblée générale club', desc: '19h00 - 21h30 · Salle du Puy', type: 'assembly' },
+      { date: '2026-09-22', hour: 18, title: 'Table 1 — 18h00 · 19h00', desc: 'Réservation · L. Provot', type: 'reservation' },
+      { date: '2026-09-22', hour: 19, title: 'Tournoi amical Snooker', desc: '19h00 – 22h00 · Salle du Puy', type: 'tournament' },
+      { date: '2026-09-23', hour: 14, title: 'Table 2 — 14h00 · 16h00', desc: 'Réservation', type: 'reservation' },
+      { date: '2026-09-27', hour: 16, title: 'Table 2 — 16h00 · 18h00', desc: 'Réservation', type: 'reservation' },
+
+      // Octobre 2026
+      { date: '2026-10-06', hour: 18, title: 'Table 1 — Entraînement', desc: '18h00 - 19h30', type: 'reservation' },
+      { date: '2026-10-17', hour: 14, title: 'Open d\'Automne Billard', desc: '14h00 - 20h00 · Tournoi régional', type: 'tournament' },
+      { date: '2026-10-24', hour: 10, title: 'Table 3 & Table 4', desc: '10h00 - 12h00', type: 'reservation' },
+
+      // Novembre 2026
+      { date: '2026-11-05', hour: 19, title: 'Soirée Blackball Challenge', desc: '19h00 - 22h30', type: 'tournament' },
+      { date: '2026-11-20', hour: 18, title: 'Réunion du bureau', desc: '18h00 - 20h00', type: 'assembly' }
+    ];
+
+    const EVENT_COLORS = {
+      reservation: 'bg-felt',
+      tournament: 'bg-brass',
+      assembly: 'bg-wood'
+    };
+
+    const EVENT_BADGE_STYLES = {
+      reservation: 'bg-felt/15 border-l-2 border-felt text-felt-dark font-medium',
+      tournament: 'bg-brass/25 border-l-2 border-brass text-ink font-semibold',
+      assembly: 'bg-wood/20 border-l-2 border-wood text-wood font-semibold'
+    };
+
+    // Horaires d'ouverture de la salle :
+    // Lun-Ven : 10h à 23h | Sam-Dim : 9h à 20h
+    const OPENING_HOURS = {
+      1: { start: 10, end: 23, label: '10h – 23h' }, // Lun
+      2: { start: 10, end: 23, label: '10h – 23h' }, // Mar
+      3: { start: 10, end: 23, label: '10h – 23h' }, // Mer
+      4: { start: 10, end: 23, label: '10h – 23h' }, // Jeu
+      5: { start: 10, end: 23, label: '10h – 23h' }, // Ven
+      6: { start: 9,  end: 20, label: '9h – 20h'  }, // Sam
+      0: { start: 9,  end: 20, label: '9h – 20h'  }  // Dim
+    };
+
+    // Date de référence (22 Septembre 2026)
+    let currentYear = 2026;
+    let currentMonth = 8; // 0 = Janvier, 8 = Septembre
+    let currentDay = 22;
+    let selectedDateISO = '2026-09-22';
+    let currentView = 'month'; // 'month' ou 'week'
+
+    function formatISO(y, m, d) {
+      const mm = String(m + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      return `${y}-${mm}-${dd}`;
+    }
+
+    function capitalize(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Récupère le lundi d'une date donnée
+    function getMondayDate(d) {
+      const date = new Date(d);
+      const day = (date.getDay() + 6) % 7;
+      date.setDate(date.getDate() - day);
+      date.setHours(0, 0, 0, 0);
+      return date;
+    }
+
+    function updateDayDetails(isoString) {
+      selectedDateISO = isoString;
+      const [y, m, d] = isoString.split('-');
+      document.getElementById('selected-day-label').textContent = `${d}/${m}/${y}`;
+
+      const reserveLink = document.getElementById('reserve-day-link');
+      if (reserveLink) {
+        reserveLink.href = `${basePath}` . '/user/view-reservation?date=' + isoString;
+      }
+
+      // Le bouton « Réserver ce jour » pointe vers la page de réservation
+      // avec la date sélectionnée pré-remplie.
+      const reserveLink = document.getElementById('reserve-day-link');
+      if (reserveLink) {
+        reserveLink.href = `${BASE_PATH}/index.php?action=view-reservation&date=${isoString}`;
+      }
+
+      const listElem = document.getElementById('selected-day-list');
+      const matchingEvents = EVENTS.filter(ev => ev.date === isoString);
+
+      if (matchingEvents.length === 0) {
+        listElem.innerHTML = `
+          <li class="rounded-lg border border-dashed border-line p-5 text-center text-xs text-ink/40">
+            Aucun événement ni réservation pour ce jour.
+          </li>
+        `;
+        return;
+      }
+
+      listElem.innerHTML = matchingEvents.map(ev => `
+        <li class="flex gap-2.5 rounded-lg border border-line p-2.5 hover:bg-paper/50 transition-colors">
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${EVENT_COLORS[ev.type] || 'bg-felt'}"></span>
+          <div>
+            <p class="font-medium text-ink">${ev.title}</p>
+            <p class="text-xs text-ink/45">${ev.desc}</p>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // Rendu du mois
+    function renderMonthView() {
+      const titleElem = document.getElementById('month-title');
+      const gridElem = document.getElementById('month-grid');
+
+      const dateObj = new Date(currentYear, currentMonth, 1);
+      titleElem.textContent = capitalize(dateObj.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
+
+      gridElem.innerHTML = '';
+
+      // Calcul du premier jour (Lundi = 0)
+      const firstDayOffset = (dateObj.getDay() + 6) % 7;
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      // Cases vides avant le 1er jour
+      for (let i = 0; i < firstDayOffset; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'opacity-10';
+        gridElem.appendChild(empty);
+      }
+
+      // Cases des jours
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cellISO = formatISO(currentYear, currentMonth, day);
+        const isSelected = (cellISO === selectedDateISO);
+        const dayEvents = EVENTS.filter(ev => ev.date === cellISO);
+
+        const dotsHtml = dayEvents
+          .map(ev => `<span class="inline-block h-1.5 w-1.5 rounded-full ${EVENT_COLORS[ev.type]}"></span>`)
+          .join('');
+
+        const cell = document.createElement('div');
+        cell.className = `month-day-cell h-12 cursor-pointer rounded-lg border px-1.5 py-1.5 text-xs sm:h-16 sm:px-2 transition ${
+          isSelected ? 'border-felt bg-felt/5 font-bold text-felt-dark' : 'border-line hover:bg-paper'
+        }`;
+        cell.innerHTML = `
+          <span>${day}</span>
+          <div class="mt-1.5 flex gap-1 flex-wrap">${dotsHtml}</div>
+        `;
+
+        cell.addEventListener('click', () => {
+          window.location.href = `${basePath}` . '/user/view-reservation?date=' + cellISO;
+        });
+
+        cell.addEventListener('click', () => {
+          currentDay = day;
+          document.querySelectorAll('.month-day-cell').forEach(c => {
+            c.classList.remove('border-felt', 'bg-felt/5', 'font-bold', 'text-felt-dark');
+            c.classList.add('border-line');
+          });
+          cell.classList.remove('border-line');
+          cell.classList.add('border-felt', 'bg-felt/5', 'font-bold', 'text-felt-dark');
+          updateDayDetails(cellISO);
+        });
+
+        gridElem.appendChild(cell);
+      }
+    }
+
+    // Rendu de la semaine
+    function renderWeekView() {
+      const baseDate = new Date(currentYear, currentMonth, currentDay);
+      const monday = getMondayDate(baseDate);
+
+      const weekDays = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        weekDays.push(d);
+      }
+      const sunday = weekDays[6];
+
+      // Titre semaine
+      const weekTitleElem = document.getElementById('week-title');
+      if (monday.getMonth() === sunday.getMonth()) {
+        const mName = capitalize(sunday.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
+        weekTitleElem.textContent = `Semaine du ${monday.getDate()} au ${sunday.getDate()} ${mName}`;
+      } else {
+        const m1 = capitalize(monday.toLocaleDateString('fr-FR', { month: 'short' }));
+        const m2 = capitalize(sunday.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }));
+        weekTitleElem.textContent = `Semaine du ${monday.getDate()} ${m1} au ${sunday.getDate()} ${m2}`;
+      }
+
+      // En-têtes colonnes (Heure + 7 Jours)
+      const headerElem = document.getElementById('week-header-cols');
+      const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+      let headerHtml = `<div class="py-2.5 font-medium text-ink/45">Horaire</div>`;
+
+      weekDays.forEach((wDate, idx) => {
+        const iso = formatISO(wDate.getFullYear(), wDate.getMonth(), wDate.getDate());
+        const isSelected = (iso === selectedDateISO);
+        const schedule = OPENING_HOURS[wDate.getDay()];
+
+        headerHtml += `
+          <div class="py-2 border-l border-line/60 cursor-pointer hover:bg-white/80 transition-colors ${isSelected ? 'bg-felt/10 font-bold text-felt-dark' : ''}" data-iso="${iso}" data-day="${wDate.getDate()}" data-month="${wDate.getMonth()}" data-year="${wDate.getFullYear()}">
+            <span class="block text-xs ${isSelected ? 'text-felt-dark font-bold' : 'text-ink font-semibold'}">${dayNames[idx]} ${wDate.getDate()}</span>
+            <span class="text-[10px] ${isSelected ? 'text-felt font-medium' : 'text-ink/40'}">${schedule.label}</span>
+          </div>
+        `;
+      });
+      headerElem.innerHTML = headerHtml;
+
+      // Clic en-tête jour semaine
+      headerElem.querySelectorAll('[data-iso]').forEach(col => {
+        col.addEventListener('click', () => {
+          currentYear = parseInt(col.getAttribute('data-year'), 10);
+          currentMonth = parseInt(col.getAttribute('data-month'), 10);
+          currentDay = parseInt(col.getAttribute('data-day'), 10);
+          updateDayDetails(col.getAttribute('data-iso'));
+          renderWeekView();
+        });
+      });
+
+      // Grille horaire 9h à 23h
+      const rowsElem = document.getElementById('week-grid-rows');
+      rowsElem.innerHTML = '';
+
+      for (let h = 9; h <= 23; h++) {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-8 items-center min-h-[44px]';
+
+        const hourStr = `${h < 10 ? '0' + h : h}:00`;
+        let rowHtml = `<div class="text-center font-mono text-[11px] text-ink/40 py-2">${hourStr}</div>`;
+
+        weekDays.forEach(wDate => {
+          const iso = formatISO(wDate.getFullYear(), wDate.getMonth(), wDate.getDate());
+          const isSelected = (iso === selectedDateISO);
+          const schedule = OPENING_HOURS[wDate.getDay()];
+          const isOpen = (h >= schedule.start && h < schedule.end);
+
+          if (!isOpen) {
+            rowHtml += `
+              <div class="h-full border-l border-line/60 closed-slot py-2 px-1 text-center" title="Salle fermée (${schedule.start}h - ${schedule.end}h)">
+                <span class="opacity-50 text-[10px]">Fermé</span>
+              </div>
+            `;
+          } else {
+            const ev = EVENTS.find(e => e.date === iso && e.hour === h);
+            const evHtml = ev
+              ? `<div class="mx-0.5 rounded p-1 text-[10px] truncate shadow-xs ${EVENT_BADGE_STYLES[ev.type]}" title="${ev.title}">${ev.title}</div>`
+              : '';
+
+            rowHtml += `
+              <div class="h-full border-l border-line/60 ${isSelected ? 'bg-felt/[0.03]' : ''} open-slot p-1 flex items-center">
+                ${evHtml}
+              </div>
+            `;
+          }
+        });
+
+        row.innerHTML = rowHtml;
+        rowsElem.appendChild(row);
+      }
+    }
+
+    // FONCTIONS DE CHANGEMENT DE MOIS (ANTI-DÉBORDEMENT)
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear -= 1;
+      } else if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear += 1;
+      }
+      // Ajuste le jour si le nouveau mois a moins de jours
+      const maxDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+      if (currentDay > maxDays) currentDay = maxDays;
+
+      selectedDateISO = formatISO(currentYear, currentMonth, currentDay);
+      renderMonthView();
+      updateDayDetails(selectedDateISO);
+    }
+
+    // FONCTIONS DE CHANGEMENT DE SEMAINE
+    function changeWeek(deltaDays) {
+      const d = new Date(currentYear, currentMonth, currentDay);
+      d.setDate(d.getDate() + deltaDays);
+
+      currentYear = d.getFullYear();
+      currentMonth = d.getMonth();
+      currentDay = d.getDate();
+
+      selectedDateISO = formatISO(currentYear, currentMonth, currentDay);
+      renderWeekView();
+      updateDayDetails(selectedDateISO);
+    }
+
+    // Boutons de navigation mois
+    document.getElementById('btn-prev-month').addEventListener('click', () => changeMonth(-1));
+    document.getElementById('btn-next-month').addEventListener('click', () => changeMonth(1));
+    document.getElementById('btn-today-month').addEventListener('click', () => {
+      currentYear = 2026;
+      currentMonth = 8;
+      currentDay = 22;
+      selectedDateISO = '2026-09-22';
+      renderMonthView();
+      updateDayDetails(selectedDateISO);
+    });
+
+    // Boutons de navigation semaine
+    document.getElementById('btn-prev-week').addEventListener('click', () => changeWeek(-7));
+    document.getElementById('btn-next-week').addEventListener('click', () => changeWeek(7));
+    document.getElementById('btn-today-week').addEventListener('click', () => {
+      currentYear = 2026;
+      currentMonth = 8;
+      currentDay = 22;
+      selectedDateISO = '2026-09-22';
+      renderWeekView();
+      updateDayDetails(selectedDateISO);
+    });
+
+    // Basculement Vues
+    const viewMonthBtn = document.getElementById('view-month-btn');
+    const viewWeekBtn = document.getElementById('view-week-btn');
+    const monthContainer = document.getElementById('month-container');
+    const weekContainer = document.getElementById('week-container');
+
+    viewMonthBtn.addEventListener('click', () => {
+      currentView = 'month';
+      viewMonthBtn.className = 'view-toggle-btn-active flex items-center gap-1.5';
+      viewWeekBtn.className = 'view-toggle-btn flex items-center gap-1.5';
+      monthContainer.classList.remove('hidden');
+      weekContainer.classList.add('hidden');
+      renderMonthView();
+    });
+
+    viewWeekBtn.addEventListener('click', () => {
+      currentView = 'week';
+      viewWeekBtn.className = 'view-toggle-btn-active flex items-center gap-1.5';
+      viewMonthBtn.className = 'view-toggle-btn flex items-center gap-1.5';
+      monthContainer.classList.add('hidden');
+      weekContainer.classList.remove('hidden');
+      renderWeekView();
+    });
+
+    // Initialisation au chargement
+    renderMonthView();
+    updateDayDetails(selectedDateISO);
+
+    // Menu Mobile
+    const menuOpen = document.getElementById('menu-open');
+    const menuClose = document.getElementById('menu-close');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('menu-overlay');
+
+    menuOpen.addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+    });
+
+    menuClose.addEventListener('click', () => {
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+    });
+  </script>
+
+</body>
+</html>

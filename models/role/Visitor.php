@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace models\role;
+
+use models\dal\gateways\AccountGateway;
+use models\dal\objects\Account;
+
+use PDOException;
+use Exception;
+
+final class Visitor
+{
+    public static function isVisitor(): bool
+    {
+        return !(isset($_SESSION['accountId']));
+    }
+
+    public function login(string $email, string $password): bool
+    {
+        $accountGateway = new AccountGateway();
+
+        $rows = $accountGateway->findByEmail($email);
+
+        if ($rows === []) {
+            return false;
+        }
+
+        $account = $rows[0];
+
+        // The hash stored in the database is checked against the typed password
+        if (!password_verify($password, $account['password_hash'])) {
+            return false;
+        }
+
+        // Accounts waiting for validation can't log in yet
+        if (($account['status'] ?? null) !== 'valid') {
+            return false;
+        }
+
+        // New session ID after login to avoid session fixation
+        session_regenerate_id(true);
+
+        $_SESSION['accountId'] = (int) $account['account_id'];
+        $_SESSION['role'] = $account['is_admin'] ? 'admin' : 'user';
+
+        return true;
+    }
+
+    public function register(string $email, string $passwordHash)
+    {
+        global $errors;
+
+        $accountGateway = new AccountGateway();
+
+        if(!$this->accountGateway->isAccount($email)) {
+            $result = $this->accountGateway->insert([$passwordHash, $email]);
+
+            if(!$result) {
+                $errors[] = "Une erreur est survenue dans la création du compte";
+            }
+        }
+        else {
+            $errors[] = "Cette email est déjà utilisé par un autre compte";
+        }
+    }
+}
+
+?>

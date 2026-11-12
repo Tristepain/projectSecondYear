@@ -1,179 +1,174 @@
 <?php
 
+declare(strict_types=1);
+
 namespace controllers;
 
-use gateways\InventoryGateway;
-use gateways\ReportGateway;
-use gateways\UserGateway;
-use gateways\RoomGateway;
+use models\role\Admin;
+use models\dal\gateways\AccountGateway;
+use models\dal\gateways\InventoryGateway;
+use models\dal\gateways\ReportGateway;
+use models\dal\gateways\RoomGateway;
+use models\dal\objects\clubElement\Room;
+use config\Validation;
 
-class AdminController {
+final class AdminController
+{
+    public static function getActions(): array
+    {
+        return [
+            // Navigation
+            'view-members',
+            'view-account',
+            'view-room-management',
+            'view-report',
+            'view-inventory',
 
-     public static function getActions(): array {
-        $adminActions = [
-            'goToInventory',
-            'goToRoom',
-            'goToAdherents',
-            'goToSignalements',
-            'goToReservations',
+            // Reservation
+            'delete-reservation',
+            'create-room',
+            'update-room',
+            'delete-room',
 
-            'drawSalle',
-            'createSalle',
-            'updateSalle',
-            'RemoveSalle',
-            'removeSalle',
-            'addTable',
-            'updateTable',
-            'removeTable',
+            // Report
+            'update-report-status',
+            'create-inventory-item',
+            'update-inventory-item',
+            'delete-inventory-item',
 
-            'validateAdherent',
-            'removeAdherent',
-            'updateDroitsUser',
-            'deleteUser',
+            // Tournament
+            'delete-tournament',
+            'create-general-assembly',
+            'delete-general-assembly',
 
-            'addItem',
-            'updateItem',
-            'deleteItem',
-
-            'getSignalement',
-            'changeReportState',
-            'validateSignalement',
-            'removeSignalement',
-
-            'getReservation',
-            'removeReservation',
-            'deleteAG',
+            // Account
+            'update-membership-status',
+            'update-permissions',
+            'delete-user-account',
         ];
-
-        // if (is_callable('parent::getActions')) {
-        //     return array_merge(parent::getActions(), $adminActions);
-        // }
-        return $adminActions;
     }
 
-    public function __construct() {}
-
-    public function run(?string $action, array $params): void {
-        $action ??= 'goToRoom'; // action par defaut
-
-        $this->$action($params);
+    public static function defaultAction(): string
+    {
+        return 'view-members';
     }
 
-    /** Bloque l'accès si l'utilisateur connecté n'est pas admin. */
-    private function requireAdmin(): void {
-        $userId = $_SESSION['user_id'] ?? null;
-        $current = $userId !== null ? (new UserGateway())->findById((int) $userId) : null;
+    public function __construct()
+    {
+        global $action, $params;
 
-        if ($current === null || !$current->isAdmin()) {
-            http_response_code(403);
-            echo 'Accès refusé : droits administrateur requis.';
-            exit;
+        if ($action === null || $action === '') {
+            $action = self::defaultAction();
+        }
+
+        try {
+            switch ($action) {
+
+                // Navigation
+                case 'view-members':
+                    $this->viewMembers();
+                    break;
+
+                case 'view-account':
+                    $this->viewAccount();
+                    break;
+
+                case 'view-room-management':
+                    $this->viewRoomManagement();
+                    break;
+
+                case 'view-report':
+                    $this->viewReport();
+                    break;
+
+                case 'view-inventory':
+                    $this->viewInventory();
+                    break;
+
+                // Reservation
+                case 'delete-reservation':
+                    $this->deleteReservation();
+                    break;
+
+                case 'create-room':
+                    $this->createRoom();
+                    break;
+
+                case 'update-room':
+                    $this->updateRoom();
+                    break;
+
+                case 'delete-room':
+                    $this->deleteRoom();
+                    break;
+
+                // Report
+                case 'update-report-status':
+                    $this->updateReportStatus($params);
+                    break;
+
+                case 'create-inventory-item':
+                    $this->createInventoryItem();
+                    break;
+
+                case 'update-inventory-item':
+                    $this->updateInventoryItem($params);
+                    break;
+
+                case 'delete-inventory-item':
+                    $this->deleteInventoryItem($params);
+                    break;
+
+                // Tournament
+                case 'delete-tournament':
+                    $this->deleteTournament();
+                    break;
+
+                case 'create-general-assembly':
+                    $this->createGeneralAssembly();
+                    break;
+
+                case 'delete-general-assembly':
+                    $this->deleteGeneralAssembly();
+                    break;
+
+                // Account
+                case 'update-membership-status':
+                    $this->updateMembershipStatus();
+                    break;
+
+                case 'update-permissions':
+                    $this->updatePermissions();
+                    break;
+
+                case 'delete-user-account':
+                    $this->deleteUserAccount();
+                    break;
+
+                default:
+                    ErrorMaker::render(404, "The requested action isn't valid");
+            }
+
+        } catch (\Throwable $e) {
+            error_log((string) $e);
+            ErrorMaker::renderException($e);
         }
     }
 
-    public function goToInventory(): void {
-        global $twig, $basePath;
+    // Navigation
 
-        $gateway = new InventoryGateway();
-
-        $inventory = $gateway->findAllItems();
-
-        echo $twig->render('inventory.html', [
-            "inventory" => $inventory,
-            "basePath" => $basePath
-        ]);
-    }
-
-    /* public function goToRoom(): void {
+    private function viewMembers()
+    {
         global $twig;
 
-        $gateway = new RoomGateway();
-
-        $rooms = $gateway->findAllTables();
-
-        echo $twig->render('rooms.html', [
-            "rooms" => $rooms
-        ]);
-    } */
-
-    public function goToRoom(): void { //lorsqu'on aura la base de données, on utiliseras la fonction goToRoom jute au dessus
-        global $twig, $basePath;
-
-        require_once __DIR__ . '/../modeles/room.php';
-        // Si la session n'a pas encore de salles, on l'initialise avec nos 2 salles :
-        if (!isset($_SESSION['rooms']) || (isset($_SESSION['rooms'][1]) && is_a($_SESSION['rooms'][1], '__PHP_Incomplete_Class'))) {
-            $_SESSION['rooms'] = [
-                1 => new \Room(1, 'Salle Principale', 'Clermont-Ferrand', '12 rue des Billards', 63000),
-                2 => new \Room(2, 'Salle Annexe', 'Clermont-Ferrand', '14 rue des Billards', 63000)
-            ];
-        }
-        echo $twig->render('room.html', [
-            "basePath" => $basePath,
-            "rooms" => array_values($_SESSION['rooms'])
-        ]);
-    }
-
-    public function addItem(): void {
-        global $basePath;
-
-        $gateway = new InventoryGateway();
-
-        $name = $_POST['name'] ?? null;
-        $category = $_POST['category'] ?? null;
-        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
-        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
-
-        $gateway->insertItem($name, $category, $remaining_quantity, $minimum_quantity);
-
-        header('Location: ' . $basePath . '/admin/inventory');
-        exit;
-    }
-
-    public function updateItem(array $params): void {
-        global $basePath;
-
-        $gateway = new InventoryGateway();
-
-        $id = $params['id'] ?? null;
-
-        $name = $_POST['name'] ?? null;
-        $category = $_POST['category'] ?? null;
-        $remaining_quantity = $_POST['remaining_quantity'] ?? null;
-        $minimum_quantity = $_POST['minimum_quantity'] ?? null;
-
-        $gateway->updateItem($id, $name, $category, $remaining_quantity, $minimum_quantity);
-
-        header('Location: ' . $basePath . '/admin/inventory');
-        exit;
-    }
-
-    public function deleteItem(array $params): void {
-        global $basePath;
-
-        $gateway = new InventoryGateway();
-
-        $id = $params['id'] ?? null;
-        $gateway->deleteItem($id);
-
-        header('Location: ' . $basePath . '/admin/inventory');
-        exit;
-    }
-
-    public function goToAdherents() //Adhérents
-    {
-        global $twig, $basePath;
-
-        // $this->requireAdmin();
-
-        $gateway = new UserGateway();
+        $gateway = new AccountGateway();
 
         $users = $gateway->findAll();
 
-        $newAdherents = array_values(array_filter($users, fn($u) => $u->isPending()));
-        $adherents    = array_values(array_filter($users, fn($u) => !$u->isPending()));
+        $newAdherents = array_values(array_filter($users, fn($u) => $u['status'] === 'pending'));
+        $adherents    = array_values(array_filter($users, fn($u) => $u['status'] !== 'pending'));
 
-        echo $twig->render('adherents.html', [
-            "basePath" => $basePath,
+        echo $twig->render('members.html', [
             "newAdherents" => $newAdherents,
             "adherents"    => $adherents,
             "nbNew"        => count($newAdherents),
@@ -182,12 +177,313 @@ class AdminController {
         ]);
     }
 
-    public function validateAdherent(): void {
+    private function viewAccount()
+    {
+    }
+
+    private function viewRoomManagement()
+    {
+        global $twig;
+
+        $gateway = new RoomGateway();
+
+        // The database columns are snake_case, the Room object expects camelCase keys
+        $rooms = array_map(
+            fn(array $row) => new Room([
+                'id'         => (int) $row['room_id'],
+                'name'       => $row['name'],
+                'street'     => $row['street'],
+                'city'       => $row['city'],
+                'postalCode' => $row['postal_code'],
+                'clubId'     => (int) $row['club_id'],
+            ]),
+            $gateway->findAll()
+        );
+
+        echo $twig->render('room.html', [
+            "rooms" => $rooms
+        ]);
+    }
+
+    private function viewReport()
+    {
+        global $twig;
+
+        $gateway = new ReportGateway();
+        $reports = $gateway->findAll();
+
+        echo $twig->render('reports.html', [
+            "reports" => $reports
+        ]);
+    }
+
+    private function viewInventory()
+    {
+        global $twig;
+
+        $gateway = new InventoryGateway();
+
+        $inventory = $gateway->findAll();
+
+        echo $twig->render('inventory.html', [
+            "inventory" => $inventory
+        ]);
+    }
+
+    // Reservation
+
+    private function deleteReservation()
+    {
+    }
+
+    private function createRoom()
+    {
+    }
+
+    private function updateRoom()
+    {
+    }
+
+    private function deleteRoom()
+    {
+        global $params;
+
+        $id = isset($params['id']) && $params['id'] !== null
+            ? filter_var($params['id'], FILTER_VALIDATE_INT)
+            : filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id === null || $id === false) {
+            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        }
+
+        if ($id !== null && $id !== false) {
+            $adminModel = new Admin();
+            $deleted = $adminModel->deleteRoom($id);
+
+            if (!$deleted) {
+                ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
+            }
+        }
+
+        $this->viewRoomManagement();
+    }
+
+    // Report
+
+    private function updateReportStatus(array $params)
+    {
+        $gateway = new ReportGateway();
+
+        $id = Validation::validate_int($params['id'] ?? null);
+        $status = Validation::validate_string($params['status'] ?? null);
+
+        $gateway->updateStatus($id, $status);
+
+        $this->viewReport();
+    }
+
+    private function createInventoryItem()
+    {
+        $gateway = new InventoryGateway();
+
+        $item = $this->readInventoryItemInput(true);
+
+        $gateway->insert(
+            $item['name'],
+            $item['category'],
+            $item['remaining_quantity'],
+            $item['minimum_quantity'],
+            1,
+            $item['price'],
+            $item['purchase_date']
+        );
+
+        $this->redirectToInventory();
+    }
+
+    private function updateInventoryItem(array $params)
+    {
+        $gateway = new InventoryGateway();
+
+        $id = Validation::validate_int($params['id'] ?? null);
+        $item = $this->readInventoryItemInput();
+
+        $gateway->update($id, $item['name'], $item['category'], $item['remaining_quantity'], $item['minimum_quantity']);
+
+        $this->redirectToInventory();
+    }
+
+    private function deleteInventoryItem(array $params)
+    {
+        $gateway = new InventoryGateway();
+
+        $id = Validation::validate_int($params['id'] ?? null);
+
+        $gateway->delete($id);
+
+        $this->redirectToInventory();
+    }
+
+    /**
+     * Send the browser back to the inventory page and stop the script.
+     *
+     * Used after a POST action so that refreshing the page does not send the form again.
+     */
+    private function redirectToInventory(): void
+    {
         global $basePath;
 
-        // $this->requireAdmin();
+        header('Location: ' . $basePath . '/admin/view-inventory');
+        exit;
+    }
 
-        $gateway = new UserGateway();
+    /**
+     * Read and validate the inventory item fields sent by the inventory form.
+     *
+     * @param bool $isCreation If `true`, the purchase fields (`price` and `purchase_date`) are also read
+     *                         and the remaining quantity must be at least 1.
+     *
+     * @return array The `name`, `category`, `remaining_quantity` and `minimum_quantity` values,
+     *               plus `price` and `purchase_date` (format `Y-m-d`) when creating an item.
+     */
+    private function readInventoryItemInput(bool $isCreation = false): array
+    {
+        $name = trim((string) filter_input(INPUT_POST, 'name'));
+        $category = trim((string) filter_input(INPUT_POST, 'category'));
+        $remainingQuantity = $this->readQuantity('remaining_quantity', null);
+        $minimumQuantity = $this->readQuantity('minimum_quantity', 0);
+
+        // A new item is created with a purchase, and a purchase needs a positive quantity
+        $minimumRemaining = $isCreation ? 1 : 0;
+
+        if (
+            $name === '' || $category === ''
+            || $remainingQuantity === null || $remainingQuantity < $minimumRemaining
+            || $minimumQuantity === null
+        ) {
+            ErrorMaker::render(400, "Invalid inventory item data");
+        }
+
+        $item = [
+            'name' => $name,
+            'category' => $category,
+            'remaining_quantity' => $remainingQuantity,
+            'minimum_quantity' => $minimumQuantity,
+        ];
+
+        if ($isCreation) {
+            $price = $this->parsePrice(trim((string) filter_input(INPUT_POST, 'price')));
+            $purchaseDate = $this->parseDate(trim((string) filter_input(INPUT_POST, 'purchase_date')));
+
+            if ($price === null || $purchaseDate === null) {
+                ErrorMaker::render(400, "Invalid purchase data");
+            }
+
+            $item['price'] = $price;
+            $item['purchase_date'] = $purchaseDate;
+        }
+
+        return $item;
+    }
+
+    /**
+     * Read a non negative quantity from the POST data.
+     *
+     * @param string $field It is the name of the form field.
+     * @param ?int $default It is the value used when the field is empty.
+     *
+     * @return ?int The quantity, or `null` if the value is invalid.
+     */
+    private function readQuantity(string $field, ?int $default): ?int
+    {
+        $value = trim((string) filter_input(INPUT_POST, $field));
+
+        if ($value === '') {
+            return $default;
+        }
+
+        $quantity = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+
+        return $quantity === false ? null : $quantity;
+    }
+
+    /**
+     * Convert a price typed in the form to the format expected by the database.
+     *
+     * @param string $value It is the price, with a dot or a comma (ex. `12.5` or `12,50`).
+     *
+     * @return ?string The price with 2 decimals (ex. `12.50`), or `null` if it is invalid,
+     *                 negative or too big for a `NUMERIC(10,2)` column.
+     */
+    private function parsePrice(string $value): ?string
+    {
+        $price = filter_var(str_replace(',', '.', $value), FILTER_VALIDATE_FLOAT);
+
+        if ($price === false || $price < 0 || $price > 99999999.99) {
+            return null;
+        }
+
+        return number_format($price, 2, '.', '');
+    }
+
+    /**
+     * Convert a date typed in the form (`dd/mm/yyyy`) to the format expected by the database.
+     *
+     * @param string $value It is the date typed by the user.
+     *
+     * @return ?string The date in the `Y-m-d` format, or `null` if it is invalid
+     *                 (wrong format, or a day that does not exist such as 31/02/2026).
+     */
+    private function parseDate(string $value): ?string
+    {
+        $date = \DateTime::createFromFormat('!d/m/Y', $value);
+
+        if ($date === false || $date->format('d/m/Y') !== $value) {
+            return null;
+        }
+
+        return $date->format('Y-m-d');
+    }
+
+
+    /**
+     * Read a positive ID from the request, or stop the action with a 400 error.
+     *
+     * @param int $type It is the input source (`INPUT_GET` or `INPUT_POST`).
+     * @param string $field It is the name of the parameter.
+     *
+     * @return int The ID.
+     */
+    private function readPositiveId(int $type, string $field): int
+    {
+        $id = filter_input($type, $field, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($id === null || $id === false) {
+            ErrorMaker::render(400, "Invalid or missing ID");
+        }
+
+        return $id;
+    }
+
+    // Tournament
+
+    private function deleteTournament()
+    {
+    }
+
+    private function createGeneralAssembly()
+    {
+    }
+
+    private function deleteGeneralAssembly()
+    {
+    }
+
+    // Account
+
+    private function updateMembershipStatus() // WARNING: only handles validation, rejection and putting on hold are missing
+    {
+        $gateway = new AccountGateway();
 
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
@@ -195,123 +491,19 @@ class AdminController {
             $gateway->validate($id);
         }
 
-        header('Location: ' . $basePath . '/admin/adherents');
-        exit;
+        $this->viewMembers();
     }
 
-    public function removeAdherent(): void {
-        global $basePath;
-
-        // $this->requireAdmin();
-
-        $gateway = new UserGateway();
-
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        var_dump($id);
-
-        if ($id !== null && $id !== false) {
-            $gateway->deletePending($id);
-        }
-        
-        header('Location: ' . $basePath . '/admin/adherents');
-        exit;
-    }
-
-    public function goToSignalements() {
-        global $twig, $basePath;
-
-        $gateway = new ReportGateway();
-        $reports = $gateway->findAllReports();
-
-        echo $twig->render('reports.html', [
-            'basePath' => $basePath,
-            'reports' => $reports
-        ]);
-    }
-
-    public function changeReportState(array $params) {
-        global $basePath;
-
-        $gateway = new ReportGateway();
-
-        $id = $params['id'] ?? null;
-        $state = $params['state'] ?? null;
-
-        $gateway->updateReportState($id, $state);
-
-        header('Location: ' . $basePath . '/admin/reports');
-        exit;
-    }
-
-    public function removeSignalement() {
-        $gateway = new ReportGateway();
-
-        $id = $_GET['report_id'] ?? null;
-
-        $gateway->removeReport($id);
-
-        $this->goToSignalements();
-    }
-
-    public function validateSignalement() {
-        $gateway = new ReportGateway();
-
-        $id = $_GET['report_id'] ?? null;
-
-        $gateway->validateReport($id);
-
-        $this->goToSignalements();
-    }
-
-    public function getSignalement() //Maxime
-    {}
-
-    public function goToReservations() //Houari
-    {}
-
-    public function getReservation() //Houari
-    {}
-
-    public function removeReservation() //Houari
-    {}
-
-    public function addTable() //Victor
-    {}
-
-    public function updateTable() //Victor
-    {}
-
-    public function removeTable() //Victor
-    {}
-
-    public function drawSalle() //Victor
-    {}
-
-    public function updateSalle() //Victor
-    {}
-
-    public function RemoveSalle() //Victor
+    private function updatePermissions()
     {
-        //$this->requireAdmin();
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
-        if ($id !== null && $id !== false) {
-            // 1. Retrait de la session (pour vos tests immédiats)
-            if (isset($_SESSION['rooms'][$id])) {
-                unset($_SESSION['rooms'][$id]);
-            }
-            // 2. Suppression en base de données (fonctionnera dès que MySQL sera allumé)
-            try {
-                $gateway = new RoomGateway();
-                $deleted = $gateway->delete($id);
-                if (!$deleted) {
-                    http_response_code(409);
-                    echo 'Impossible de supprimer cette salle : des tables ou des réservations y sont encore rattachées.';
-                    exit;
-                }
-            } catch (\PDOException $e) {
-                // En attendant la création de la BDD, on ignore l'absence de MySQL
-            }
-        }
-        $this->goToRoom();
+    }
+
+    private function deleteUserAccount(int $id)
+    {
+        $gateway = new AccountGateway();
+
+        $this->viewMembers();
     }
 }
+
+?>

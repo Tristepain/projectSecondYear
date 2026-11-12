@@ -1,0 +1,62 @@
+stages:
+  - build
+  - deploy
+
+include:
+
+  # WEB BUILD AND PUSH
+  - component: ${CI_SERVER_FQDN}/iut_inf63/generic-ci/docker-build@main
+    inputs:
+      dockerfile_relative_path: ./Dockerfile
+      dockerfile_context_path: ${CI_PROJECT_DIR}/
+      destination_image_name: ${CI_REGISTRY_IMAGE}/compagnon-billard-web
+      destination_image_version: ${CI_COMMIT_REF_SLUG}
+      job_name: job_build_and_push_web_image
+
+  # WEB DEPLOY
+  - component: ${CI_SERVER_FQDN}/iut_inf63/generic-ci/deploy@main
+    inputs:
+      container_name: compagnon-billard-web
+      container_image_path: ${CI_REGISTRY_IMAGE}/compagnon-billard-web:${CI_COMMIT_REF_SLUG}
+      namespace_token: ${KUBE_NAMESPACE_TOKEN}
+      namespace_name: ${KUBE_NAMESPACE}
+      container_cpu: 0.2
+      container_http_port: 80
+      job_name: job_deploy_web_image
+
+  # DATABASE DEPLOY
+  - component: ${CI_SERVER_FQDN}/iut_inf63/generic-ci/deploy@main
+    inputs:
+      container_name: postgres
+      container_image_path: postgres:16
+      namespace_name: ${KUBE_NAMESPACE}
+      namespace_token: ${KUBE_NAMESPACE_TOKEN}
+      container_cpu: 0.1
+      container_http_port: 5432
+      is_public: false
+      job_name: job_deploy_postgres
+
+job_build_and_push_web_image:
+  stage: build
+  when: on_success
+
+job_deploy_postgres:
+  stage: deploy
+  when: on_success
+  variables:
+    CONTAINER_ENV_VAR_POSTGRES_DB: ${DB_NAME}
+    CONTAINER_ENV_VAR_POSTGRES_USER: ${DB_USER}
+    CONTAINER_ENV_VAR_POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+job_deploy_web_image:
+  stage: deploy
+  when: on_success
+  needs:
+    - job: job_build_and_push_web_image
+    - job: job_deploy_postgres
+  variables:
+    CONTAINER_ENV_VAR_DB_HOST: postgres
+    CONTAINER_ENV_VAR_DB_PORT: 5432
+    CONTAINER_ENV_VAR_DB_NAME: ${DB_NAME}
+    CONTAINER_ENV_VAR_DB_USER: ${DB_USER}
+    CONTAINER_ENV_VAR_DB_PASSWORD: ${DB_PASSWORD}
