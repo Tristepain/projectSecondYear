@@ -276,9 +276,9 @@
     <main class="space-y-6 p-4 sm:p-8">
       <!-- FILTERS -->
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="filter-tab-active">Tous (6)</button>
-        <button type="button" class="filter-tab">En attente (2)</button>
-        <button type="button" class="filter-tab">Validés (3)</button>
+        <button type="button" class="filter-tab-active">Tous ({{ nbAdherents }})</button>
+        <button type="button" class="filter-tab">En attente ({{ nbNew }})</button>
+        <button type="button" class="filter-tab">Validés ({{ nbMember }})</button>
         <button type="button" class="filter-tab">Refusés (1)</button>
         <input type="search" aria-label="Rechercher un adhérent" placeholder="Rechercher un adhérent…" class="w-full form-input-compact sm:ml-auto sm:w-64">
       </div>
@@ -295,79 +295,39 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-line">
-            <tr data-href="profile.html?id=1" class="cursor-pointer transition-colors hover:bg-paper">
+            {% for user in newAdherents %}
+            <tr class="transition-colors hover:bg-paper">
               <td class="table-cell">
-                <a href="profile.html?id=1" class="font-medium hover:underline">Camille Faure</a>
-                <p class="text-xs text-ink/40">camille.faure@mail.fr</p>
+                <span class="font-medium">{{ user.first_name }} {{ user.last_name }}</span>
+                <p class="text-xs text-ink/40">{{ user.email }}</p>
               </td>
               <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
+              <td class="table-cell"><span class="text-ink/40">—</span></td>
               <td class="table-cell">
-                <span class="text-ink/40">—</span>
+                <form method="post" action="{{ basePath }}/admin/update-membership-status">
+                  <input type="hidden" name="id" value="{{ user.account_id }}">
+                  <button type="submit" class="btn-edit">Valider</button>
+                </form>
               </td>
-              <td class="table-cell text-ink/60">18/09/2026</td>
             </tr>
-            <tr data-href="profile.html?id=2" class="cursor-pointer transition-colors hover:bg-paper">
+            {% endfor %}
+
+            {% for user in adherents %}
+            <tr class="transition-colors hover:bg-paper">
               <td class="table-cell">
-                <a href="profile.html?id=2" class="font-medium hover:underline">Nathan Blanc</a>
-                <p class="text-xs text-ink/40">n.blanc@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
-              <td class="table-cell">
-                <span class="text-ink/40">—</span>
-              </td>
-              <td class="table-cell text-ink/60">19/09/2026</td>
-            </tr>
-            <tr data-href="profile.html?id=3" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=3" class="font-medium hover:underline">Laurent Provot</a>
-                <p class="text-xs text-ink/40">laurent.provot@mail.fr</p>
+                <span class="font-medium">{{ user.first_name }} {{ user.last_name }}</span>
+                <p class="text-xs text-ink/40">{{ user.email }}</p>
               </td>
               <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
               <td class="table-cell">
                 <div class="flex gap-1">
-                  <span class="rounded bg-felt/10 px-2 py-0.5 text-[11px] font-medium text-felt-dark">Admin</span>
-                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
+                  {% if user.is_admin %}<span class="rounded bg-felt/10 px-2 py-0.5 text-[11px] font-medium text-felt-dark">Admin</span>{% endif %}
+                  {% if user.is_tournament %}<span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>{% endif %}
                 </div>
               </td>
-              <td class="table-cell text-ink/60">04/10/2026</td>
+              <td class="table-cell text-ink/60">—</td>
             </tr>
-            <tr data-href="profile.html?id=4" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=4" class="font-medium hover:underline">Élodie Girard</a>
-                <p class="text-xs text-ink/40">elodie.girard@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <div class="flex gap-1">
-                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
-                </div>
-              </td>
-              <td class="table-cell text-ink/60">22/09/2026</td>
-            </tr>
-            <tr data-href="profile.html?id=5" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=5" class="font-medium hover:underline">Marc Petit</a>
-                <p class="text-xs text-ink/40">marc.petit@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <div class="flex gap-1">
-                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
-                </div>
-              </td>
-              <td class="table-cell text-ink/60">11/09/2026</td>
-            </tr>
-            <tr data-href="profile.html?id=6" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=6" class="font-medium hover:underline">Julien Morel</a>
-                <p class="text-xs text-ink/40">julien.morel@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-occupied/15 text-occupied">Refusé</span></td>
-              <td class="table-cell">
-                <span class="text-ink/40">—</span>
-              </td>
-              <td class="table-cell text-ink/60">25/09/2026</td>
-            </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>

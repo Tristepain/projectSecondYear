@@ -47,4 +47,11 @@ final class Admin
         }
     }
 
+    public function validateMembership(int $id): bool
+    {
+        $gateway = new AccountGateway();
+
+        return $gateway->validate($id);
+    }
+
 }
