@@ -46,7 +46,6 @@ final class AdminController
             'update-membership-status',
             'update-permissions',
             'delete-user-account',
-
         ];
     }
 

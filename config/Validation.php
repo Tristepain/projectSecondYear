@@ -163,10 +163,6 @@ class Validation
 
         $errors = self::validate_update_password($password, $errors);
         $errors = self::validate_update_email($email, $errors);
-
-        if (!empty($errors)) {
-            throw new Exception(implode(', ', $errors));
-        }
         
         $paramsA["password_hash"] = self::hash_password($password);
         $paramsA["email"] = $email;

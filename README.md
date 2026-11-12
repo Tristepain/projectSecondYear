@@ -17,8 +17,8 @@ La fonctionnalité principale de l'application est la **gestion des salles et la
 
 | Ressource | Lien |
 |-----------|------|
-| 🌐 **Application web** | [Accéder à l'application](https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-compagnon-billard/compagnon-billard-web/) |
-| 📜 **Logs de l'application** | [Consulter les logs](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard) |
+| 🌐 **Application web** | [Accéder à l'application](https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-compagnon-billard/compagnon-billard/) |
+| 📜 **Logs de l'application** | [Consulter le conteneur](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard) |
 | 📚 **Wiki** | [Consulter le wiki](https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web/-/wikis) |
 
 ---
@@ -163,7 +163,7 @@ Puis l'insérer en base :
 
 ```sql
 INSERT INTO account (first_name, last_name, email, password_hash, is_admin, status)
-VALUES ('<PRENOM>', '<NOM>', '<EMAIL>', '<HASH>', TRUE, 'valid');
+VALUES ('<PRENOM>', '<NOM>', '<EMAIL>', '<HASH>', TRUE, 'validate');
 ```
 
 ### Lancement
