@@ -26,6 +26,10 @@ class EventFactory implements IFactory
                 $event = new Reservation($params);
                 break;
 
+            case ("Tournament"):
+                $event = new Tournament($params);
+                break;    
+
             default:
                 throw new ValueError("EventFactory: wrong type");
         }

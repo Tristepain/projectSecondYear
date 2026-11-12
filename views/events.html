@@ -8,7 +8,9 @@
   <title>Événements — Compagnon Billard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -148,20 +150,25 @@
 <body class="bg-paper text-ink">
 
   <!-- MENU -->
-  <div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none lg:hidden" aria-hidden="true"></div>
+  <div id="menu-overlay"
+    class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none lg:hidden"
+    aria-hidden="true"></div>
 
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0">
-    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18"/>
+  <aside id="sidebar"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0">
+    <button id="menu-close" type="button" aria-label="Fermer le menu"
+      class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
       </svg>
     </button>
 
     <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
       <a href="room-view.html" class="flex items-center gap-3">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-          <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
-          <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
+          <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2" />
+          <circle cx="15" cy="15" r="4" fill="#C69B3D" />
         </svg>
         <div>
           <p class="font-display text-lg leading-none text-white">Compagnon Billard</p>
@@ -193,10 +200,12 @@
 
     <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div id="account-footer" class="relative border-t border-white/10 px-4 py-4">
-      <div id="notifications-panel" class="fixed right-3 top-16 hidden w-[calc(100%-1.5rem)] max-w-sm overflow-hidden lg:absolute lg:bottom-full lg:left-3 lg:right-3 lg:top-auto lg:mb-2 lg:w-auto lg:max-w-none rounded-xl border border-line bg-white text-ink shadow-xl">
+      <div id="notifications-panel"
+        class="fixed right-3 top-16 hidden w-[calc(100%-1.5rem)] max-w-sm overflow-hidden lg:absolute lg:bottom-full lg:left-3 lg:right-3 lg:top-auto lg:mb-2 lg:w-auto lg:max-w-none rounded-xl border border-line bg-white text-ink shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <p class="text-sm font-medium">Notifications</p>
-          <button id="notifications-read" type="button" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
+          <button id="notifications-read" type="button"
+            class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
         </div>
         <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
           <li>
@@ -230,22 +239,30 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <a href="profile.html" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
+        <a href="profile.html" id="profile-link" aria-label="Profil"
+          class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
+          <span
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
           <span class="hidden truncate text-xs text-white lg:inline">Laurent Provot</span>
         </a>
-        <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel" aria-expanded="false" class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+        <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel"
+          aria-expanded="false"
+          class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
           </svg>
-          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
+          <span id="notifications-count"
+            class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
-        <a href="login.html" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <path d="M16 17l5-5-5-5"/>
-            <path d="M21 12H9"/>
+        <a href="login.html" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter"
+          class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="M16 17l5-5-5-5" />
+            <path d="M21 12H9" />
           </svg>
           <span class="lg:hidden">Se déconnecter</span>
         </a>
@@ -256,14 +273,16 @@
   <div class="lg:pl-64">
     <!-- MOBILE BAR -->
     <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
-      <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
+      <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false"
+        class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
       <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true">
-        <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
-        <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
+        <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2" />
+        <circle cx="15" cy="15" r="4" fill="#C69B3D" />
       </svg>
       <span class="min-w-0 truncate font-display text-lg leading-none">Compagnon Billard</span>
       <div id="mobile-account" class="ml-auto flex shrink-0 items-center gap-1 lg:hidden"></div>
@@ -278,19 +297,20 @@
     </header>
 
     <main class="grid items-start gap-6 p-4 sm:p-8 xl:grid-cols-[1fr_340px]">
-      <!-- EVENT FORM -->
-      <form class="card space-y-8 p-6">
+      <form action="/admin/create-tournament" method="POST" class="card space-y-8 p-6">
         <fieldset>
           <legend class="form-label">Type d'événement</legend>
           <div class="grid gap-3 sm:grid-cols-2">
-            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
+            <label
+              class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
               <input type="radio" name="event-type" value="tournament" checked class="mt-0.5 accent-felt">
               <span>
                 <span class="block text-sm font-medium">Tournoi</span>
                 <span class="block text-xs text-ink/50">Ouvert à tous les adhérents validés.</span>
               </span>
             </label>
-            <label class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
+            <label
+              class="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-felt has-[:checked]:bg-felt/5">
               <input type="radio" name="event-type" value="assembly" class="mt-0.5 accent-felt">
               <span>
                 <span class="block text-sm font-medium">Assemblée générale</span>
@@ -303,6 +323,12 @@
         <fieldset class="grid gap-4 sm:grid-cols-2">
           <legend class="sr-only">Créneau</legend>
           <div class="sm:col-span-2">
+            <label for="tournament-name" class="form-label">Nom du tournoi</label>
+            <input id="tournament-name" type="text" name="name" placeholder="Ex. Tournoi d'hiver" required
+              class="form-input">
+            <input type="hidden" name="format" value="direct_elimination">
+          </div>
+          <div class="sm:col-span-2">
             <label for="room" class="form-label">Salle</label>
             <select id="room" class="form-input">
               <option>Salle du Puy-en-Velay</option>
@@ -311,7 +337,8 @@
           </div>
           <div>
             <label for="date" class="form-label">Date</label>
-            <input id="date" type="text" inputmode="numeric" placeholder="jj/mm/aaaa" pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
+            <input id="date" type="text" name="date" inputmode="numeric" placeholder="jj/mm/aaaa"
+              pattern="\d{2}/\d{2}/\d{4}" title="Format jj/mm/aaaa" required class="form-input">
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
@@ -320,7 +347,7 @@
             </div>
             <div>
               <label for="duration" class="form-label">Durée</label>
-              <select id="duration" class="form-input">
+              <select id="duration" name="duration" class="form-input">
                 <option value="60">1 h</option>
                 <option value="120">2 h</option>
                 <option value="180" selected>3 h</option>
@@ -359,7 +386,8 @@
               T6 · Black Ball
             </label>
           </div>
-          <p class="mt-2 text-xs text-ink/45">Les tables cochées sont réservées automatiquement sur le créneau du tournoi.</p>
+          <p class="mt-2 text-xs text-ink/45">Les tables cochées sont réservées automatiquement sur le créneau du
+            tournoi.</p>
         </fieldset>
 
         <fieldset data-event-type="assembly" class="hidden space-y-4 border-t border-line pt-6" disabled>
@@ -385,6 +413,11 @@
           <a href="calendar.html" class="btn-secondary">Annuler</a>
           <button type="submit" class="btn-primary">Créer l'événement</button>
         </div>
+      </form>
+      <div class="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
+        <a href="calendar.html" class="btn-secondary">Annuler</a>
+        <button type="submit" class="btn-primary">Créer l'événement</button>
+      </div>
       </form>
 
       <!-- UPCOMING EVENTS -->

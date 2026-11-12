@@ -35,6 +35,9 @@ final class AdminController
             'delete-inventory-item',
 
             // Tournament
+            // Tournament
+            'view-tournament',
+            'create-tournament',
             'delete-tournament',
             'create-general-assembly',
             'delete-general-assembly',
@@ -43,6 +46,7 @@ final class AdminController
             'update-membership-status',
             'update-permissions',
             'delete-user-account',
+
         ];
     }
 
@@ -119,6 +123,14 @@ final class AdminController
                     break;
 
                 // Tournament
+                case 'view-tournament':
+                    $this->viewTournament();
+                    break;
+
+                case 'create-tournament':
+                    $this->createTournament();
+                    break;
+                
                 case 'delete-tournament':
                     $this->deleteTournament();
                     break;
@@ -357,8 +369,50 @@ final class AdminController
 
     // Tournament
 
+    private function viewTournament()
+    {
+        global $twig;
+        
+        $tournamentGateway = new \models\dal\gateways\TournamentGateway();
+        $assemblyGateway = new \models\dal\gateways\GeneralAssemblyGateway();
+
+        $tournaments = $tournamentGateway->findAll();
+        $assemblies = $assemblyGateway->findAll();
+
+        echo $twig->render('events.html', [
+            "tournaments" => $tournaments,
+            "assemblies" => $assemblies
+        ]);
+    }
+
+    private function createTournament()
+    {
+        $gateway = new \models\dal\gateways\TournamentGateway();
+        
+        $name = trim((string) filter_input(INPUT_POST, 'name'));
+        $format = trim((string) filter_input(INPUT_POST, 'format'));
+        $startDate = trim((string) filter_input(INPUT_POST, 'date'));
+        $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT);
+
+        if ($name !== '' && $startDate !== '' && $duration !== false) {
+            $gateway->insert($name, $format, $startDate, $duration);
+        }
+
+        header('Location: /admin/view-tournament');
+        exit;
+    }
+
     private function deleteTournament()
     {
+        $gateway = new \models\dal\gateways\TournamentGateway();
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if ($id !== null && $id !== false) {
+            $gateway->delete($id);
+        }
+
+        header('Location: /admin/view-tournament');
+        exit;
     }
 
     private function createGeneralAssembly()
