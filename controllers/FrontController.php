@@ -106,7 +106,7 @@ class FrontController
 
                 // A logged in account is sent to the default page of its role
                 if (User::isUser()) {
-                    $action = NULL;
+                    //$action = NULL;
                     $userController = new UserController();
                 }
                 else {
