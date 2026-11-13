@@ -170,28 +170,96 @@ class Validation
         return $paramsA;
     }
 
-    public static function validate_int(mixed $value): ?int {
-        if (is_null($value)) {
+    /**
+     * Biggest value of a PostgreSQL `INTEGER` column.
+     * A bigger number sent to the database makes the query fail.
+     */
+    public const INT_MAX = 2147483647;
+
+    public static function validate_int(mixed $value, ?int $min = null, ?int $max = null): ?int {
+        if (!is_string($value) && !is_int($value)) {
             return null;
         }
 
-        $result = filter_var($value, FILTER_VALIDATE_INT);
+        $options = [];
+
+        if ($min !== null) {
+            $options['min_range'] = $min;
+        }
+
+        if ($max !== null) {
+            $options['max_range'] = $max;
+        }
+
+        $result = filter_var($value, FILTER_VALIDATE_INT, $options === [] ? [] : ['options' => $options]);
 
         return $result === false ? null : $result;
     }
 
-    public static function validate_string(mixed $value): ?string {
-        if (is_null($value)) {
-            return null;
-        }
-
+    public static function validate_string(mixed $value, ?int $maxLength = null, ?string $pattern = null): ?string {
         if (!is_string($value)) {
             return null;
         }
 
         $value = trim($value);
 
-        return $value === '' ? null : $value;
+        if ($value === '' || !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) {
+            return null;
+        }
+
+        if ($maxLength !== null && mb_strlen($value) > $maxLength) {
+            return null;
+        }
+
+        if ($pattern !== null && preg_match($pattern, $value) !== 1) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    public static function validate_price(mixed $value): ?string {
+        if (!is_string($value) && !is_int($value) && !is_float($value)) {
+            return null;
+        }
+
+        $price = filter_var(str_replace(',', '.', trim((string) $value)), FILTER_VALIDATE_FLOAT);
+
+        if ($price === false || $price < 0 || $price > 99999999.99) {
+            return null;
+        }
+
+        return number_format($price, 2, '.', '');
+    }
+
+    public static function validate_date(mixed $value): ?string {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+        $date = \DateTimeImmutable::createFromFormat('!d/m/Y', $value);
+
+        if ($date === false || $date->format('d/m/Y') !== $value) {
+            return null;
+        }
+
+        return $date->format('Y-m-d');
+    }
+
+    public static function validate_datetime(mixed $date, mixed $time): ?string {
+        if (!is_string($date) || !is_string($time)) {
+            return null;
+        }
+
+        $value = trim($date) . ' ' . trim($time);
+        $dateTime = \DateTimeImmutable::createFromFormat('!d/m/Y H:i', $value);
+
+        if ($dateTime === false || $dateTime->format('d/m/Y H:i') !== $value) {
+            return null;
+        }
+
+        return $dateTime->format('Y-m-d H:i:s');
     }
 }
 
