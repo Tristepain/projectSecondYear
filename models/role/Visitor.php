@@ -17,18 +17,29 @@ final class Visitor
         return !(isset($_SESSION['accountId']));
     }
 
-    public function login(string $email, string $password)
+    /**
+     * Log an account in with its email address and its password.
+     *
+     * @param string $email It is the email address typed in the login form.
+     * @param string $password It is the plain password typed in the login form.
+     *
+     * @return bool We return `true` if the account is now logged in, otherwise `false`.
+     */
+    public function login(string $email, string $password): bool
     {
         $accountGateway = new AccountGateway();
 
-        $results = $accountGateway->findAccount($email, $password);
+        $rows = $accountGateway->findByEmail($email);
 
-        /*var_dump(
+        /*
+        var_dump(
             $email,
             $results,
             password_verify($password, $results['password_hash'] ?? '')
         );
-        die();*/
+        die();
+        */
+
         if (empty($results) || !password_verify($password, $results[0]['password_hash'])) {
             return null;
         }
@@ -39,15 +50,14 @@ final class Visitor
 
         // A finir
 
-        if(!isset($_SESSION['user']) && empty($errors)) {
-            $_SESSION['user'] = $results;
-            session_regenerate_id(true);
+        // The hash stored in the database is checked against the typed password
+        if (!password_verify($password, $account['password_hash'])) {
+            return false;
         }
 
-        $_SESSION['accountId'] = 67;//$results["accountId"];
-
-        if($accountGateway->isAdmin($_SESSION['accountId'])) {
-            $_SESSION['role'] = 'admin';
+        // Accounts waiting for validation can't log in yet
+        if (($account['status'] ?? null) !== 'valid') {
+            return false;
         }
     }
 
@@ -77,13 +87,13 @@ final class Visitor
 
             if($result == NULL) {
                 $errors[] = "An error occurred while creating the account";
-                
+
             }
             $_SESSION['accountId'] = $result;
 
         }
         else {
-            
+
             $errors[] = "This email address is already in use by another account.";
         }
     }

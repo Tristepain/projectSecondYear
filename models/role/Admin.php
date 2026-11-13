@@ -60,5 +60,6 @@ final class Admin
  
         return $gateway->delete($id);
     }
-
 }
+
+?>

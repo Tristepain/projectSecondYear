@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace controllers;
 
 use models\role\User;
+use models\dal\gateways\ReservationGateway;
+use models\dal\gateways\PoolTableGateway;
 use config\Validation;
 
 final class UserController
@@ -139,12 +141,12 @@ final class UserController
 
     private function viewReservation()
     {
-        global $twig, $con;
+        global $twig;
 
-        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
-        $tableGateway = new \models\dal\gateways\PoolTableGateway($con);
+        $reservationGateway = new ReservationGateway();
+        $tableGateway = new PoolTableGateway();
 
-        $accountId = $this->currentAccountId();
+        $accountId = $_SESSION['accountId'];
 
         echo $twig->render('reservations.html', [
             'myReservations' => $reservationGateway->findByFilters(['user_id' => $accountId]),
@@ -152,6 +154,7 @@ final class UserController
             'preselectDate' => $_GET['date'] ?? (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'preselectTable' => isset($_GET['table']) ? (int) $_GET['table'] : null,
             'error' => $_GET['error'] ?? null,
+            'notifications' => $this->getNotifications(),
         ]);
     }
 
@@ -160,15 +163,18 @@ final class UserController
     {
         global $twig;
 
-        echo $twig->render('room-view.html', ['rooms' => []]);
+        echo $twig->render('room-view.html', [
+            'rooms' => [],
+            'notifications' => $this->getNotifications(),
+        ]);
     }
 
     private function viewCalendar()
     {
-        global $twig, $con;
+        global $twig;
 
-        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
-        $tableGateway = new \models\dal\gateways\PoolTableGateway($con);
+        $reservationGateway = new ReservationGateway();
+        $tableGateway = new PoolTableGateway();
 
         $reservations = $reservationGateway->findForCalendar();
 
@@ -193,19 +199,25 @@ final class UserController
         ]);
     }
 
-
     private function viewEvent()
     {
         global $twig;
 
-        echo $twig->render('events.html', ['tournaments' => [], 'assemblies' => []]);
+        echo $twig->render('events.html', [
+            'tournaments' => [],
+            'assemblies' => [],
+            'notifications' => $this->getNotifications(),
+            'currentPage' => '/user/view-event',
+        ]);
     }
 
     private function viewMyAccount()
     {
         global $twig;
 
-        echo $twig->render('profile.html');
+        echo $twig->render('profile.html', [
+            'notifications' => $this->getNotifications(),
+        ]);
     }
 
     // Reservation
@@ -214,9 +226,9 @@ final class UserController
     {
         global $con;
 
-        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
+        $reservationGateway = new ReservationGateway();
 
-        $accountId = $this->currentAccountId();
+        $accountId = $_SESSION['accountId'];
 
         $date = $_POST['date'] ?? null;
         $time = $_POST['time'] ?? null;
@@ -242,11 +254,9 @@ final class UserController
 
     private function cancelMyReservation()
     {
-        global $con;
+        $reservationGateway = new ReservationGateway();
 
-        $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
-
-        $accountId = $this->currentAccountId();
+        $accountId = $_SESSION['accountId'];
         $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
 
         if ($id > 0) {
@@ -258,12 +268,6 @@ final class UserController
         }
 
         $this->redirectToReservations();
-    }
-
-
-    private function currentAccountId(): int
-    {
-        return isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 1;
     }
 
     private function redirectToReservations(): void
@@ -282,7 +286,7 @@ final class UserController
 
     // Report
 
-    private function reportTableIssue()
+    private function reportTableIssue() // To code
     {
     }
 
@@ -345,7 +349,7 @@ final class UserController
     }
 
 
-    private function cancelMyTournament()
+    private function cancelMyTournament() // To code
     {
     }
 
@@ -358,9 +362,9 @@ final class UserController
         $user = new User();
 
         $paramsA = Validation::validate_update($_REQUEST["password"],$_REQUEST["email"]);
-        $result = $this->user->update($paramsA);
+        $result = $this->user->updateAccount($paramsA);
 
-        $twig->render('profile.html');
+        echo $twig->render('profile.html');
     }
 
     private function deleteMyAccount()
@@ -370,23 +374,50 @@ final class UserController
         $user = new User();
 
         if (!isset($_SESSION['user'])) {
-            $twig->render('login.html');
+            echo $twig->render('login.html');
         }
         else {
-            $result = $this->user->delete($_SESSION['user']->getId());
+            $result = $this->user->deleteAccount($_SESSION['user']->getId());
 
             if (!$result) {
                 throw new PDOException("La requete en base de donnée a échouée",500);
             }
 
-            $twig->render('register.html');
+            echo $twig->render('register.html');
         }
     }
 
     // Notification
 
-    private function readNotification()
+    private function readNotification() // To code
     {
+        global $basePath, $router;
+
+        $user = new User();
+
+        $user->readNotification($_SESSION['accountId']);
+
+        // Go back to the page
+        $page = trim((string) filter_input(INPUT_POST, 'redirect'));
+
+        // Only a page of this application is accepted (the same of route)
+        $isValidPage = preg_match('#^/(admin|user)/[a-z0-9]+(?:-[a-z0-9]+)*$#', $page) === 1
+            && $router->match($basePath . $page, 'GET') !== false;
+
+        header('Location: ' . $basePath . ($isValidPage ? $page : '/'));
+        exit;
+    }
+
+    /**
+     * Get the unread notifications of the logged in account, displayed in the notifications panel.
+     *
+     * @return array The unread notifications of the account.
+     */
+    private function getNotifications(): array
+    {
+        $user = new User();
+
+        return $user->getNotifications($_SESSION['accountId']);
     }
 
     // Authentication
@@ -397,7 +428,8 @@ final class UserController
 
         $user->logout();
 
-        $twig->render('login.html');
+        header('Location: ' . $basePath . '/');
+        exit;
     }
 }
 

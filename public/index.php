@@ -28,6 +28,7 @@ try {
     $twig->addGlobal('basePath', $basePath);
 
     $frontController = new FrontController();
+
 } catch(\Throwable $e) {
     var_dump($e->getMessage(), $e->getFile(), $e->getLine());
     die();

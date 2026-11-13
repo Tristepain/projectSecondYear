@@ -32,23 +32,17 @@ class FrontController
 
         // No matching route means the URL is incorrect
         if(!$this->match) {
-            ErrorMaker::renderError(404, "Page not found");
+            ErrorMaker::render(404, "Page not found");
         }
 
-        // $res holds the requested role, the requested action, the parameter names and a possible routing error
+        // $res holds the requested action and the parameter names
         $res = $this->match["target"];
 
-        if(isset($res['error'])) {
-            error_log($res['error']);
-            ErrorMaker::renderError(500, "Internal server error");
-        }
-
         /*
-            Defined by the route   => a role is requested
-            Otherwise, from session => the user is already logged in
+            Defined by the session => the user is already logged in
             Otherwise, 'visitor'   => the user is not logged in
         */
-        $role = isset($res['role']) ? $res['role'] : ( isset($_SESSION['role']) ? $_SESSION['role'] : 'visitor' );
+        $role = isset($_SESSION['role']) ? $_SESSION['role'] : 'visitor';
 
         /*
             Taken from the URL first, then from the route target.
@@ -72,15 +66,14 @@ class FrontController
             case "admin":
                 // An admin can run every admin and user action, NULL runs the admin default action
                 if ($action !== NULL && !in_array($action, $actionAdmin, true) && !in_array($action, $actionUser, true)) {
-                    ErrorMaker::renderError(404, "The requested action isn't valid");
+                    ErrorMaker::render(404, "The requested action isn't valid");
                 }
 
                 if (!Admin::isAdmin()) {
-                    ErrorMaker::renderError(403, "You don't have permission to access this page");
+                    ErrorMaker::render(403, "You don't have permission to access this page");
                 }
 
-
-                if ($action === NULL || in_array($action, $actionAdmin, true)) {
+                if (in_array($action, $actionAdmin, true)) {
                     $adminController = new AdminController();
                 }
                 else {
@@ -90,11 +83,11 @@ class FrontController
 
             case "user":
                 if ($action !== NULL && !in_array($action, $actionUser, true)) {
-                    ErrorMaker::renderError(404, "The requested action isn't valid");
+                    ErrorMaker::render(404, "The requested action isn't valid");
                 }
 
                 if (!User::isUser()) {
-                    ErrorMaker::renderError(403, "You don't have permission to access this page");
+                    ErrorMaker::render(403, "You don't have permission to access this page");
                 }
 
                 $userController = new UserController();
@@ -102,7 +95,7 @@ class FrontController
 
             case "visitor":
                 if ($action !== NULL && !in_array($action, $actionVisitor, true)) {
-                    ErrorMaker::renderError(404, "The requested action isn't valid");
+                    ErrorMaker::render(404, "The requested action isn't valid");
                 }
 
                 // A logged in account is sent to the default page of its role
@@ -117,7 +110,7 @@ class FrontController
 
             default:
                 error_log("Server routing system error: unknown role '$role'");
-                ErrorMaker::renderError(500, "Internal server error");
+                ErrorMaker::render(500, "Internal server error");
         }
     }
 }

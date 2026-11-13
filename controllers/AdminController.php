@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace controllers;
 
 use models\role\Admin;
+use models\role\User;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\ReportGateway;
@@ -111,7 +112,7 @@ final class AdminController
 
                 // Report
                 case 'update-report-status':
-                    $this->updateReportStatus($params);
+                    $this->updateReportStatus();
                     break;
 
                 case 'create-inventory-item':
@@ -119,11 +120,11 @@ final class AdminController
                     break;
 
                 case 'update-inventory-item':
-                    $this->updateInventoryItem($params);
+                    $this->updateInventoryItem();
                     break;
 
                 case 'delete-inventory-item':
-                    $this->deleteInventoryItem($params);
+                    $this->deleteInventoryItem();
                     break;
 
                 // Tournament
@@ -188,11 +189,12 @@ final class AdminController
             "adherents"    => $adherents,
             "nbNew"        => count($newAdherents),
             "nbMember"     => count($adherents),
-            "nbAdherents"  => count($newAdherents) + count($adherents)
+            "nbAdherents"  => count($newAdherents) + count($adherents),
+            "notifications" => $this->getNotifications()
         ]);
     }
 
-    private function viewAccount()
+    private function viewAccount() // To code
     {
     }
 
@@ -216,7 +218,8 @@ final class AdminController
         );
 
         echo $twig->render('room.html', [
-            "rooms" => $rooms
+            "rooms" => $rooms,
+            "notifications" => $this->getNotifications()
         ]);
     }
 
@@ -228,7 +231,8 @@ final class AdminController
         $reports = $gateway->findAll();
 
         echo $twig->render('reports.html', [
-            "reports" => $reports
+            "reports" => $reports,
+            "notifications" => $this->getNotifications()
         ]);
     }
 
@@ -236,7 +240,21 @@ final class AdminController
     {
         global $twig;
 
-        echo $twig->render('room-editor.html');
+        echo $twig->render('room-editor.html', [
+            "notifications" => $this->getNotifications()
+        ]);
+    }
+
+    /**
+     * Get the unread notifications of the logged in account, displayed in the notifications panel.
+     *
+     * @return array The unread notifications of the account.
+     */
+    private function getNotifications(): array
+    {
+        $user = new User();
+
+        return $user->getNotifications((int) $_SESSION['accountId']);
     }
 
     private function viewInventory()
@@ -248,21 +266,22 @@ final class AdminController
         $inventory = $gateway->findAll();
 
         echo $twig->render('inventory.html', [
-            "inventory" => $inventory
+            "inventory" => $inventory,
+            "notifications" => $this->getNotifications()
         ]);
     }
 
     // Reservation
 
-    private function deleteReservation()
+    private function deleteReservation() // To code
     {
     }
 
-    private function createRoom()
+    private function createRoom() // To code
     {
     }
 
-    private function updateRoom()
+    private function updateRoom() // To code
     {
     }
 
@@ -292,8 +311,10 @@ final class AdminController
 
     // Report
 
-    private function updateReportStatus(array $params)
+    private function updateReportStatus()
     {
+        global $params;
+
         $gateway = new ReportGateway();
 
         $id = Validation::validate_int($params['id'] ?? null);
@@ -309,7 +330,7 @@ final class AdminController
      *
      * Used after a POST action so that refreshing the page does not send the form again.
      */
-    private function redirectToReport(): void
+    private function redirectToReport()
     {
         global $basePath;
 
@@ -336,8 +357,10 @@ final class AdminController
         $this->redirectToInventory();
     }
 
-    private function updateInventoryItem(array $params)
+    private function updateInventoryItem()
     {
+        global $params;
+
         $gateway = new InventoryGateway();
 
         $id = Validation::validate_int($params['id'] ?? null);
@@ -348,8 +371,10 @@ final class AdminController
         $this->redirectToInventory();
     }
 
-    private function deleteInventoryItem(array $params)
+    private function deleteInventoryItem()
     {
+        global $params;
+
         $gateway = new InventoryGateway();
 
         $id = Validation::validate_int($params['id'] ?? null);
@@ -364,7 +389,7 @@ final class AdminController
      *
      * Used after a POST action so that refreshing the page does not send the form again.
      */
-    private function redirectToInventory(): void
+    private function redirectToInventory()
     {
         global $basePath;
 
@@ -480,7 +505,6 @@ final class AdminController
         return $date->format('Y-m-d');
     }
 
-
     /**
      * Read a positive ID from the request, or stop the action with a 400 error.
      *
@@ -514,7 +538,9 @@ final class AdminController
 
         echo $twig->render('events.html', [
             "tournaments" => $tournaments,
-            "assemblies" => $assemblies
+            "assemblies" => $assemblies,
+            "notifications" => $this->getNotifications(),
+            "currentPage" => '/admin/view-tournament'
         ]);
     }
 
@@ -546,17 +572,17 @@ final class AdminController
     }
 
     
-    private function createGeneralAssembly()
+    private function createGeneralAssembly() // To code
     {
     }
 
-    private function deleteGeneralAssembly()
+    private function deleteGeneralAssembly() // To code
     {
     }
 
     // Account
 
-    private function updateMembershipStatus() // WARNING: only handles validation, rejection and putting on hold are missing
+    private function updateMembershipStatus() // To code: only handles validation, rejection and putting on hold are missing
     {
         global $basePath;
 
@@ -576,13 +602,15 @@ final class AdminController
         exit;
     }
 
-    private function updatePermissions()
+    private function updatePermissions() // To code
     {
     }
 
-    private function deleteUserAccount(int $id)
+    private function deleteUserAccount() // To code
     {
-        $gateway = new AccountGateway();
+        $admin = new Admin();
+
+        $admin->deleteAccount(0);
 
         $this->viewMembers();
     }
