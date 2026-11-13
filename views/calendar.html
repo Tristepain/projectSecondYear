@@ -405,15 +405,60 @@
         return;
       }
 
-      listElem.innerHTML = matchingEvents.map(ev => `
-        <li class="flex gap-2.5 rounded-lg border border-line p-2.5 hover:bg-paper/50 transition-colors">
-          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${EVENT_COLORS[ev.type] || 'bg-felt'}"></span>
-          <div>
-            <p class="font-medium text-ink">${ev.title}</p>
-            <p class="text-xs text-ink/45">${ev.desc}</p>
-          </div>
-        </li>
-      `).join('');
+      // Regroupe les réservations par heure : { hour: [ev1, ev2, ...] }
+      const byHour = {};
+      matchingEvents.forEach(ev => {
+        if (!byHour[ev.hour]) byHour[ev.hour] = [];
+        byHour[ev.hour].push(ev);
+      });
+
+      const hourKeys = Object.keys(byHour).sort((a, b) => a - b);
+
+      listElem.innerHTML = hourKeys.map(hour => {
+        const evs = byHour[hour];
+        const hourLabel = `${hour < 10 ? '0' + hour : hour}:00`;
+
+        if (evs.length === 1) {
+          const ev = evs[0];
+          return `
+            <li class="flex gap-2.5 rounded-lg border border-line p-2.5 hover:bg-paper/50 transition-colors">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${EVENT_COLORS[ev.type] || 'bg-felt'}"></span>
+              <div>
+                <p class="font-medium text-ink">${hourLabel} — ${ev.title}</p>
+                <p class="text-xs text-ink/45">${ev.desc}</p>
+              </div>
+            </li>
+          `;
+        }
+
+        // Plusieurs réservations à la même heure : entrée cliquable + sous-menu
+        return `
+          <li>
+            <button type="button" class="day-hour-toggle w-full rounded-lg border border-brass/40 bg-brass/10 p-2.5 text-left transition-colors hover:bg-brass/20">
+              <p class="font-medium text-ink">${hourLabel} — Réservations multiples (${evs.length})</p>
+            </button>
+            <ul class="day-hour-list mt-2 hidden space-y-2 pl-2">
+              ${evs.map(ev => `
+                <li class="flex gap-2.5 rounded-lg border border-line p-2.5">
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${EVENT_COLORS[ev.type] || 'bg-felt'}"></span>
+                  <div>
+                    <p class="font-medium text-ink">${ev.title}</p>
+                    <p class="text-xs text-ink/45">${ev.desc}</p>
+                  </div>
+                </li>
+              `).join('')}
+            </ul>
+          </li>
+        `;
+      }).join('');
+
+      // Permet d'ouvrir/fermer le sous-menu "réservations multiples"
+      listElem.querySelectorAll('.day-hour-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const list = btn.nextElementSibling;
+          if (list) list.classList.toggle('hidden');
+        });
+      });
     }
 
     // Rendu du mois
@@ -544,10 +589,15 @@
               </div>
             `;
           } else {
-            const ev = EVENTS.find(e => e.date === iso && e.hour === h);
-            const evHtml = ev
-              ? `<div class="mx-0.5 rounded p-1 text-[10px] truncate shadow-xs ${EVENT_BADGE_STYLES[ev.type]}" title="${ev.title}">${ev.title}</div>`
-              : '';
+            const evs = EVENTS.filter(e => e.date === iso && e.hour === h);
+            let evHtml = '';
+
+            if (evs.length === 1) {
+              const ev = evs[0];
+              evHtml = `<div class="mx-0.5 rounded p-1 text-[10px] truncate shadow-xs ${EVENT_BADGE_STYLES[ev.type]}" title="${ev.title}">${ev.title}</div>`;
+            } else if (evs.length > 1) {
+              evHtml = `<div class="mx-0.5 rounded p-1 text-[10px] font-semibold shadow-xs bg-brass/25 border-l-2 border-brass text-ink" title="Plusieurs réservations à cette heure">Réservations multiples</div>`;
+            }
 
             rowHtml += `
               <div class="h-full border-l border-line/60 ${isSelected ? 'bg-felt/[0.03]' : ''} open-slot p-1 flex items-center">
