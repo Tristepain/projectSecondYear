@@ -7,6 +7,7 @@ namespace models\role;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\GeneralAssemblyGateway;
 use models\dal\gateways\InventoryGateway;
+use models\dal\gateways\PurchaseGateway;
 use models\dal\gateways\ReportGateway;
 use models\dal\gateways\RoomGateway;
 use models\dal\gateways\TournamentGateway;
@@ -116,9 +117,15 @@ final class Admin
 
     public function findAllInventory(): array
     {
-        $gateway = new InventoryGateway();
+        $inventoryGateway = new InventoryGateway();
+        $purchaseGateway = new PurchaseGateway();
 
-        return $gateway->findAll();
+        $prices = array_column($purchaseGateway->findLastPrices(), 'price', 'inventory_id');
+
+        return array_map(
+            fn(array $item) => $item + ['price' => $prices[$item['inventory_id']] ?? null],
+            $inventoryGateway->findAll()
+        );
     }
 
     public function createInventoryItem(

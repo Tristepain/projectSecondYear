@@ -296,7 +296,7 @@
                 <p class="text-xs text-ink/45">{{ item.category }}</p>
               </td>
               <td class="table-cell text-ink/60">{{ item.remaining_quantity }}</td>
-              <td class="table-cell whitespace-nowrap text-ink/60">0,00 €</td>
+              <td class="table-cell whitespace-nowrap text-ink/60">{{ item.price is null ? '—' : item.price|number_format(2, ',', ' ') ~ ' €' }}</td>
             </tr>
             {% else %}
             <tr>
