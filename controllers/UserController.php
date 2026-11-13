@@ -168,9 +168,26 @@ final class UserController
         $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
         $tableGateway = new \models\dal\gateways\PoolTableGateway($con);
 
+        $reservations = $reservationGateway->findForCalendar();
+
+        // Conversion des réservations pour le JS du calendrier :
+        // chaque réservation devient un événement { date, hour, title, desc, type }.
+        $events = [];
+        foreach ($reservations as $r) {
+            $start = new \DateTimeImmutable((string) $r['start_date']);
+            $events[] = [
+                'date' => $start->format('Y-m-d'),
+                'hour' => (int) $start->format('G'),
+                'title' => 'Table ' . ($r['table_number'] ?? '') . ' · ' . ($r['first_name'] ?? '') . ' ' . ($r['last_name'] ?? ''),
+                'desc' => $start->format('H:i') . ' - ' . $start->modify('+' . (int) $r['duration'] . ' minutes')->format('H:i'),
+                'type' => ((int) $r['is_tournament']) === 1 ? 'tournament' : 'reservation',
+            ];
+        }
+
         echo $twig->render('calendar.html', [
             'tables' => $tableGateway->findAll(),
-            'reservations' => $reservationGateway->findForCalendar(),
+            'reservations' => $reservations,
+            'reservationsJson' => json_encode($events),
         ]);
     }
 

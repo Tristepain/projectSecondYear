@@ -8,7 +8,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
+  
   <script>
     tailwind.config = {
       theme: {
@@ -132,7 +132,7 @@
           <li><a href="{{ basePath }}/user/view-room" class="nav-link">Salles &amp; tables</a></li>
           <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
           <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-          <li><a href="{{ basePath }}/admin/view-tournament" class="nav-link">Événements</a></li>
+          <li><a href="{{ basePath }}/user/view-event" class="nav-link">Événements</a></li>
         </ul>
       </div>
       <div>
@@ -183,7 +183,7 @@
     </header>
 
     <main class="space-y-6 p-4 sm:p-8">
-
+      
       <!-- BARRE DE RECHERCHE + BOUTONS MOIS/SEMAINE -->
       <section class="card p-4">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -194,9 +194,9 @@
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </div>
-            <input
-              type="text"
-              placeholder="Rechercher par adhérent, numéro de table, événement ou filtre..."
+            <input 
+              type="text" 
+              placeholder="Rechercher par adhérent, numéro de table, événement ou filtre..." 
               class="w-full rounded-lg border border-line bg-paper/50 py-2 pl-10 pr-24 text-sm text-ink placeholder:text-ink/35 focus:border-felt focus:bg-white focus:outline-none focus:ring-2 focus:ring-felt/30"
               title="Barre de recherche (bientôt disponible)"
             >
@@ -279,7 +279,7 @@
               </div>
               <div class="w-16"></div>
             </div>
-
+            
             <div class="overflow-x-auto rounded-lg border border-line">
               <div class="min-w-[700px]">
                 <div id="week-header-cols" class="grid grid-cols-8 border-b border-line bg-paper text-center text-xs"></div>
@@ -309,14 +309,6 @@
           >
             Réserver ce jour
           </a>
-          <a
-            id="reserve-day-link"
-            href="{{ basePath }}/index.php?action=view-reservation&date=2026-09-22"
-            class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-felt px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-felt-dark"
-          >
-            Réserver ce jour
-          </a>
-          <ul id="selected-day-list" class="space-y-3 text-sm"></ul>
           <div class="mt-5 space-y-2 border-t border-line pt-4 text-xs text-ink/50">
             <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-felt"></span>Réservation</p>
             <p class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-brass"></span>Tournoi</p>
@@ -329,33 +321,16 @@
 
   <!-- SCRIPT DU CALENDRIER (NAVIGATION FONCTIONNELLE) -->
   <script>
-    const BASE_PATH = '{{ basePath }}';
     // Événements répartis sur plusieurs mois pour tester la navigation
-    const EVENTS = [
-      // Août 2026
-      { date: '2026-08-14', hour: 15, title: 'Table 2', desc: '15h00 - 17h00 · Réservation estivale', type: 'reservation' },
-      { date: '2026-08-28', hour: 19, title: 'Tournoi d\'été Snooker', desc: '19h00 - 22h00', type: 'tournament' },
+    // Réservations réelles chargées depuis le serveur
+    const EVENTS = {{ reservationsJson | raw }};
 
-      // Septembre 2026
-      { date: '2026-09-03', hour: 14, title: 'Table 3', desc: '14h00 - 15h30 · Réservation', type: 'reservation' },
-      { date: '2026-09-08', hour: 18, title: 'Tournoi Découverte', desc: '18h00 - 21h00', type: 'tournament' },
-      { date: '2026-09-12', hour: 10, title: 'Table 1', desc: '10h00 - 11h30', type: 'reservation' },
-      { date: '2026-09-12', hour: 15, title: 'Table 4', desc: '15h00 - 17h00', type: 'reservation' },
-      { date: '2026-09-18', hour: 19, title: 'Assemblée générale club', desc: '19h00 - 21h30 · Salle du Puy', type: 'assembly' },
-      { date: '2026-09-22', hour: 18, title: 'Table 1 — 18h00 · 19h00', desc: 'Réservation · L. Provot', type: 'reservation' },
-      { date: '2026-09-22', hour: 19, title: 'Tournoi amical Snooker', desc: '19h00 – 22h00 · Salle du Puy', type: 'tournament' },
-      { date: '2026-09-23', hour: 14, title: 'Table 2 — 14h00 · 16h00', desc: 'Réservation', type: 'reservation' },
-      { date: '2026-09-27', hour: 16, title: 'Table 2 — 16h00 · 18h00', desc: 'Réservation', type: 'reservation' },
-
-      // Octobre 2026
-      { date: '2026-10-06', hour: 18, title: 'Table 1 — Entraînement', desc: '18h00 - 19h30', type: 'reservation' },
-      { date: '2026-10-17', hour: 14, title: 'Open d\'Automne Billard', desc: '14h00 - 20h00 · Tournoi régional', type: 'tournament' },
-      { date: '2026-10-24', hour: 10, title: 'Table 3 & Table 4', desc: '10h00 - 12h00', type: 'reservation' },
-
-      // Novembre 2026
-      { date: '2026-11-05', hour: 19, title: 'Soirée Blackball Challenge', desc: '19h00 - 22h30', type: 'tournament' },
-      { date: '2026-11-20', hour: 18, title: 'Réunion du bureau', desc: '18h00 - 20h00', type: 'assembly' }
-    ];
+    function reserveFromCell(isoString) {
+      const link = document.getElementById('reserve-day-link');
+      if (link) {
+        link.href = BASE_PATH + '/user/view-reservation?date=' + isoString;
+      }
+    }
 
     const EVENT_COLORS = {
       reservation: 'bg-felt',
@@ -372,21 +347,22 @@
     // Horaires d'ouverture de la salle :
     // Lun-Ven : 10h à 23h | Sam-Dim : 9h à 20h
     const OPENING_HOURS = {
-      1: { start: 10, end: 23, label: '10h – 23h' }, // Lun
-      2: { start: 10, end: 23, label: '10h – 23h' }, // Mar
-      3: { start: 10, end: 23, label: '10h – 23h' }, // Mer
-      4: { start: 10, end: 23, label: '10h – 23h' }, // Jeu
-      5: { start: 10, end: 23, label: '10h – 23h' }, // Ven
-      6: { start: 9,  end: 20, label: '9h – 20h'  }, // Sam
-      0: { start: 9,  end: 20, label: '9h – 20h'  }  // Dim
+      1: { start: 10, end: 23, label: '10h – 23h' },
+      2: { start: 10, end: 23, label: '10h – 23h' },
+      3: { start: 10, end: 23, label: '10h – 23h' },
+      4: { start: 10, end: 23, label: '10h – 23h' },
+      5: { start: 10, end: 23, label: '10h – 23h' },
+      6: { start: 9,  end: 20, label: '9h – 20h'  },
+      0: { start: 9,  end: 20, label: '9h – 20h'  }
     };
 
-    // Date de référence (22 Septembre 2026)
     let currentYear = 2026;
-    let currentMonth = 8; // 0 = Janvier, 8 = Septembre
+    let currentMonth = 8;
     let currentDay = 22;
     let selectedDateISO = '2026-09-22';
-    let currentView = 'month'; // 'month' ou 'week'
+    let currentView = 'month';
+
+    const BASE_PATH = '{{ basePath }}';
 
     function formatISO(y, m, d) {
       const mm = String(m + 1).padStart(2, '0');
@@ -399,7 +375,6 @@
       return str.charAt(0).toUpperCase() + str.slice(1);
     }
 
-    // Récupère le lundi d'une date donnée
     function getMondayDate(d) {
       const date = new Date(d);
       const day = (date.getDay() + 6) % 7;
@@ -415,14 +390,7 @@
 
       const reserveLink = document.getElementById('reserve-day-link');
       if (reserveLink) {
-        reserveLink.href = `${basePath}` . '/user/view-reservation?date=' + isoString;
-      }
-
-      // Le bouton « Réserver ce jour » pointe vers la page de réservation
-      // avec la date sélectionnée pré-remplie.
-      const reserveLink = document.getElementById('reserve-day-link');
-      if (reserveLink) {
-        reserveLink.href = `${BASE_PATH}/index.php?action=view-reservation&date=${isoString}`;
+        reserveLink.href = BASE_PATH + '/user/view-reservation?date=' + isoString;
       }
 
       const listElem = document.getElementById('selected-day-list');
@@ -458,18 +426,15 @@
 
       gridElem.innerHTML = '';
 
-      // Calcul du premier jour (Lundi = 0)
       const firstDayOffset = (dateObj.getDay() + 6) % 7;
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-      // Cases vides avant le 1er jour
       for (let i = 0; i < firstDayOffset; i++) {
         const empty = document.createElement('div');
         empty.className = 'opacity-10';
         gridElem.appendChild(empty);
       }
 
-      // Cases des jours
       for (let day = 1; day <= daysInMonth; day++) {
         const cellISO = formatISO(currentYear, currentMonth, day);
         const isSelected = (cellISO === selectedDateISO);
@@ -489,10 +454,6 @@
         `;
 
         cell.addEventListener('click', () => {
-          window.location.href = `${basePath}` . '/user/view-reservation?date=' + cellISO;
-        });
-
-        cell.addEventListener('click', () => {
           currentDay = day;
           document.querySelectorAll('.month-day-cell').forEach(c => {
             c.classList.remove('border-felt', 'bg-felt/5', 'font-bold', 'text-felt-dark');
@@ -501,6 +462,7 @@
           cell.classList.remove('border-line');
           cell.classList.add('border-felt', 'bg-felt/5', 'font-bold', 'text-felt-dark');
           updateDayDetails(cellISO);
+          reserveFromCell(cellISO);
         });
 
         gridElem.appendChild(cell);
@@ -520,7 +482,6 @@
       }
       const sunday = weekDays[6];
 
-      // Titre semaine
       const weekTitleElem = document.getElementById('week-title');
       if (monday.getMonth() === sunday.getMonth()) {
         const mName = capitalize(sunday.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
@@ -531,7 +492,6 @@
         weekTitleElem.textContent = `Semaine du ${monday.getDate()} ${m1} au ${sunday.getDate()} ${m2}`;
       }
 
-      // En-têtes colonnes (Heure + 7 Jours)
       const headerElem = document.getElementById('week-header-cols');
       const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
       let headerHtml = `<div class="py-2.5 font-medium text-ink/45">Horaire</div>`;
@@ -550,18 +510,17 @@
       });
       headerElem.innerHTML = headerHtml;
 
-      // Clic en-tête jour semaine
       headerElem.querySelectorAll('[data-iso]').forEach(col => {
         col.addEventListener('click', () => {
           currentYear = parseInt(col.getAttribute('data-year'), 10);
           currentMonth = parseInt(col.getAttribute('data-month'), 10);
           currentDay = parseInt(col.getAttribute('data-day'), 10);
           updateDayDetails(col.getAttribute('data-iso'));
+          reserveFromCell(col.getAttribute('data-iso'));
           renderWeekView();
         });
       });
 
-      // Grille horaire 9h à 23h
       const rowsElem = document.getElementById('week-grid-rows');
       rowsElem.innerHTML = '';
 
@@ -603,7 +562,6 @@
       }
     }
 
-    // FONCTIONS DE CHANGEMENT DE MOIS (ANTI-DÉBORDEMENT)
     function changeMonth(delta) {
       currentMonth += delta;
       if (currentMonth < 0) {
@@ -613,7 +571,6 @@
         currentMonth = 0;
         currentYear += 1;
       }
-      // Ajuste le jour si le nouveau mois a moins de jours
       const maxDays = new Date(currentYear, currentMonth + 1, 0).getDate();
       if (currentDay > maxDays) currentDay = maxDays;
 
@@ -622,7 +579,6 @@
       updateDayDetails(selectedDateISO);
     }
 
-    // FONCTIONS DE CHANGEMENT DE SEMAINE
     function changeWeek(deltaDays) {
       const d = new Date(currentYear, currentMonth, currentDay);
       d.setDate(d.getDate() + deltaDays);
@@ -636,7 +592,6 @@
       updateDayDetails(selectedDateISO);
     }
 
-    // Boutons de navigation mois
     document.getElementById('btn-prev-month').addEventListener('click', () => changeMonth(-1));
     document.getElementById('btn-next-month').addEventListener('click', () => changeMonth(1));
     document.getElementById('btn-today-month').addEventListener('click', () => {
@@ -648,7 +603,6 @@
       updateDayDetails(selectedDateISO);
     });
 
-    // Boutons de navigation semaine
     document.getElementById('btn-prev-week').addEventListener('click', () => changeWeek(-7));
     document.getElementById('btn-next-week').addEventListener('click', () => changeWeek(7));
     document.getElementById('btn-today-week').addEventListener('click', () => {
@@ -660,7 +614,6 @@
       updateDayDetails(selectedDateISO);
     });
 
-    // Basculement Vues
     const viewMonthBtn = document.getElementById('view-month-btn');
     const viewWeekBtn = document.getElementById('view-week-btn');
     const monthContainer = document.getElementById('month-container');
@@ -684,11 +637,9 @@
       renderWeekView();
     });
 
-    // Initialisation au chargement
     renderMonthView();
     updateDayDetails(selectedDateISO);
 
-    // Menu Mobile
     const menuOpen = document.getElementById('menu-open');
     const menuClose = document.getElementById('menu-close');
     const sidebar = document.getElementById('sidebar');
