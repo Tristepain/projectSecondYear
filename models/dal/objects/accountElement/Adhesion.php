@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace models\dal\objects\accountElement;
 
+use models\dal\objects\Data;
 use models\dal\objects\accountElement\AccountElement;
 
 use DateTimeImmutable;
@@ -55,6 +56,36 @@ class Adhesion extends AccountElement
     public function getState(): string
     {
         return $this->state;
+    }
+
+    public function setClubId(int $clubId)
+    {
+        $this->clubId = $clubId;
+    }
+
+    public function setAccountId(int $accountId)
+    {
+        $this->accountId = $accountId;
+    }
+
+    public function setAdhesionDate(DateTimeImmutable $adhesionDate)
+    {
+        $this->adhesionDate = $adhesionDate;
+    }
+
+    public function setAdhesionForm(?string $adhesionForm)
+    {
+        $this->adhesionForm = $adhesionForm;
+    }
+
+    public function setAdhesionFileName(?string $adhesionFileName)
+    {
+        $this->adhesionFileName = $adhesionFileName;
+    }
+
+    public function setState(string $state)
+    {
+        $this->state = $state;
     }
 }
 

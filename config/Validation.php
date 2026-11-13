@@ -20,40 +20,34 @@ class Validation
     {
         global $errors;
 
-        $errors = self::validate_var($login);
-
-        if ($errors !== [])
+        self::validate_email($email);
+        if ($errors !== []) 
         {
-            $login = "";
+            $email = "";
         }
 
-        $errors = self::validate_password($password);
-        if ($errors !== [])
+        self::validate_password($password);
+        if ($errors !== []) 
         {
             $password = "";
         }
 
-        $errors = self::validate_email($email);
-        if ($errors !== [])
-        {
-            $email = "";
-        }
     }
 
 
-    static function val_form_login(string &$login, string &$password)
+    static function val_form_email(string &$email, string &$password)
     {
         global $errors;
 
-        $errors = self::validate_var($login);
+        self::validate_email($email);
 
-        if ($errors !== [])
+        if ($errors !== []) 
         {
-            $login = "";
+            $email = "";
         }
 
-        $errors = self::validate_password($password, $errors);
-        if ($errors !== [])
+        self::validate_password($password);
+        if ($errors !== []) 
         {
             $password = "";
         }

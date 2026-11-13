@@ -52,17 +52,17 @@ final class AccountGateway extends Gateway
      *
      * @return array We return the found Account, otherwise an empty array.
      */
-    public function findAccount(string $email, string $passwordHash): Account
+    public function findAccount(string $email, string $passwordHash): array
     {
         $query = "SELECT * FROM account
-            WHERE email = :email AND passwordHash LIKE :passwordHash";
-
+            WHERE email = :email";// AND passwordHash LIKE :passwordHash";
+        
         $this->co->executeQuery($query,array(
-            ":email"=>array($email,PDO::PARAM_STR),
-            ":passwordHash"=>array($passwordHash,PDO::PARAM_STR)
+            ":email"=>array(trim($email),PDO::PARAM_STR)/*,
+            ":passwordHash"=>array($passwordHash,PDO::PARAM_STR)*/
         ));
 
-        return $this->toAccount($this->co->getResults());
+        return $this->co->getResults();
     }
 
     public function isAccount(string $email): bool
@@ -323,12 +323,11 @@ final class AccountGateway extends Gateway
 
     public function createAccount(string $passwordHash, string $email): bool
     {
-        $query = "INSERT INTO account (login, password_hash, email) VALUES (:login, :password_hash, :email)";
+        $query = "INSERT INTO account (password_hash, email) VALUES (:password_hash, :email)";
 
         return $this->co->executeQuery($query, [
-            ':login' => [$login, PDO::PARAM_STR],
             ':password_hash' => [$passwordHash, PDO::PARAM_STR],
-            ':email' => [$email, PDO::PARAM_STR],
+            ':email' => [$email, PDO::PARAM_STR]
         ]);
     }
 }

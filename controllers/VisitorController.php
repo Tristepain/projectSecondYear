@@ -6,6 +6,10 @@ namespace controllers;
 
 use models\role\Visitor;
 use config\Validation;
+use controllers\ErrorMaker;
+use PDOException;
+use Exception;
+use ValueError;
 
 final class VisitorController
 {
@@ -74,7 +78,7 @@ final class VisitorController
                     break;
 
                 default:
-                    ErrorMaker::render(404, "The requested action isn't valid");
+                    ErrorMaker::renderError(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
@@ -83,7 +87,6 @@ final class VisitorController
     }
 
     // Navigation
-
     private function viewLogin(array $data = [])
     {
         global $twig;
@@ -106,23 +109,16 @@ final class VisitorController
     }
 
     // Authentification
-
     private function login()
     {
-        global $basePath;
+        global $twig, $basePath, $errors;
+        $errors = [];
 
         $visitor = new Visitor();
 
-        $email = trim((string) $_POST["email"]);
-        $password = (string) $_POST["password"];
+        Validation::val_form_email($_REQUEST["email"],$_REQUEST["password"]);
 
-        if ($email === '' || $password === '' || !$visitor->login($email, $password)) {
-            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
-            return;
-        }
-        
-        // Each role lands on the default page of its controller
-        $home = $_SESSION['role'] === 'admin' ? '/admin/' : '/user/';
+        $visitor->login($_REQUEST["email"], $_REQUEST["password"]);
 
         header('Location: ' . $basePath . $home);
         exit;
@@ -137,7 +133,7 @@ final class VisitorController
         Validation::val_form_register($_REQUEST["email"], $_REQUEST["password"]);
 
         if(empty($errors)) {
-            $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
+            $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
             $this->viewLogin();
         }
     }
