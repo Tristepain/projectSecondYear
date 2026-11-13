@@ -54,4 +54,11 @@ final class Admin
         return $gateway->validate($id);
     }
 
+    public function deleteTournament(int $id): bool
+    {
+        $gateway = new TournamentGateway();
+ 
+        return $gateway->delete($id);
+    }
+
 }

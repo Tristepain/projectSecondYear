@@ -518,62 +518,34 @@ final class AdminController
         ]);
     }
 
-    private function createTournament()
-    {
-        $gateway = new \models\dal\gateways\TournamentGateway();
-
-        $name = trim((string) filter_input(INPUT_POST, 'name'));
-        $format = trim((string) filter_input(INPUT_POST, 'format'));
-        $date = trim((string) filter_input(INPUT_POST, 'date'));
-        $startTime = trim((string) filter_input(INPUT_POST, 'start_time'));
-        $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        if ($format === '') {
-            $format = 'direct_elimination';
-        }
-
-        if ($startTime === '') {
-            $startTime = '00:00';
-        }
-
-        // The form sends the date as dd/mm/yyyy: convert it to an ISO date-time for PostgreSQL
-        $startDate = \DateTimeImmutable::createFromFormat('!d/m/Y H:i', "$date $startTime");
-        $dateErrors = \DateTimeImmutable::getLastErrors();
-
-        if ($startDate === false || ($dateErrors !== false && $dateErrors['warning_count'] > 0)) {
-            ErrorMaker::render(400, "Invalid tournament date");
-        }
-
-        if ($name === '' || $duration === null || $duration === false) {
-            ErrorMaker::render(400, "Invalid tournament data");
-        }
-
-        $gateway->insert($name, $format, $startDate->format('Y-m-d H:i:s'), $duration);
-
-        $this->redirectToTournaments();
-    }
-
-    /**
-     * Redirect to the tournament page, taking the URL prefix into account.
-     */
-    private function redirectToTournaments(): never
-    {
-        global $basePath;
-
-        header('Location: ' . $basePath . '/admin/view-tournament');
-        exit;
-    }
+    
 
     private function deleteTournament()
     {
-        $gateway = new \models\dal\gateways\TournamentGateway();
-        $id = $this->readPositiveId(INPUT_POST, 'id');
-
-        $gateway->delete($id);
-
+        $id = Validation::validate_positive_int($_POST['id'] ?? null);
+ 
+        if ($id === null) {
+            ErrorMaker::renderError(400, "Invalid or missing tournament ID");
+        }
+ 
+        $adminModel = new Admin();
+ 
+        if (!$adminModel->deleteTournament($id)) {
+            ErrorMaker::renderError(500, "The tournament couldn't be deleted");
+        }
+ 
         $this->redirectToTournaments();
     }
 
+    private function redirectToTournaments(): never
+    {
+        global $basePath;
+ 
+        header('Location: ' . $basePath . '/user/view-tournament');
+        exit;
+    }
+
+    
     private function createGeneralAssembly()
     {
     }

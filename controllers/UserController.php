@@ -9,6 +9,8 @@ use config\Validation;
 
 final class UserController
 {
+    private const TOURNAMENT_FORMATS = ['direct_elimination'];
+
     public static function getActions(): array
     {
         return [
@@ -286,9 +288,62 @@ final class UserController
 
     // Tournament
 
-    private function createMyTournament()
+    private function viewTournament()
     {
+        global $twig;
+ 
+        $user = new User();
+ 
+        echo $twig->render('events.html', [
+            "tournaments" => $user->getTournaments(),
+            "assemblies" => $user->getGeneralAssemblies(),
+            "isAdmin" => Admin::isAdmin()
+        ]);
     }
+
+   private function createTournament()
+    {
+        $name = Validation::validate_string($_POST['name'] ?? null, 150);
+        $format = Validation::validate_choice($_POST['format'] ?? 'direct_elimination', self::TOURNAMENT_FORMATS);
+
+        $duration = Validation::validate_positive_int($_POST['duration'] ?? null);
+        $startDate = Validation::validate_date_time($_POST['date'] ?? null, $_POST['start_time'] ?? null);
+        $tables = Validation::validate_positive_int_list($_POST['tables'] ?? null);
+ 
+        if ($name === null) {
+            ErrorMaker::renderError(400, "Invalid tournament name");
+        }
+ 
+        if ($format === null) {
+            ErrorMaker::renderError(400, "Invalid tournament format");
+        }
+ 
+        if ($duration === null) {
+            ErrorMaker::renderError(400, "Invalid tournament duration");
+        }
+ 
+        if ($startDate === null) {
+            ErrorMaker::renderError(400, "Invalid tournament date");
+        }
+ 
+        if ($tables === null) {
+            ErrorMaker::renderError(400, "A tournament needs at least one table");
+        }
+ 
+        $user = new User();
+        $user->createTournament($name, $format, $startDate, $duration);
+ 
+        $this->redirectToTournaments();
+    }
+
+        private function redirectToTournaments()
+    {
+        global $basePath;
+ 
+        header('Location: ' . $basePath . '/user/view-tournament');
+        exit;
+    }
+
 
     private function cancelMyTournament()
     {
