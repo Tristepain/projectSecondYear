@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace models;
+namespace controllers;
 
 use Throwable;
 
@@ -38,7 +38,7 @@ final class ErrorMaker
             $exception->getLine()
         ));
 
-        self::render(500, "Internal server error");
+        self::renderError(500, "Internal server error");
     }
 }
 

@@ -6,6 +6,7 @@ namespace controllers;
 
 use models\role\Visitor;
 use config\Validation;
+use controllers\ErrorMaker;
 use PDOException;
 use Exception;
 use ValueError;
@@ -59,7 +60,7 @@ final class VisitorController
 
                 // Authentification
                 case 'login':
-                    if(!isset($_REQUEST["login"]) || !isset($_REQUEST["password"]))
+                    if(!isset($_REQUEST["email"]) || !isset($_REQUEST["password"]))
                     {
                         $this->viewLogin();
                     }
@@ -77,7 +78,7 @@ final class VisitorController
                     break;
 
                 default:
-                    ErrorMaker::render(404, "The requested action isn't valid");
+                    ErrorMaker::renderError(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
@@ -107,13 +108,14 @@ final class VisitorController
     // Authentification
     private function login()
     {
-        global $twig, $basePath;
+        global $twig, $basePath, $errors;
+        $errors = [];
 
         $visitor = new Visitor();
 
-        Validation::val_form_login($_REQUEST["email"],$_REQUEST["password"]);
+        Validation::val_form_email($_REQUEST["email"],$_REQUEST["password"]);
 
-        $this->visitor->login($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
+        $visitor->login($_REQUEST["email"], $_REQUEST["password"]);
 
         header('Location: ' . $basePath . '/');
         exit;
@@ -128,7 +130,7 @@ final class VisitorController
         Validation::val_form_register($_REQUEST["email"], $_REQUEST["password"]);
 
         if(empty($errors)) {
-            $this->visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
+            $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
             $this->viewLogin();
         }
     }

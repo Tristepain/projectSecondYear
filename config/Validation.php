@@ -20,13 +20,13 @@ class Validation
     {
         global $errors;
 
-        $errors = self::validate_email($email);
+        self::validate_email($email);
         if ($errors !== []) 
         {
             $email = "";
         }
 
-        $errors = self::validate_password($password);
+        self::validate_password($password);
         if ($errors !== []) 
         {
             $password = "";
@@ -39,14 +39,14 @@ class Validation
     {
         global $errors;
 
-        $errors = self::validate_email($email);
+        self::validate_email($email);
 
         if ($errors !== []) 
         {
             $email = "";
         }
 
-        $errors = self::validate_password($password, $errors);
+        self::validate_password($password);
         if ($errors !== []) 
         {
             $password = "";

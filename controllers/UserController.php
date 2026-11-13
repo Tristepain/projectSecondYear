@@ -141,6 +141,9 @@ final class UserController
 
     private function viewRoom()
     {
+         global $twig;
+
+        echo $twig->render('room-view.html');
     }
 
     private function viewCalendar()
