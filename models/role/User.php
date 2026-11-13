@@ -71,6 +71,20 @@ final class User
         }
         return($g->update($paramsUser));
     }
+    public function getTournaments(): array
+    {
+        $g = new TournamentGateway();
+ 
+        return $g->findAll();
+    }
+
+        public function createTournament(string $name, string $format, DateTimeImmutable $startDate, int $duration): int
+    {
+        $g = new TournamentGateway();
+ 
+        return $g->insert($name, $format, $startDate->format('Y-m-d H:i:s'), $duration);
+    }
+
 }
 
 ?>

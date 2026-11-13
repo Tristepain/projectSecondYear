@@ -174,7 +174,7 @@ class Validation
         return $result === false ? null : $result;
     }
 
-    public static function validate_string(mixed $value): ?string {
+    public static function validate_string(mixed $value, ?int $maxLength = null): ?string {
         if (is_null($value)) {
             return null;
         }
@@ -185,7 +185,63 @@ class Validation
 
         $value = trim($value);
 
+        if ($maxLength !== null && mb_strlen($value) > $maxLength) {
+            return null;
+        }
+
         return $value === '' ? null : $value;
+    }
+
+    public static function validate_positive_int(mixed $value): ?int {
+        $result = self::validate_int($value);
+
+        return ($result === null || $result < 1) ? null : $result;
+    }
+
+    public static function validate_positive_int_list(mixed $values): ?array {
+        if (!is_array($values) || $values === []) {
+            return null;
+        }
+
+        $result = [];
+
+        foreach ($values as $value) {
+            $id = self::validate_positive_int($value);
+
+            if ($id === null) {
+                return null;
+            }
+
+            $result[] = $id;
+        }
+
+        return array_values(array_unique($result));
+    }
+
+
+    public static function validate_choice(mixed $value, array $allowed): ?string {
+        $value = self::validate_string($value);
+
+        return in_array($value, $allowed, true) ? $value : null;
+    }
+
+    public static function validate_date_time(mixed $date, mixed $time): ?\DateTimeImmutable {
+        $date = self::validate_string($date);
+        $time = self::validate_string($time);
+
+        if ($date === null || $time === null) {
+            return null;
+        }
+
+        $result = \DateTimeImmutable::createFromFormat('!d/m/Y H:i', "$date $time");
+        $errors = \DateTimeImmutable::getLastErrors();
+
+        // PHP silently turns 31/02 into 03/03: the warnings tell us the date did not exist
+        if ($result === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+            return null;
+        }
+
+        return $result;
     }
 }
 
