@@ -21,26 +21,32 @@ final class Visitor
      *
      * @return bool We return `true` if the account is now logged in, otherwise `false`.
      */
-    public function login(string $email, string $password): bool
+    
+    public function login(string $email, string $password)
     {
         $accountGateway = new AccountGateway();
 
-        $rows = $accountGateway->findByEmail($email);
+        $results = $accountGateway->findAccount($email, $password);
 
-        if ($rows === []) {
-            return false;
+        if (empty($results) || !password_verify($password, $results[0]['password_hash'])) {
+            return null;
+        }
+
+        if($results == NULL) {
+            $errors[] = "No account has been found";
         }
 
         $account = $rows[0];
 
-        // The hash stored in the database is checked against the typed password
-        if (!password_verify($password, $account['password_hash'])) {
-            return false;
+        if(!isset($_SESSION['user']) && empty($errors)) {
+            $_SESSION['user'] = $results;
+            session_regenerate_id(true);
         }
 
-        // Accounts waiting for validation can't log in yet
-        if (($account['status'] ?? null) !== 'valid') {
-            return false;
+        $_SESSION['accountId'] = 67;//$results["accountId"];
+
+        if($accountGateway->isAdmin($_SESSION['accountId'])) {
+            $_SESSION['role'] = 'admin';
         }
 
         // New session ID after login to avoid session fixation
@@ -52,7 +58,7 @@ final class Visitor
         return true;
     }
 
-    public function register(string $email, string $passwordHash)
+    public function register(string $email, string $password_hash)
     {
         global $errors;
 
@@ -60,13 +66,34 @@ final class Visitor
 
         if(!$accountGateway->isAccount($email)) {
             $result = $accountGateway->insert([$passwordHash, $email]);
+/*
+            $params=[];
+            $params['first_name'] = "";
+            $params['last_name'] = "";
+            $params['birth_date'] = NULL;
+            $params['street'] = NULL;
+            $params['city'] = NULL;
+            $params['postal_code'] = NULL;
+            $params['phone_number'] = NULL;
+            $params['email'] = $email;
+            $params['password_hash'] = $password_hash;
+            $params['is_email'] = false;
+            $params['is_admin'] = false;
+            $params['is_tournament'] = false;*/
 
-            if(!$result) {
-                $errors[] = "Une erreur est survenue dans la création du compte";
+            $result = NULL;
+            $result = $accountGateway->insert($params);
+
+            if($result == NULL) {
+                $errors[] = "An error occurred while creating the account";
+                
             }
+            $_SESSION['accountId'] = $result;
+
         }
         else {
-            $errors[] = "Cette email est déjà utilisé par un autre compte";
+            
+            $errors[] = "This email address is already in use by another account.";
         }
     }
 }

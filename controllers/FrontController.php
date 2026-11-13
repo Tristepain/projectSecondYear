@@ -32,7 +32,7 @@ class FrontController
 
         // No matching route means the URL is incorrect
         if(!$this->match) {
-            ErrorMaker::render(404, "Page not found");
+            ErrorMaker::renderError(404, "Page not found");
         }
 
         // $res holds the requested role, the requested action, the parameter names and a possible routing error
@@ -40,7 +40,7 @@ class FrontController
 
         if(isset($res['error'])) {
             error_log($res['error']);
-            ErrorMaker::render(500, "Internal server error");
+            ErrorMaker::renderError(500, "Internal server error");
         }
 
         /*
@@ -72,11 +72,11 @@ class FrontController
             case "admin":
                 // An admin can run every admin and user action, NULL runs the admin default action
                 if ($action !== NULL && !in_array($action, $actionAdmin, true) && !in_array($action, $actionUser, true)) {
-                    ErrorMaker::render(404, "The requested action isn't valid");
+                    ErrorMaker::renderError(404, "The requested action isn't valid");
                 }
 
                 if (!Admin::isAdmin()) {
-                    ErrorMaker::render(403, "You don't have permission to access this page");
+                    ErrorMaker::renderError(403, "You don't have permission to access this page");
                 }
 
 
@@ -90,11 +90,11 @@ class FrontController
 
             case "user":
                 if ($action !== NULL && !in_array($action, $actionUser, true)) {
-                    ErrorMaker::render(404, "The requested action isn't valid");
+                    ErrorMaker::renderError(404, "The requested action isn't valid");
                 }
 
                 if (!User::isUser()) {
-                    ErrorMaker::render(403, "You don't have permission to access this page");
+                    ErrorMaker::renderError(403, "You don't have permission to access this page");
                 }
 
                 $userController = new UserController();
@@ -102,7 +102,7 @@ class FrontController
 
             case "visitor":
                 if ($action !== NULL && !in_array($action, $actionVisitor, true)) {
-                    ErrorMaker::render(404, "The requested action isn't valid");
+                    ErrorMaker::renderError(404, "The requested action isn't valid");
                 }
 
                 // A logged in account is sent to the default page of its role
@@ -117,7 +117,7 @@ class FrontController
 
             default:
                 error_log("Server routing system error: unknown role '$role'");
-                ErrorMaker::render(500, "Internal server error");
+                ErrorMaker::renderError(500, "Internal server error");
         }
     }
 }

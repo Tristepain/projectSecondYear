@@ -29,6 +29,8 @@ try {
 
     $frontController = new FrontController();
 } catch(\Throwable $e) {
+    var_dump($e->getMessage(), $e->getFile(), $e->getLine());
+    die();
     http_response_code(500);
     error_log(sprintf('%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
     $errors = ["Internal server error"];
