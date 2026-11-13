@@ -11,14 +11,15 @@ try {
     if (!is_file($rootPath . '/vendor/autoload.php')) {
         throw new RuntimeException('Dependencies are missing');
     }
-    require_once($rootPath . '/vendor/autoload.php'); // Composer autoloader (PSR-4)
+
+    require_once($rootPath . '/vendor/autoload.php'); // PSR-4 autoloader
     require_once($rootPath . '/config/config.php'); // Environment and database configuration
 
     Connection::configure("pgsql:host=$dbHost;port=$dbPort;dbname=$dbName", $dbUser, $dbPassword);
 
     $router = new AltoRouter();
 
-    require_once($rootPath . '/config/basePath.php'); // AltoRouter base path configuration
+    require_once($rootPath . '/config/basePath.php'); // Base path configuration
     require_once($rootPath . '/config/routes.php'); // Route definitions
 
     $loader = new \Twig\Loader\FilesystemLoader($rootPath . '/views');

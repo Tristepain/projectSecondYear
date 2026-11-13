@@ -38,3 +38,4 @@ out/
 
 # Build data
 /build/
+*.phar

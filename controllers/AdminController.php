@@ -23,6 +23,7 @@ final class AdminController
             'view-room-management',
             'view-report',
             'view-inventory',
+            'view-room-editor',
 
             // Reservation
             'delete-reservation',
@@ -37,6 +38,8 @@ final class AdminController
             'delete-inventory-item',
 
             // Tournament
+            'view-tournament',
+            'create-tournament',
             'delete-tournament',
             'create-general-assembly',
             'delete-general-assembly',
@@ -85,6 +88,10 @@ final class AdminController
                     $this->viewInventory();
                     break;
 
+                case 'view-room-editor':
+                    $this->viewRoomEditor();
+                    break;
+
                 // Reservation
                 case 'delete-reservation':
                     $this->deleteReservation();
@@ -120,6 +127,14 @@ final class AdminController
                     break;
 
                 // Tournament
+                case 'view-tournament':
+                    $this->viewTournament();
+                    break;
+
+                case 'create-tournament':
+                    $this->createTournament();
+                    break;
+
                 case 'delete-tournament':
                     $this->deleteTournament();
                     break;
@@ -217,6 +232,13 @@ final class AdminController
         ]);
     }
 
+    private function viewRoomEditor()
+    {
+        global $twig;
+
+        echo $twig->render('room-editor.html');
+    }
+
     private function viewInventory()
     {
         global $twig;
@@ -279,7 +301,20 @@ final class AdminController
 
         $gateway->updateStatus($id, $status);
 
-        $this->viewReport();
+        $this->redirectToReport();
+    }
+
+    /**
+     * Send the browser back to the report page and stop the script.
+     *
+     * Used after a POST action so that refreshing the page does not send the form again.
+     */
+    private function redirectToReport(): void
+    {
+        global $basePath;
+
+        header('Location: ' . $basePath . '/admin/view-report');
+        exit;
     }
 
     private function createInventoryItem()
@@ -467,8 +502,76 @@ final class AdminController
 
     // Tournament
 
+    private function viewTournament()
+    {
+        global $twig;
+
+        $tournamentGateway = new \models\dal\gateways\TournamentGateway();
+        $assemblyGateway = new \models\dal\gateways\GeneralAssemblyGateway();
+
+        $tournaments = $tournamentGateway->findAll();
+        $assemblies = $assemblyGateway->findAll();
+
+        echo $twig->render('events.html', [
+            "tournaments" => $tournaments,
+            "assemblies" => $assemblies
+        ]);
+    }
+
+    private function createTournament()
+    {
+        $gateway = new \models\dal\gateways\TournamentGateway();
+
+        $name = trim((string) filter_input(INPUT_POST, 'name'));
+        $format = trim((string) filter_input(INPUT_POST, 'format'));
+        $date = trim((string) filter_input(INPUT_POST, 'date'));
+        $startTime = trim((string) filter_input(INPUT_POST, 'start_time'));
+        $duration = filter_input(INPUT_POST, 'duration', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($format === '') {
+            $format = 'direct_elimination';
+        }
+
+        if ($startTime === '') {
+            $startTime = '00:00';
+        }
+
+        // The form sends the date as dd/mm/yyyy: convert it to an ISO date-time for PostgreSQL
+        $startDate = \DateTimeImmutable::createFromFormat('!d/m/Y H:i', "$date $startTime");
+        $dateErrors = \DateTimeImmutable::getLastErrors();
+
+        if ($startDate === false || ($dateErrors !== false && $dateErrors['warning_count'] > 0)) {
+            ErrorMaker::render(400, "Invalid tournament date");
+        }
+
+        if ($name === '' || $duration === null || $duration === false) {
+            ErrorMaker::render(400, "Invalid tournament data");
+        }
+
+        $gateway->insert($name, $format, $startDate->format('Y-m-d H:i:s'), $duration);
+
+        $this->redirectToTournaments();
+    }
+
+    /**
+     * Redirect to the tournament page, taking the URL prefix into account.
+     */
+    private function redirectToTournaments(): never
+    {
+        global $basePath;
+
+        header('Location: ' . $basePath . '/admin/view-tournament');
+        exit;
+    }
+
     private function deleteTournament()
     {
+        $gateway = new \models\dal\gateways\TournamentGateway();
+        $id = $this->readPositiveId(INPUT_POST, 'id');
+
+        $gateway->delete($id);
+
+        $this->redirectToTournaments();
     }
 
     private function createGeneralAssembly()
@@ -483,15 +586,22 @@ final class AdminController
 
     private function updateMembershipStatus() // WARNING: only handles validation, rejection and putting on hold are missing
     {
-        $gateway = new AccountGateway();
+        global $basePath;
 
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-        if ($id !== null && $id !== false) {
-            $gateway->validate($id);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            ErrorMaker::render(405, "This action requires a POST request");
         }
 
-        $this->viewMembers();
+        $id = $this->readPositiveId(INPUT_POST, 'id');
+
+        $adminModel = new Admin();
+
+        if (!$adminModel->validateMembership($id)) {
+            ErrorMaker::render(500, "The membership couldn't be validated");
+        }
+
+        header('Location: ' . $basePath . '/admin/view-members');
+        exit;
     }
 
     private function updatePermissions()

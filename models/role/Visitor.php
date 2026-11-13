@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace models\role;
 
 use models\dal\gateways\AccountGateway;
-use models\dal\objects\Account;
-
-use PDOException;
-use Exception;
 
 final class Visitor
 {
@@ -17,6 +13,14 @@ final class Visitor
         return !(isset($_SESSION['accountId']));
     }
 
+    /**
+     * Log an account in with its email address and its password.
+     *
+     * @param string $email It is the email address typed in the login form.
+     * @param string $password It is the plain password typed in the login form.
+     *
+     * @return bool We return `true` if the account is now logged in, otherwise `false`.
+     */
     public function login(string $email, string $password): bool
     {
         $accountGateway = new AccountGateway();
@@ -54,8 +58,8 @@ final class Visitor
 
         $accountGateway = new AccountGateway();
 
-        if(!$this->accountGateway->isAccount($email)) {
-            $result = $this->accountGateway->insert([$passwordHash, $email]);
+        if(!$accountGateway->isAccount($email)) {
+            $result = $accountGateway->insert([$passwordHash, $email]);
 
             if(!$result) {
                 $errors[] = "Une erreur est survenue dans la création du compte";

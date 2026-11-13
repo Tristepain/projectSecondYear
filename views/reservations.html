@@ -171,25 +171,25 @@
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-        <div>
-          <p class="nav-group-title">Club</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
-            <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
-            <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-            <li><a href="" class="nav-link">Événements</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="nav-group-title">Administration</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
-            <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
-            <li><a href="" class="nav-link">Éditer une salle</a></li>
-          </ul>
-        </div>
-      </nav>
+      <div>
+        <p class="nav-group-title">Club</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/user/view-room" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="{{ basePath }}/user/view-calendar" class="nav-link">Calendrier</a></li>
+          <li><a href="{{ basePath }}/user/view-reservation" aria-current="page" class="nav-link-active">Réservations</a></li>
+          <li><a href="{{ basePath }}/admin/view-tournament" class="nav-link">Événements</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="nav-group-title">Administration</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
+          <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
+          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
+          <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
+        </ul>
+      </div>
+    </nav>
 
     <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div id="account-footer" class="relative border-t border-white/10 px-4 py-4">
@@ -241,7 +241,7 @@
           </svg>
           <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
-        <a href="{{ basePath }}/visitor/view-login" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+        <a href="{{ basePath }}/user/logout" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <path d="M16 17l5-5-5-5"/>

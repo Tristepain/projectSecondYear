@@ -6,9 +6,6 @@ namespace controllers;
 
 use models\role\Visitor;
 use config\Validation;
-use PDOException;
-use Exception;
-use ValueError;
 
 final class VisitorController
 {
@@ -59,7 +56,7 @@ final class VisitorController
 
                 // Authentification
                 case 'login':
-                    if(!isset($_REQUEST["email"]) || !isset($_REQUEST["password"]))
+                    if(!isset($_POST["email"]) || !isset($_POST["password"]))
                     {
                         $this->viewLogin();
                     }
@@ -119,13 +116,11 @@ final class VisitorController
         $email = trim((string) $_POST["email"]);
         $password = (string) $_POST["password"];
 
-        var_dump($visitor->login($email, $password));
-
         if ($email === '' || $password === '' || !$visitor->login($email, $password)) {
             $this->viewLogin(['loginFailed' => true, 'email' => $email]);
             return;
         }
-
+        
         // Each role lands on the default page of its controller
         $home = $_SESSION['role'] === 'admin' ? '/admin/' : '/user/';
 
@@ -142,7 +137,7 @@ final class VisitorController
         Validation::val_form_register($_REQUEST["email"], $_REQUEST["password"]);
 
         if(empty($errors)) {
-            $this->visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
+            $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]), $_REQUEST["email"]);
             $this->viewLogin();
         }
     }

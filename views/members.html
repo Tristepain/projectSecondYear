@@ -167,25 +167,25 @@
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-        <div>
-          <p class="nav-group-title">Club</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
-            <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
-            <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-            <li><a href="" class="nav-link">Événements</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="nav-group-title">Administration</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
-            <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
-            <li><a href="" class="nav-link">Éditer une salle</a></li>
-          </ul>
-        </div>
-      </nav>
+      <div>
+        <p class="nav-group-title">Club</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="{{ basePath }}/user/view-calendar" class="nav-link">Calendrier</a></li>
+          <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
+          <li><a href="{{ basePath }}/admin/view-tournament" class="nav-link">Événements</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="nav-group-title">Administration</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/admin/view-members" aria-current="page" class="nav-link-active">Adhérents</a></li>
+          <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
+          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
+          <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
+        </ul>
+      </div>
+    </nav>
 
     <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div id="account-footer" class="relative border-t border-white/10 px-4 py-4">
@@ -196,7 +196,7 @@
         </div>
         <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
           <li>
-            <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-members" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
               <span>
                 <span class="block font-medium">2 adhésions en attente</span>
@@ -205,7 +205,7 @@
             </a>
           </li>
           <li>
-            <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-report" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
               <span>
                 <span class="block font-medium">Nouveau signalement</span>
@@ -214,7 +214,7 @@
             </a>
           </li>
           <li>
-            <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-inventory" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
               <span>
                 <span class="block font-medium">Seuil de stock atteint</span>
@@ -226,7 +226,7 @@
       </div>
 
       <div class="flex items-center gap-1">
-        <a href="profile.html" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
+        <a href="{{ basePath }}/user/view-my-account" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
           <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
           <span class="hidden truncate text-xs text-white lg:inline">Laurent Provot</span>
         </a>
@@ -237,7 +237,7 @@
           </svg>
           <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
         </button>
-        <a href="login.html" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
+        <a href="{{ basePath }}/user/logout" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <path d="M16 17l5-5-5-5"/>
@@ -276,9 +276,9 @@
     <main class="space-y-6 p-4 sm:p-8">
       <!-- FILTERS -->
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="filter-tab-active">Tous (6)</button>
-        <button type="button" class="filter-tab">En attente (2)</button>
-        <button type="button" class="filter-tab">Validés (3)</button>
+        <button type="button" class="filter-tab-active">Tous ({{ nbAdherents }})</button>
+        <button type="button" class="filter-tab">En attente ({{ nbNew }})</button>
+        <button type="button" class="filter-tab">Validés ({{ nbMember }})</button>
         <button type="button" class="filter-tab">Refusés (1)</button>
         <input type="search" aria-label="Rechercher un adhérent" placeholder="Rechercher un adhérent…" class="w-full form-input-compact sm:ml-auto sm:w-64">
       </div>
@@ -295,79 +295,39 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-line">
-            <tr data-href="profile.html?id=1" class="cursor-pointer transition-colors hover:bg-paper">
+            {% for user in newAdherents %}
+            <tr class="transition-colors hover:bg-paper">
               <td class="table-cell">
-                <a href="profile.html?id=1" class="font-medium hover:underline">Camille Faure</a>
-                <p class="text-xs text-ink/40">camille.faure@mail.fr</p>
+                <span class="font-medium">{{ user.first_name }} {{ user.last_name }}</span>
+                <p class="text-xs text-ink/40">{{ user.email }}</p>
               </td>
               <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
+              <td class="table-cell"><span class="text-ink/40">—</span></td>
               <td class="table-cell">
-                <span class="text-ink/40">—</span>
+                <form method="post" action="{{ basePath }}/admin/update-membership-status">
+                  <input type="hidden" name="id" value="{{ user.account_id }}">
+                  <button type="submit" class="btn-edit">Valider</button>
+                </form>
               </td>
-              <td class="table-cell text-ink/60">18/09/2026</td>
             </tr>
-            <tr data-href="profile.html?id=2" class="cursor-pointer transition-colors hover:bg-paper">
+            {% endfor %}
+
+            {% for user in adherents %}
+            <tr class="transition-colors hover:bg-paper">
               <td class="table-cell">
-                <a href="profile.html?id=2" class="font-medium hover:underline">Nathan Blanc</a>
-                <p class="text-xs text-ink/40">n.blanc@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
-              <td class="table-cell">
-                <span class="text-ink/40">—</span>
-              </td>
-              <td class="table-cell text-ink/60">19/09/2026</td>
-            </tr>
-            <tr data-href="profile.html?id=3" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=3" class="font-medium hover:underline">Laurent Provot</a>
-                <p class="text-xs text-ink/40">laurent.provot@mail.fr</p>
+                <span class="font-medium">{{ user.first_name }} {{ user.last_name }}</span>
+                <p class="text-xs text-ink/40">{{ user.email }}</p>
               </td>
               <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
               <td class="table-cell">
                 <div class="flex gap-1">
-                  <span class="rounded bg-felt/10 px-2 py-0.5 text-[11px] font-medium text-felt-dark">Admin</span>
-                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
+                  {% if user.is_admin %}<span class="rounded bg-felt/10 px-2 py-0.5 text-[11px] font-medium text-felt-dark">Admin</span>{% endif %}
+                  {% if user.is_tournament %}<span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>{% endif %}
                 </div>
               </td>
-              <td class="table-cell text-ink/60">04/10/2026</td>
+              <td class="table-cell text-ink/60">—</td>
             </tr>
-            <tr data-href="profile.html?id=4" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=4" class="font-medium hover:underline">Élodie Girard</a>
-                <p class="text-xs text-ink/40">elodie.girard@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <div class="flex gap-1">
-                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
-                </div>
-              </td>
-              <td class="table-cell text-ink/60">22/09/2026</td>
-            </tr>
-            <tr data-href="profile.html?id=5" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=5" class="font-medium hover:underline">Marc Petit</a>
-                <p class="text-xs text-ink/40">marc.petit@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
-              <td class="table-cell">
-                <div class="flex gap-1">
-                  <span class="rounded bg-brass/15 px-2 py-0.5 text-[11px] font-medium text-wood">Tournois</span>
-                </div>
-              </td>
-              <td class="table-cell text-ink/60">11/09/2026</td>
-            </tr>
-            <tr data-href="profile.html?id=6" class="cursor-pointer transition-colors hover:bg-paper">
-              <td class="table-cell">
-                <a href="profile.html?id=6" class="font-medium hover:underline">Julien Morel</a>
-                <p class="text-xs text-ink/40">julien.morel@mail.fr</p>
-              </td>
-              <td class="table-cell"><span class="badge bg-occupied/15 text-occupied">Refusé</span></td>
-              <td class="table-cell">
-                <span class="text-ink/40">—</span>
-              </td>
-              <td class="table-cell text-ink/60">25/09/2026</td>
-            </tr>
+            {% endfor %}
           </tbody>
         </table>
       </div>

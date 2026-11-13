@@ -126,25 +126,25 @@
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-        <div>
-          <p class="nav-group-title">Club</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
-            <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
-            <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-            <li><a href="" class="nav-link">Événements</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="nav-group-title">Administration</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
-            <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
-            <li><a href="" class="nav-link">Éditer une salle</a></li>
-          </ul>
-        </div>
-      </nav>
+      <div>
+        <p class="nav-group-title">Club</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/user/view-room" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
+          <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
+          <li><a href="{{ basePath }}/admin/view-tournament" class="nav-link">Événements</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="nav-group-title">Administration</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
+          <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
+          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
+          <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
+        </ul>
+      </div>
+    </nav>
 
     <!-- PROFIL & LOGOUT -->
     <div class="relative border-t border-white/10 px-4 py-4">

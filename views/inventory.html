@@ -158,7 +158,7 @@
     </button>
 
     <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
-      <a href="room-view.html" class="flex items-center gap-3">
+      <a href="{{ basePath }}/admin/view-room-management" class="flex items-center gap-3">
         <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
           <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
           <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
@@ -171,25 +171,25 @@
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-        <div>
-          <p class="nav-group-title">Club</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
-            <li><a href="{{ basePath }}/user/view-calendar" class="nav-link">Calendrier</a></li>
-            <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-            <li><a href="" class="nav-link">Événements</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="nav-group-title">Administration</p>
-          <ul class="space-y-1 text-sm">
-            <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
-            <li><a href="{{ basePath }}/admin/view-inventory" aria-current="page" class="nav-link-active">Inventaire</a></li>
-            <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
-            <li><a href="" class="nav-link">Éditer une salle</a></li>
-          </ul>
-        </div>
-      </nav>
+      <div>
+        <p class="nav-group-title">Club</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/admin/view-room-management" class="nav-link">Salles &amp; tables</a></li>
+          <li><a href="{{ basePath }}/user/view-calendar" class="nav-link">Calendrier</a></li>
+          <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
+          <li><a href="{{ basePath }}/admin/view-tournament" class="nav-link">Événements</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="nav-group-title">Administration</p>
+        <ul class="space-y-1 text-sm">
+          <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
+          <li><a href="{{ basePath }}/admin/view-inventory" aria-current="page" class="nav-link-active">Inventaire</a></li>
+          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
+          <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
+        </ul>
+      </div>
+    </nav>
 
     <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div id="account-footer" class="relative border-t border-white/10 px-4 py-4">
@@ -200,7 +200,7 @@
         </div>
         <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
           <li>
-            <a href="members.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-members" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
               <span>
                 <span class="block font-medium">2 adhésions en attente</span>
@@ -209,7 +209,7 @@
             </a>
           </li>
           <li>
-            <a href="reports.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-report" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
               <span>
                 <span class="block font-medium">Nouveau signalement</span>
@@ -218,7 +218,7 @@
             </a>
           </li>
           <li>
-            <a href="inventory.html" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+            <a href="{{ basePath }}/admin/view-inventory" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
               <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
               <span>
                 <span class="block font-medium">Seuil de stock atteint</span>
