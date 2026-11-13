@@ -79,6 +79,7 @@ class FrontController
                     ErrorMaker::render(403, "You don't have permission to access this page");
                 }
 
+
                 if ($action === NULL || in_array($action, $actionAdmin, true)) {
                     $adminController = new AdminController();
                 }

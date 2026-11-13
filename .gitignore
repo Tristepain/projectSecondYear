@@ -25,6 +25,9 @@ out/
 # VS Code
 .vscode/
 
+# --- Serveur ---
+.htaccess
+
 # Generated files
 .phpunit.result.cache
 .phpunit.cache

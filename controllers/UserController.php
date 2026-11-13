@@ -283,7 +283,7 @@ final class UserController
     private function updateMyAccount()
     {
         global $errors;
-        
+
         $user = new User();
 
         $paramsA = Validation::validate_update($_REQUEST["password"],$_REQUEST["email"]);

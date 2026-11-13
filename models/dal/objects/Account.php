@@ -22,22 +22,22 @@ class Account extends Data
     private bool $isEmail;
     private bool $isAdmin;
     private bool $isTournament;
-    
+
     public function __construct(array $params)
     {
-        $this->id           = $params["id"];
-        $this->firstName    = $params["firstName"];
-        $this->lastName     = $params["lastName"];
-        $this->birthDate    = $params["birthDate"];
+        $this->id           = $params["account_id"];
+        $this->firstName    = $params["first_name"];
+        $this->lastName     = $params["last_name"];
+        $this->birthDate    = $params["birth_date"];
         $this->street       = $params["street"];
         $this->city         = $params["city"];
-        $this->postalCode   = $params["postalCode"];
-        $this->phoneNumber  = $params["phoneNumber"];
+        $this->postalCode   = $params["postal_code"];
+        $this->phoneNumber  = $params["phone_number"];
         $this->email        = $params["email"];
-        $this->passwordHash = $params["passwordHash"];
-        $this->isEmail      = $params["isEmail"];
-        $this->isAdmin      = $params["isAdmin"];
-        $this->isTournament = $params["isTournament"];
+        $this->passwordHash = $params["password_hash"];
+        $this->isEmail      = $params["is_email"];
+        $this->isAdmin      = $params["is_admin"];
+        $this->isTournament = $params["is_tournament"];
     }
 
     public function getFirstName(): string

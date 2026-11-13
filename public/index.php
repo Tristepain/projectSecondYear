@@ -28,7 +28,6 @@ try {
     $twig->addGlobal('basePath', $basePath);
 
     $frontController = new FrontController();
-
 } catch(\Throwable $e) {
     http_response_code(500);
     error_log(sprintf('%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));

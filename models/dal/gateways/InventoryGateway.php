@@ -10,9 +10,9 @@ final class InventoryGateway extends Gateway
 {
     /**
      * Find a inventory with its ID.
-     * 
+     *
      * @param int $id It is the ID of the inventory that we are looking for.
-     * 
+     *
      * @return array We return the found row, otherwise an empty array.
      */
     public function findById(int $id): array
@@ -27,7 +27,7 @@ final class InventoryGateway extends Gateway
 
     /**
      * Find all inventories.
-     * 
+     *
      * @return array We return all found inventories.
      */
     public function findAll(): array
@@ -41,18 +41,25 @@ final class InventoryGateway extends Gateway
     }
 
     /**
-     * Delete a inventory with its ID.
-     * 
+     * Delete a inventory with its ID and the purchase associated.
+     *
      * @param int $id It is the ID of the inventory that we want to delete.
-     * 
+     *
      * @return bool If the inventory is deleted, we return `true`, else we return `false`.
      */
     public function delete(int $id): bool
     {
-        $query = "DELETE FROM inventory
-            WHERE inventory_id = :id";
+        $query = "WITH deleted_purchases AS (
+                    DELETE FROM purchase
+                    WHERE inventory_id = :purchase_id
+                )
+                DELETE FROM inventory
+                WHERE inventory_id = :id";
 
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+        return $this->co->executeQuery($query, [
+            ':purchase_id' => [$id, PDO::PARAM_INT],
+            ':id'          => [$id, PDO::PARAM_INT],
+        ]);
     }
 
     /**
@@ -62,6 +69,9 @@ final class InventoryGateway extends Gateway
      * @param string $category Category of the item.
      * @param int $remainingQuantity Quantity currently remaining.
      * @param int $minimumQuantity Minimum quantity before the item must be restocked.
+     * @param int $clubId The ID of the club the inventory is associated with
+     * @param string $price The price of the item
+     * @param string $purchasedDate The date Y-m-d the item is bought
      *
      * @return bool If the item is created, we return `true`, else we return `false`.
      */
@@ -69,26 +79,28 @@ final class InventoryGateway extends Gateway
         string $name,
         string $category,
         int $remainingQuantity,
-        int $minimumQuantity
+        int $minimumQuantity,
+        int $clubId,
+        string $price,
+        string $purchaseDate
     ): bool {
-        $query = "INSERT INTO inventory (
-                    name,
-                    category,
-                    remaining_quantity,
-                    minimum_quantity
+        $query = "WITH new_item AS (
+                    INSERT INTO inventory (name, category, remaining_quantity, minimum_quantity, club_id)
+                    VALUES (:name, :category, :remaining_quantity, :minimum_quantity, :club_id)
+                    RETURNING inventory_id, remaining_quantity
                 )
-                VALUES (
-                    :name,
-                    :category,
-                    :remaining_quantity,
-                    :minimum_quantity
-                )";
+                INSERT INTO purchase (purchase_date, quantity, price, inventory_id)
+                SELECT :purchase_date, remaining_quantity, :price, inventory_id
+                FROM new_item";
 
         return $this->co->executeQuery($query, [
             ':name'               => [trim($name), PDO::PARAM_STR],
             ':category'           => [trim($category), PDO::PARAM_STR],
             ':remaining_quantity' => [$remainingQuantity, PDO::PARAM_INT],
             ':minimum_quantity'   => [$minimumQuantity, PDO::PARAM_INT],
+            ':club_id'            => [$clubId, PDO::PARAM_INT],
+            ':purchase_date'      => [$purchaseDate, PDO::PARAM_STR],
+            ':price'              => [$price, PDO::PARAM_STR],
         ]);
     }
 

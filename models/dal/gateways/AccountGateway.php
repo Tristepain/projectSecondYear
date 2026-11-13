@@ -12,9 +12,9 @@ final class AccountGateway extends Gateway
 {
     /**
      * Find an account with its ID.
-     * 
+     *
      * @param int $id It is the ID of the account that we are looking for.
-     * 
+     *
      * @return array We return the found row, otherwise an empty array.
      */
     public function findById(int $id): array
@@ -56,7 +56,7 @@ final class AccountGateway extends Gateway
     {
         $query = "SELECT * FROM account
             WHERE email = :email AND passwordHash LIKE :passwordHash";
-        
+
         $this->co->executeQuery($query,array(
             ":email"=>array($email,PDO::PARAM_STR),
             ":passwordHash"=>array($passwordHash,PDO::PARAM_STR)
@@ -69,7 +69,7 @@ final class AccountGateway extends Gateway
     {
         $query = "SELECT * FROM account
             WHERE email = :email";
-        
+
         $this->co->executeQuery($query, [
             ":email"=>array($email,PDO::PARAM_STR)
         ]);
@@ -79,13 +79,13 @@ final class AccountGateway extends Gateway
 
     /**
      * Find all admin accounts.
-     * 
+     *
      * @return array We return all found admin accounts.
      */
     public function findAllAdmin(): array
     {
         $query = "SELECT * FROM account
-            WHERE is_admin = true 
+            WHERE is_admin = true
             ORDER BY account_id DESC";
 
         $this->co->executeQuery($query);
@@ -95,7 +95,7 @@ final class AccountGateway extends Gateway
 
     /**
      * Find all accounts.
-     * 
+     *
      * @return array We return all found accounts.
      */
     public function findAll(): array
@@ -110,9 +110,9 @@ final class AccountGateway extends Gateway
 
     /**
      * Delete an account with its ID.
-     * 
+     *
      * @param int $id It is the ID of the account that we want to delete.
-     * 
+     *
      * @return bool If the account is deleted, we return `true`, else we return `false`.
      */
     public function delete(int $id): bool

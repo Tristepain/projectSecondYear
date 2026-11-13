@@ -10,7 +10,6 @@ $router->map('GET|POST','/',array());
 $router->map('GET|POST','',array());
 
 
-
 // ADMIN ROUTES
 
 // View members page
@@ -77,10 +76,10 @@ $router->map('GET|POST', '/admin/delete-room/[i:id]?', [
 ]);
 
 // Update report status
-$router->map('POST','/admin/update-report-status', [
+$router->map('GET|POST','/admin/update-report-status/[i:id]/[a:status]', [
     'role' => 'admin',
     'action' => 'update-report-status',
-    'paramsName' => array()
+    'paramsName' => ['id', 'status']
 ]);
 
 // Create inventory item
@@ -91,17 +90,17 @@ $router->map('POST','/admin/create-inventory-item', [
 ]);
 
 // Update inventory item
-$router->map('POST','/admin/update-inventory-item', [
+$router->map('POST','/admin/update-inventory-item/[i:id]', [
     'role' => 'admin',
     'action' => 'update-inventory-item',
-    'paramsName' => array()
+    'paramsName' => ['id']
 ]);
 
 // Delete inventory item
-$router->map('POST','/admin/delete-inventory-item', [
+$router->map('POST','/admin/delete-inventory-item/[i:id]', [
     'role' => 'admin',
     'action' => 'delete-inventory-item',
-    'paramsName' => array()
+    'paramsName' => ['id']
 ]);
 
 // Delete tournament

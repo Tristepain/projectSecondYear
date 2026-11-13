@@ -7,8 +7,10 @@ namespace controllers;
 use models\role\Admin;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
+use models\dal\gateways\ReportGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\objects\Room;
+use models\dal\objects\clubElement\Room;
+use config\Validation;
 
 final class AdminController
 {
@@ -56,11 +58,10 @@ final class AdminController
 
     public function __construct()
     {
-        global $action;
+        global $action, $params;
 
         if ($action === null || $action === '') {
             $action = self::defaultAction();
-
         }
 
         try {
@@ -110,7 +111,7 @@ final class AdminController
 
                 // Report
                 case 'update-report-status':
-                    $this->updateReportStatus();
+                    $this->updateReportStatus($params);
                     break;
 
                 case 'create-inventory-item':
@@ -118,11 +119,11 @@ final class AdminController
                     break;
 
                 case 'update-inventory-item':
-                    $this->updateInventoryItem();
+                    $this->updateInventoryItem($params);
                     break;
 
                 case 'delete-inventory-item':
-                    $this->deleteInventoryItem();
+                    $this->deleteInventoryItem($params);
                     break;
 
                 // Tournament
@@ -133,7 +134,7 @@ final class AdminController
                 case 'create-tournament':
                     $this->createTournament();
                     break;
-                
+
                 case 'delete-tournament':
                     $this->deleteTournament();
                     break;
@@ -164,6 +165,7 @@ final class AdminController
             }
 
         } catch (\Throwable $e) {
+            error_log((string) $e);
             ErrorMaker::renderException($e);
         }
     }
@@ -222,7 +224,12 @@ final class AdminController
     {
         global $twig;
 
-        echo $twig->render('reports.html');
+        $gateway = new ReportGateway();
+        $reports = $gateway->findAll();
+
+        echo $twig->render('reports.html', [
+            "reports" => $reports
+        ]);
     }
 
     private function viewRoomEditor()
@@ -285,66 +292,133 @@ final class AdminController
 
     // Report
 
-    private function updateReportStatus()
+    private function updateReportStatus(array $params)
     {
+        $gateway = new ReportGateway();
+
+        $id = Validation::validate_int($params['id'] ?? null);
+        $status = Validation::validate_string($params['status'] ?? null);
+
+        $gateway->updateStatus($id, $status);
+
+        $this->redirectToReport();
+    }
+
+    /**
+     * Send the browser back to the report page and stop the script.
+     *
+     * Used after a POST action so that refreshing the page does not send the form again.
+     */
+    private function redirectToReport(): void
+    {
+        global $basePath;
+
+        header('Location: ' . $basePath . '/admin/view-report');
+        exit;
     }
 
     private function createInventoryItem()
     {
         $gateway = new InventoryGateway();
 
-        $item = $this->readInventoryItemInput();
+        $item = $this->readInventoryItemInput(true);
 
-        $gateway->insert($item['name'], $item['category'], $item['remaining_quantity'], $item['minimum_quantity']);
+        $gateway->insert(
+            $item['name'],
+            $item['category'],
+            $item['remaining_quantity'],
+            $item['minimum_quantity'],
+            1,
+            $item['price'],
+            $item['purchase_date']
+        );
 
-        $this->viewInventory();
+        $this->redirectToInventory();
     }
 
-    private function updateInventoryItem()
+    private function updateInventoryItem(array $params)
     {
         $gateway = new InventoryGateway();
 
-        $id = $this->readPositiveId(INPUT_POST, 'inventory_id');
+        $id = Validation::validate_int($params['id'] ?? null);
         $item = $this->readInventoryItemInput();
 
         $gateway->update($id, $item['name'], $item['category'], $item['remaining_quantity'], $item['minimum_quantity']);
 
-        $this->viewInventory();
+        $this->redirectToInventory();
     }
 
-    private function deleteInventoryItem()
+    private function deleteInventoryItem(array $params)
     {
         $gateway = new InventoryGateway();
 
-        $id = $this->readPositiveId(INPUT_GET, 'id');
+        $id = Validation::validate_int($params['id'] ?? null);
 
         $gateway->delete($id);
 
-        $this->viewInventory();
+        $this->redirectToInventory();
+    }
+
+    /**
+     * Send the browser back to the inventory page and stop the script.
+     *
+     * Used after a POST action so that refreshing the page does not send the form again.
+     */
+    private function redirectToInventory(): void
+    {
+        global $basePath;
+
+        header('Location: ' . $basePath . '/admin/view-inventory');
+        exit;
     }
 
     /**
      * Read and validate the inventory item fields sent by the inventory form.
      *
-     * @return array The `name`, `category`, `remaining_quantity` and `minimum_quantity` values.
+     * @param bool $isCreation If `true`, the purchase fields (`price` and `purchase_date`) are also read
+     *                         and the remaining quantity must be at least 1.
+     *
+     * @return array The `name`, `category`, `remaining_quantity` and `minimum_quantity` values,
+     *               plus `price` and `purchase_date` (format `Y-m-d`) when creating an item.
      */
-    private function readInventoryItemInput(): array
+    private function readInventoryItemInput(bool $isCreation = false): array
     {
         $name = trim((string) filter_input(INPUT_POST, 'name'));
         $category = trim((string) filter_input(INPUT_POST, 'category'));
         $remainingQuantity = $this->readQuantity('remaining_quantity', null);
         $minimumQuantity = $this->readQuantity('minimum_quantity', 0);
 
-        if ($name === '' || $category === '' || $remainingQuantity === null || $minimumQuantity === null) {
+        // A new item is created with a purchase, and a purchase needs a positive quantity
+        $minimumRemaining = $isCreation ? 1 : 0;
+
+        if (
+            $name === '' || $category === ''
+            || $remainingQuantity === null || $remainingQuantity < $minimumRemaining
+            || $minimumQuantity === null
+        ) {
             ErrorMaker::render(400, "Invalid inventory item data");
         }
 
-        return [
+        $item = [
             'name' => $name,
             'category' => $category,
             'remaining_quantity' => $remainingQuantity,
             'minimum_quantity' => $minimumQuantity,
         ];
+
+        if ($isCreation) {
+            $price = $this->parsePrice(trim((string) filter_input(INPUT_POST, 'price')));
+            $purchaseDate = $this->parseDate(trim((string) filter_input(INPUT_POST, 'purchase_date')));
+
+            if ($price === null || $purchaseDate === null) {
+                ErrorMaker::render(400, "Invalid purchase data");
+            }
+
+            $item['price'] = $price;
+            $item['purchase_date'] = $purchaseDate;
+        }
+
+        return $item;
     }
 
     /**
@@ -367,6 +441,45 @@ final class AdminController
 
         return $quantity === false ? null : $quantity;
     }
+
+    /**
+     * Convert a price typed in the form to the format expected by the database.
+     *
+     * @param string $value It is the price, with a dot or a comma (ex. `12.5` or `12,50`).
+     *
+     * @return ?string The price with 2 decimals (ex. `12.50`), or `null` if it is invalid,
+     *                 negative or too big for a `NUMERIC(10,2)` column.
+     */
+    private function parsePrice(string $value): ?string
+    {
+        $price = filter_var(str_replace(',', '.', $value), FILTER_VALIDATE_FLOAT);
+
+        if ($price === false || $price < 0 || $price > 99999999.99) {
+            return null;
+        }
+
+        return number_format($price, 2, '.', '');
+    }
+
+    /**
+     * Convert a date typed in the form (`dd/mm/yyyy`) to the format expected by the database.
+     *
+     * @param string $value It is the date typed by the user.
+     *
+     * @return ?string The date in the `Y-m-d` format, or `null` if it is invalid
+     *                 (wrong format, or a day that does not exist such as 31/02/2026).
+     */
+    private function parseDate(string $value): ?string
+    {
+        $date = \DateTime::createFromFormat('!d/m/Y', $value);
+
+        if ($date === false || $date->format('d/m/Y') !== $value) {
+            return null;
+        }
+
+        return $date->format('Y-m-d');
+    }
+
 
     /**
      * Read a positive ID from the request, or stop the action with a 400 error.
@@ -392,7 +505,7 @@ final class AdminController
     private function viewTournament()
     {
         global $twig;
-        
+
         $tournamentGateway = new \models\dal\gateways\TournamentGateway();
         $assemblyGateway = new \models\dal\gateways\GeneralAssemblyGateway();
 
@@ -408,7 +521,7 @@ final class AdminController
     private function createTournament()
     {
         $gateway = new \models\dal\gateways\TournamentGateway();
-        
+
         $name = trim((string) filter_input(INPUT_POST, 'name'));
         $format = trim((string) filter_input(INPUT_POST, 'format'));
         $date = trim((string) filter_input(INPUT_POST, 'date'));

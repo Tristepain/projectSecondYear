@@ -49,7 +49,7 @@ final class VisitorController
                 case 'view-register':
                     $this->viewRegister();
                     break;
-                
+
                 case 'view-password-forgotten':
                     $this->viewPasswordForgotten();
                     break;
@@ -68,7 +68,7 @@ final class VisitorController
                 case 'register':
                     $this->register();
                     break;
-                
+
                 case 'password-forgotten':
                     $this->passwordForgotten();
                     break;
@@ -120,7 +120,7 @@ final class VisitorController
             $this->viewLogin(['loginFailed' => true, 'email' => $email]);
             return;
         }
-
+        
         // Each role lands on the default page of its controller
         $home = $_SESSION['role'] === 'admin' ? '/admin/' : '/user/';
 

@@ -10,7 +10,7 @@ class Validation
 
     static function val_action($action)
     {
-        if (!isset($action)) 
+        if (!isset($action))
         {
             throw new Exception('No action');
         }
@@ -22,19 +22,19 @@ class Validation
 
         $errors = self::validate_var($login);
 
-        if ($errors !== []) 
+        if ($errors !== [])
         {
             $login = "";
         }
 
         $errors = self::validate_password($password);
-        if ($errors !== []) 
+        if ($errors !== [])
         {
             $password = "";
         }
 
         $errors = self::validate_email($email);
-        if ($errors !== []) 
+        if ($errors !== [])
         {
             $email = "";
         }
@@ -47,13 +47,13 @@ class Validation
 
         $errors = self::validate_var($login);
 
-        if ($errors !== []) 
+        if ($errors !== [])
         {
             $login = "";
         }
 
         $errors = self::validate_password($password, $errors);
-        if ($errors !== []) 
+        if ($errors !== [])
         {
             $password = "";
         }
@@ -68,11 +68,11 @@ class Validation
     {
         global $errors;
 
-        if (!isset($password) || $password === "") 
+        if (!isset($password) || $password === "")
         {
             $errors[] = "Pas de password";
-        } 
-        else 
+        }
+        else
         {
             $options = [
                 'options' => [
@@ -81,7 +81,7 @@ class Validation
                 ]
             ];
 
-            if (!filter_var($password, FILTER_VALIDATE_REGEXP, $options)) 
+            if (!filter_var($password, FILTER_VALIDATE_REGEXP, $options))
             {
                 $errors[] = "Le mot de passe doit contenir au moins 8 caractères, incluant des lettres et des chiffres.";
             }
@@ -92,11 +92,11 @@ class Validation
     {
         global $errors;
 
-        if (!isset($email) || $email == "") 
+        if (!isset($email) || $email == "")
         {
             $errors[] = "pas de email";
         }
-        elseif ($email !== filter_var($email, FILTER_VALIDATE_EMAIL)) 
+        elseif ($email !== filter_var($email, FILTER_VALIDATE_EMAIL))
         {
             $errors[] = "mauvais format pour email";
         }
@@ -106,21 +106,21 @@ class Validation
     {
         global $errors;
 
-        if (!isset($var) || $var == "") 
+        if (!isset($var) || $var == "")
         {
             $errors[] = "information manquante";
         }
-        elseif ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) 
+        elseif ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS))
         {
             $errors[] = "tentative d'injection de code (attaque sécurité)";
         }
     }
 
     static function validate_update_var(string $var)
-    { 
+    {
         global $errors;
 
-        if ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) 
+        if ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS))
         {
             $errors[] = "tentative d'injection de code (attaque sécurité)";
         }
@@ -130,7 +130,7 @@ class Validation
     {
         global $errors;
 
-        if ($email !== filter_var($email, FILTER_VALIDATE_EMAIL)) 
+        if ($email !== filter_var($email, FILTER_VALIDATE_EMAIL))
         {
             $errors[] = "mauvais format pour email";
         }
@@ -146,7 +146,7 @@ class Validation
                 'regexp' => '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+={}\[\]|:;"<>,.?\/~`-]{8,}$/']
         ];
 
-        if (!filter_var($password, FILTER_VALIDATE_REGEXP, $options)) 
+        if (!filter_var($password, FILTER_VALIDATE_REGEXP, $options))
         {
             $errors[] = "Le mot de passe doit contenir au moins 8 caractères, incluant des lettres et des chiffres.";
         }
@@ -163,11 +163,35 @@ class Validation
 
         $errors = self::validate_update_password($password, $errors);
         $errors = self::validate_update_email($email, $errors);
-        
+
         $paramsA["password_hash"] = self::hash_password($password);
         $paramsA["email"] = $email;
 
-        return $paramsA;   
+        return $paramsA;
+    }
+
+    public static function validate_int(mixed $value): ?int {
+        if (is_null($value)) {
+            return null;
+        }
+
+        $result = filter_var($value, FILTER_VALIDATE_INT);
+
+        return $result === false ? null : $result;
+    }
+
+    public static function validate_string(mixed $value): ?string {
+        if (is_null($value)) {
+            return null;
+        }
+
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
     }
 }
 
