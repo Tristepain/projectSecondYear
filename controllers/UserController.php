@@ -168,9 +168,26 @@ final class UserController
         $reservationGateway = new \models\dal\gateways\ReservationGateway($con);
         $tableGateway = new \models\dal\gateways\PoolTableGateway($con);
 
+        $reservations = $reservationGateway->findForCalendar();
+
+        // Conversion des réservations pour le JS du calendrier :
+        // chaque réservation devient un événement { date, hour, title, desc, type }.
+        $events = [];
+        foreach ($reservations as $r) {
+            $start = new \DateTimeImmutable((string) $r['start_date']);
+            $events[] = [
+                'date' => $start->format('Y-m-d'),
+                'hour' => (int) $start->format('G'),
+                'title' => 'Table ' . ($r['table_number'] ?? '') . ' · ' . ($r['first_name'] ?? '') . ' ' . ($r['last_name'] ?? ''),
+                'desc' => $start->format('H:i') . ' - ' . $start->modify('+' . (int) $r['duration'] . ' minutes')->format('H:i'),
+                'type' => ((int) $r['is_tournament']) === 1 ? 'tournament' : 'reservation',
+            ];
+        }
+
         echo $twig->render('calendar.html', [
             'tables' => $tableGateway->findAll(),
-            'reservations' => $reservationGateway->findForCalendar(),
+            'reservations' => $reservations,
+            'reservationsJson' => json_encode($events),
         ]);
     }
 
@@ -244,21 +261,20 @@ final class UserController
 
     private function currentAccountId(): int
     {
-        if (isset($_SESSION['user']) && method_exists($_SESSION['user'], 'getId')) {
-            return (int) $_SESSION['user']->getId();
-        }
-        return 1;
+        return isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 1;
     }
 
     private function redirectToReservations(): void
     {
-        header('Location: index.php?action=view-reservation');
+        global $basePath;
+        header('Location: ' . $basePath . '/user/view-reservation');
         exit;
     }
 
     private function redirectWithError(string $message): void
     {
-        header('Location: index.php?action=view-reservation&error=' . urlencode($message));
+        global $basePath;
+        header('Location: ' . $basePath . '/user/view-reservation?error=' . urlencode($message));
         exit;
     }
 
