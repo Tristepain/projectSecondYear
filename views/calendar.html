@@ -323,7 +323,7 @@
   <script>
     // Événements répartis sur plusieurs mois pour tester la navigation
     // Réservations réelles chargées depuis le serveur
-    const EVENTS = {{ reservationsJson | raw }};
+    const EVENTS = {{ reservationsJson | raw }} || [];
 
     function reserveFromCell(isoString) {
       const link = document.getElementById('reserve-day-link');
@@ -362,7 +362,7 @@
     let selectedDateISO = '2026-09-22';
     let currentView = 'month';
 
-    const BASE_PATH = '{{ basePath }}';
+    const BASE_PATH = '{{ basePath }}' || '';
 
     function formatISO(y, m, d) {
       const mm = String(m + 1).padStart(2, '0');
