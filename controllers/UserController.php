@@ -261,21 +261,20 @@ final class UserController
 
     private function currentAccountId(): int
     {
-        if (isset($_SESSION['user']) && method_exists($_SESSION['user'], 'getId')) {
-            return (int) $_SESSION['user']->getId();
-        }
-        return 1;
+        return isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 1;
     }
 
     private function redirectToReservations(): void
     {
-        header('Location: index.php?action=view-reservation');
+        global $basePath;
+        header('Location: ' . $basePath . '/user/view-reservation');
         exit;
     }
 
     private function redirectWithError(string $message): void
     {
-        header('Location: index.php?action=view-reservation&error=' . urlencode($message));
+        global $basePath;
+        header('Location: ' . $basePath . '/user/view-reservation?error=' . urlencode($message));
         exit;
     }
 
