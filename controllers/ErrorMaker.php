@@ -38,7 +38,7 @@ final class ErrorMaker
             $exception->getLine()
         ));
 
-        self::renderError(500, "Internal server error");
+        self::render(500, "Internal server error");
     }
 }
 

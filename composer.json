@@ -3,8 +3,7 @@
         "psr-4": {
             "config\\": "config/",
             "controllers\\": "controllers/",
-            "models\\": "models/",
-            "config\\": "config/"
+            "models\\": "models/"
         }
     },
     "require": {

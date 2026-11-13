@@ -138,7 +138,7 @@ final class VisitorController
         }
     }
 
-    private function passwordForgotten()
+    private function passwordForgotten() // To code
     {
     }
 }

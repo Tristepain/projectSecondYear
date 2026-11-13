@@ -229,36 +229,23 @@
       <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
         <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <p class="text-sm font-medium">Notifications</p>
-          <button id="notifications-read" type="button" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
+          <form method="post" action="{{ basePath }}/user/read-notification">
+            <input type="hidden" name="redirect" value="/admin/view-room-management">
+            <button id="notifications-read" type="submit" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
+          </form>
         </div>
         <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
-          <li>
-            <a href="{{ basePath }}/admin/view-members" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
-              <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span>
-                <span class="block font-medium">2 adhésions en attente</span>
-                <span class="block text-xs text-ink/45">11/10/2026</span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ basePath }}/admin/view-report" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
-              <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-occupied"></span>
-              <span>
-                <span class="block font-medium">Nouveau signalement</span>
-                <span class="block text-xs text-ink/45">10/10/2026</span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a href="{{ basePath }}/admin/view-inventory" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
-              <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-              <span>
-                <span class="block font-medium">Seuil de stock atteint</span>
-                <span class="block text-xs text-ink/45">08/10/2026</span>
-              </span>
-            </a>
-          </li>
+          {% for notification in notifications %}
+              <li>
+                  <a href="{{ basePath }}/admin/view-members" class="flex gap-2.5 px-4 py-3 hover:bg-paper">
+                      <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
+                      <span>
+                          <span class="block font-medium">{{ notification.description }}</span>
+                          <span class="block text-xs text-ink/45">{{ notification.notification_date|date('d/m/Y à H:i') }}</span>
+                      </span>
+                  </a>
+              </li>
+          {% endfor %}
         </ul>
       </div>
 
@@ -272,7 +259,7 @@
             <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
             <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
           </svg>
-          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white">3</span>
+          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white{% if notifications is empty %} hidden{% endif %}">{{ notifications|length }}</span>
         </button>
         <a href="{{ basePath }}/user/logout" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

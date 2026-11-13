@@ -27,6 +27,24 @@ final class NotificationGateway extends Gateway
     }
 
     /**
+     * Find unread notifications with the account ID.
+     * 
+     * @param int $id It is the ID of the account that we are looking for.
+     * 
+     * @return array We return the found row, otherwise an empty array.
+     */
+    public function findUnreadByAccount(int $id): array
+    {
+        $query = "SELECT * FROM notification
+                WHERE account_id = :id
+                    AND is_read = false";
+
+        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+
+        return $this->co->getResults();
+    }
+
+    /**
      * Find all notifications.
      * 
      * @return array We return all found notifications.
@@ -63,12 +81,12 @@ final class NotificationGateway extends Gateway
      * 
      * @return bool If the notification is read, we return `true`, else we return `false`.
      */
-    public function read(int $id): bool
+    public function readByAccount(int $id): bool
     {
         $query = "UPDATE notification
                 SET is_read = TRUE
-                WHERE notification_id = :id";
-        
+                WHERE account_id = :id";
+
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 

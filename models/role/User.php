@@ -26,37 +26,74 @@ final class User
             $_SESSION = [];
             session_destroy();
         }
-
-        header('Location: ' . $basePath . '/');
-        exit;
     }
 
-    public function createNotification(string $description, DateTimeImmutable $date, int $accountId): int
+    /**
+     * Create a notification for a specified account.
+     * 
+     * @param string $description The description of the notification.
+     * @param DateTimeImmutable $date The creation date of the notification.
+     * @param int $accountId The account associated to the notification.
+     */
+    public function createNotification(string $description, DateTimeImmutable $date, int $accountId)
     {
-        $g = new NotificationGateway();
+        $notificationGateway = new NotificationGateway();
 
-        return $g->insert($description, $date, false, $accountId);
+        $notificationGateway->insert($description, $date, false, $accountId);
     }
 
-    public function readNotification(int $id)
+    /**
+     * Read all notifications for a specified account.
+     * 
+     * @param int $accountId The account associated to the notification.
+     */
+    public function readNotification(int $accountId)
     {
         global $errors;
 
-        $g = new NotificationGateway();
+        $notificationGateway = new NotificationGateway();
 
-        if(!$g->read($id)) {
-            $errors[] = "Notification Id not found";
+        if(!$notificationGateway->readByAccount($accountId)) {
+            $errors[] = "Account Id not found";
         }
     }
 
-    public function delete(int $id): bool
+    /**
+     * Get all unread notifications for a specified account.
+     * 
+     * @param int $accountId The account associated to the notification.
+     * 
+     * @return array The notifications of the account.
+     */
+    public function getNotifications(int $accountId): array
+    {
+        $notificationGateway = new NotificationGateway();
+
+        return $notificationGateway->findUnreadByAccount($accountId);
+    }
+
+    /**
+     * Delete a specified account.
+     * 
+     * @param int $id The account that will be deleted.
+     * 
+     * @return bool If the account is deleted or not.
+     */
+    public function deleteAccount(int $id): bool
     {
         $g = new AccountGateway();
 
         return($g->delete($id));
     }
 
-    public function update(array $params): bool
+    /**
+     * Update a specified account.
+     * 
+     * @param array $params The differents parameters to modify an account.
+     * 
+     * @return bool If the account is updated or not.
+     */
+    public function updateAccount(array $params): bool
     {
         $g = new AccountGateway();
 
