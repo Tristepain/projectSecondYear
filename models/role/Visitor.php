@@ -31,34 +31,43 @@ final class Visitor
 
         $rows = $accountGateway->findByEmail($email);
 
-        /*
-        var_dump(
+        
+        /*var_dump(
             $email,
-            $results,
+            $rows,
             password_verify($password, $results['password_hash'] ?? '')
-        );
-        die();
-        */
+        );*/
+        
 
-        if (empty($results) || !password_verify($password, $results[0]['password_hash'])) {
-            return null;
+        if (empty($rows) /*|| !password_verify($password, $results[0]['password_hash'])*/) {
+            return false;
         }
 
-        if($results == NULL) {
+        if($rows == NULL) {
             $errors[] = "No account has been found";
+            return false;
         }
 
         // A finir
 
         // The hash stored in the database is checked against the typed password
-        if (!password_verify($password, $account['password_hash'])) {
+        if (!password_verify($password, $rows[0]['password_hash'])) {
             return false;
         }
 
         // Accounts waiting for validation can't log in yet
-        if (($account['status'] ?? null) !== 'valid') {
+        if (($rows[0]['status'] ?? null) !== 'valid') {
             return false;
         }
+
+        $_SESSION['accountId'] = $rows[0]['account_id'] ?? null;
+
+        if (!empty($rows[0]['is_admin'])) {
+            $_SESSION['role'] = 'admin';
+        } else {
+            $_SESSION['role'] = 'user';
+        }
+        return true;
     }
 
     public function register(string $email, string $password_hash)
