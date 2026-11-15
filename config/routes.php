@@ -30,6 +30,12 @@ $router->map('GET|POST','/admin/view-room-management', [
     'paramsName' => []
 ]);
 
+// View room editor page
+$router->map('GET|POST','/admin/view-room-editor', [
+    'action' => 'view-room-editor',
+    'paramsName' => []
+]);
+
 // View report page
 $router->map('GET|POST','/admin/view-report', [
     'action' => 'view-report',

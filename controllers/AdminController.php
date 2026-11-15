@@ -194,8 +194,31 @@ final class AdminController
         ]);
     }
 
-    private function viewAccount() // To code
+    private function viewAccount()
     {
+        global $twig, $params;
+
+        $gateway = new AccountGateway();
+
+        $id = isset($params['adherentId']) && $params['adherentId'] !== null
+            ? filter_var($params['adherentId'], FILTER_VALIDATE_INT)
+            : (int) ($_SESSION['accountId'] ?? 0);
+
+        if ($id === null || $id === false || $id === 0) {
+            ErrorMaker::render(400, "Identifiant d'adhérent invalide");
+        }
+
+        $userData = $gateway->findById($id);
+        $user = !empty($userData) ? $userData[0] : null;
+
+        if ($user === null) {
+            ErrorMaker::render(404, "Adhérent non trouvé");
+        }
+
+        echo $twig->render('profile.html', [
+            'user' => $user,
+            'notifications' => $this->getNotifications()
+        ]);
     }
 
     private function viewRoomManagement()
@@ -240,7 +263,22 @@ final class AdminController
     {
         global $twig;
 
+        $gateway = new RoomGateway();
+
+        $rooms = array_map(
+            fn(array $row) => new Room([
+                'id'         => (int) $row['room_id'],
+                'name'       => $row['name'],
+                'street'     => $row['street'],
+                'city'       => $row['city'],
+                'postalCode' => $row['postal_code'],
+                'clubId'     => (int) $row['club_id'],
+            ]),
+            $gateway->findAll()
+        );
+
         echo $twig->render('room-editor.html', [
+            "rooms" => $rooms,
             "notifications" => $this->getNotifications()
         ]);
     }
@@ -306,7 +344,7 @@ final class AdminController
             }
         }
 
-        $this->viewRoomManagement();
+        $this->viewRoomEditor();
     }
 
     // Report

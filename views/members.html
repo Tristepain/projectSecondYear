@@ -283,9 +283,9 @@
           </thead>
           <tbody class="divide-y divide-line">
             {% for user in newAdherents %}
-            <tr class="transition-colors hover:bg-paper">
+            <tr data-href="{{ basePath }}/admin/view-account/{{ user.account_id }}" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
-                <span class="font-medium">{{ user.first_name }} {{ user.last_name }}</span>
+                <a href="{{ basePath }}/admin/view-account/{{ user.account_id }}" class="font-medium hover:underline">{{ user.first_name }} {{ user.last_name }}</a>
                 <p class="text-xs text-ink/40">{{ user.email }}</p>
               </td>
               <td class="table-cell"><span class="badge bg-pending/15 text-pending">En attente</span></td>
@@ -300,9 +300,9 @@
             {% endfor %}
 
             {% for user in adherents %}
-            <tr class="transition-colors hover:bg-paper">
+            <tr data-href="{{ basePath }}/admin/view-account/{{ user.account_id }}" class="cursor-pointer transition-colors hover:bg-paper">
               <td class="table-cell">
-                <span class="font-medium">{{ user.first_name }} {{ user.last_name }}</span>
+                <a href="{{ basePath }}/admin/view-account/{{ user.account_id }}" class="font-medium hover:underline">{{ user.first_name }} {{ user.last_name }}</a>
                 <p class="text-xs text-ink/40">{{ user.email }}</p>
               </td>
               <td class="table-cell"><span class="badge bg-available/15 text-available">Validé</span></td>
@@ -326,7 +326,7 @@
     // Clicking anywhere on a member row opens that member's profile.
     document.querySelectorAll('tr[data-href]').forEach(row => {
       row.addEventListener('click', event => {
-        if (event.target.closest('a')) {
+        if (event.target.closest('a') || event.target.closest('button') || event.target.closest('form')) {
           return;
         }
         window.location.href = row.dataset.href;

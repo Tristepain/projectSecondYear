@@ -299,7 +299,9 @@
         <p class="page-subtitle">Dessinez le plan de la salle puis positionnez les tables.</p>
       </div>
       <select id="room-select" aria-label="Salle" class="form-input-compact">
-        <option value="existing">Salle du Puy-en-Velay</option>
+        {% for room in rooms %}
+        <option value="{{ room.id }}">{{ room.name }}</option>
+        {% endfor %}
         <option value="new">+ Nouvelle salle</option>
       </select>
     </header>
@@ -446,7 +448,8 @@
 
     <!-- DELETE CONFIRMATION DIALOG -->
     <dialog id="room-delete-dialog" class="w-[calc(100%-2rem)] max-w-md rounded-xl p-0 backdrop:bg-ink/50">
-      <form method="dialog" class="p-6">
+      <form id="delete-room-form" method="post" action="{{ basePath }}/admin/delete-room" class="p-6">
+        <input type="hidden" name="id" id="delete-room-id" value="">
         <h2 class="font-display text-xl">Supprimer cette salle ?</h2>
         <p class="mt-2 text-sm text-ink/60">Cette action est irréversible. Saisissez <strong>SUPPRIMER</strong> pour confirmer.</p>
         <label for="room-delete-confirmation" class="sr-only">Confirmation</label>
@@ -998,7 +1001,7 @@
        * @returns {void}
        */
       function syncDeleteButton() {
-        roomDeleteButton.disabled = roomSelect.value === NEW_ROOM_VALUE;
+        roomDeleteButton.disabled = !roomSelect.value || roomSelect.value === NEW_ROOM_VALUE;
       }
 
       /**
@@ -1013,6 +1016,10 @@
         }
         deleteConfirmationInput.value = '';
         deleteConfirmButton.disabled = true;
+        const deleteRoomIdInput = document.getElementById('delete-room-id');
+        if (deleteRoomIdInput) {
+          deleteRoomIdInput.value = selectedOption.value;
+        }
         deleteDialog.showModal();
         deleteConfirmationInput.focus();
       }
