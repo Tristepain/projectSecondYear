@@ -14,7 +14,7 @@ final class ErrorMaker
      * @param int $statusCode It is the HTTP status code to send.
      * @param string $message It is the message displayed on the error page.
      */
-    public static function renderError(int $statusCode, string $message): never
+    public static function render(int $statusCode, string $message): never
     {
         http_response_code($statusCode);
 

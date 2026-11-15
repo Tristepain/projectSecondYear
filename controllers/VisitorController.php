@@ -116,12 +116,19 @@ final class VisitorController
 
         $visitor = new Visitor();
 
-        Validation::val_form_email($_REQUEST["email"],$_REQUEST["password"]);
+        Validation::val_form_email($_REQUEST["email"], $_REQUEST["password"]);
 
-        $visitor->login($_REQUEST["email"], $_REQUEST["password"]);
-
-        header('Location: ' . $basePath . $home);
-        exit;
+        if ($visitor->login($_REQUEST["email"], $_REQUEST["password"])) {
+            
+            if (!empty($_SESSION['is_admin'])) {
+                header('Location: ' . $basePath . '/admin/view-members');
+            } else {
+                header('Location: ' . $basePath . '/user/view-room');
+            }
+            exit;
+        } else {
+            $this->viewLogin(['errors' => $errors]);
+        }
     }
 
     private function register()
