@@ -295,14 +295,11 @@
       </div>
       <div class="flex items-center gap-2">
         {% if rooms is not empty %}
-        <select aria-label="Salle" name="id" form="delete-room-form" class="form-input-compact">
+        <select aria-label="Salle" class="form-input-compact">
           {% for room in rooms %}
           <option value="{{ room.id }}">{{ room.name }}</option>
           {% endfor %}
         </select>
-        <form id="delete-room-form" method="post" action="{{ basePath }}/admin/delete-room" onsubmit="return confirm('Supprimer définitivement cette salle ?');">
-          <button type="submit" class="btn-delete">Supprimer la salle</button>
-        </form>
         {% else %}
         <span class="text-xs font-medium text-ink/40 italic">Aucune salle disponible</span>
         {% endif %}
