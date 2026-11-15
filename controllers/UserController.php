@@ -143,14 +143,12 @@ final class UserController
     {
         global $twig;
 
-        $reservationGateway = new ReservationGateway();
-        $tableGateway = new PoolTableGateway();
-
-        $accountId = $_SESSION['accountId'];
+        $user = new User();
+        $accountId = isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 0;
 
         echo $twig->render('reservations.html', [
-            'myReservations' => $reservationGateway->findByFilters(['user_id' => $accountId]),
-            'tables' => $tableGateway->findAll(),
+            'myReservations' => $user->getReservations($accountId),
+            'tables' => $user->getTables(),
             'preselectDate' => $_GET['date'] ?? (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'preselectTable' => isset($_GET['table']) ? (int) $_GET['table'] : null,
             'error' => $_GET['error'] ?? null,
@@ -173,10 +171,9 @@ final class UserController
     {
         global $twig;
 
-        $reservationGateway = new ReservationGateway();
-        $tableGateway = new PoolTableGateway();
+        $user = new User();
 
-        $reservations = $reservationGateway->findForCalendar();
+        $reservations = $user->getCalendarReservations();
 
         // Conversion des réservations pour le JS du calendrier :
         // chaque réservation devient un événement { date, hour, title, desc, type }.
@@ -193,7 +190,7 @@ final class UserController
         }
 
         echo $twig->render('calendar.html', [
-            'tables' => $tableGateway->findAll(),
+            'tables' => $user->getTables(),
             'reservations' => $reservations,
             'reservationsJson' => json_encode($events),
         ]);
@@ -226,12 +223,12 @@ final class UserController
     {
         global $con;
 
-        $reservationGateway = new ReservationGateway();
+        $user = new User();
 
-        $accountId = $_SESSION['accountId'];
+        $accountId = isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 0;
 
-        $date = $_POST['date'] ?? null;
-        $time = $_POST['time'] ?? null;
+        $date = Validation::validate_var($_POST['date'] ?? '');
+        $time = Validation::validate_var($_POST['time'] ?? '');
         $duration = isset($_POST['duration']) ? (int) $_POST['duration'] : 0;
         $poolTableId = isset($_POST['pool_table_id']) ? (int) $_POST['pool_table_id'] : 0;
 
@@ -241,12 +238,11 @@ final class UserController
 
         $startDate = new \DateTimeImmutable($date . ' ' . $time);
 
-        // Une table ne peut être réservée que si aucun créneau ne chevauche celui demandé.
-        if (count($reservationGateway->findOverlapping($poolTableId, $startDate, $duration)) > 0) {
-            $this->redirectWithError('Ce créneau est déjà réservé sur cette table.');
+        try {
+            $user->makeReservation($startDate, $duration, $poolTableId, $accountId);
+        } catch (\Exception $e) {
+            $this->redirectWithError($e->getMessage());
         }
-
-        $reservationGateway->insert($startDate, $duration, false, $poolTableId, $accountId);
 
         $this->redirectToReservations();
     }
@@ -254,17 +250,13 @@ final class UserController
 
     private function cancelMyReservation()
     {
-        $reservationGateway = new ReservationGateway();
+        $user = new User();
 
-        $accountId = $_SESSION['accountId'];
+        $accountId = isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 0;
         $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
 
         if ($id > 0) {
-            // Un membre ne peut annuler que ses propres réservations.
-            $reservation = $reservationGateway->findById($id);
-            if (count($reservation) > 0 && (int) $reservation[0]['account_id'] === $accountId) {
-                $reservationGateway->delete($id);
-            }
+            $user->cancelReservation($id, $accountId);
         }
 
         $this->redirectToReservations();
