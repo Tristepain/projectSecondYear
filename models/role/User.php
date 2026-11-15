@@ -6,6 +6,8 @@ namespace models\role;
 
 use models\dal\gateways\NotificationGateway;
 use models\dal\gateways\AccountGateway;
+use models\dal\gateways\ReservationGateway;
+use models\dal\gateways\PoolTableGateway;
 
 use DateTimeImmutable;
 use Exception;
@@ -120,6 +122,89 @@ final class User
         $g = new TournamentGateway();
  
         return $g->insert($name, $format, $startDate->format('Y-m-d H:i:s'), $duration);
+    }
+
+    /**
+     * Get the reservations made by a given account.
+     *
+     * @param int $accountId The account identifier.
+     *
+     * @return array The reservations of the account.
+     */
+    public function getReservations(int $accountId): array
+    {
+        $reservationGateway = new ReservationGateway();
+
+        return $reservationGateway->findByFilters(['user_id' => $accountId]);
+    }
+
+    /**
+     * Get all reservations to display on the calendar.
+     *
+     * @return array The reservations, enriched with table and account data.
+     */
+    public function getCalendarReservations(): array
+    {
+        $reservationGateway = new ReservationGateway();
+
+        return $reservationGateway->findForCalendar();
+    }
+
+    /**
+     * Get all the pool tables of the club.
+     *
+     * @return array The pool tables.
+     */
+    public function getTables(): array
+    {
+        $tableGateway = new PoolTableGateway();
+
+        return $tableGateway->findAll();
+    }
+
+    /**
+     * Make a reservation for the current account.
+     *
+     * @param \DateTimeImmutable $startDate The start date and time of the reservation.
+     * @param int $duration The duration of the reservation, in minutes.
+     * @param int $poolTableId The identifier of the pool table.
+     * @param int $accountId The identifier of the account.
+     *
+     * @return int The identifier of the created reservation.
+     *
+     * @throws \Exception When the reservation overlaps an existing one.
+     */
+    public function makeReservation(\DateTimeImmutable $startDate, int $duration, int $poolTableId, int $accountId): int
+    {
+        $reservationGateway = new ReservationGateway();
+
+        // Une table ne peut être réservée que si aucun créneau ne chevauche celui demandé.
+        if (count($reservationGateway->findOverlapping($poolTableId, $startDate, $duration)) > 0) {
+            throw new \Exception('Ce créneau est déjà réservé sur cette table.');
+        }
+
+        return $reservationGateway->insert($startDate, $duration, false, $poolTableId, $accountId);
+    }
+
+    /**
+     * Cancel a reservation, only if it belongs to the given account.
+     *
+     * @param int $id The identifier of the reservation to cancel.
+     * @param int $accountId The identifier of the account.
+     *
+     * @return bool Whether the reservation was cancelled.
+     */
+    public function cancelReservation(int $id, int $accountId): bool
+    {
+        $reservationGateway = new ReservationGateway();
+
+        $reservation = $reservationGateway->findById($id);
+
+        if (count($reservation) === 0 || (int) $reservation[0]['account_id'] !== $accountId) {
+            return false;
+        }
+
+        return $reservationGateway->delete($id);
     }
 
 }
