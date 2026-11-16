@@ -18,7 +18,7 @@ La fonctionnalité principale de l'application est la **gestion des salles et la
 | Ressource | Lien |
 |-----------|------|
 | 🌐 **Application web** | [Accéder à l'application](https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-compagnon-billard/compagnon-billard/) |
-| 📜 **Logs de l'application** | [Consulter le conteneur](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard) |
+| 📜 **Conteneur** | [Consulter le conteneur](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard) |
 | 📚 **Wiki** | [Consulter le wiki](https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web/-/wikis) |
 
 ---
