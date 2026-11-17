@@ -73,7 +73,7 @@ $router->map('GET|POST', '/admin/delete-room/[i:id]?', [
 ]);
 
 // Update report status
-$router->map('GET|POST','/admin/update-report-status/[i:id]/[a:status]', [
+$router->map('GET|POST','/admin/update-report-status/[i:id]/[:status]', [
     'action' => 'update-report-status',
     'paramsName' => ['id', 'status']
 ]);
