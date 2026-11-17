@@ -37,7 +37,6 @@ final class Visitor
             $rows,
             password_verify($password, $results['password_hash'] ?? '')
         );*/
-        
 
         if (empty($rows) /*|| !password_verify($password, $results[0]['password_hash'])*/) {
             return false;
@@ -62,7 +61,7 @@ final class Visitor
 
         $_SESSION['accountId'] = $rows[0]['account_id'] ?? null;
 
-        if (!empty($rows[0]['is_admin'])) {
+        if ($rows[0]['is_admin']) {
             $_SESSION['role'] = 'admin';
         } else {
             $_SESSION['role'] = 'user';

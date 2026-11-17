@@ -118,9 +118,11 @@ final class VisitorController
 
         Validation::val_form_email($_REQUEST["email"], $_REQUEST["password"]);
 
+        
+
         if ($visitor->login($_REQUEST["email"], $_REQUEST["password"])) {
             
-            if (!empty($_SESSION['is_admin'])) {
+            if ($_SESSION['role'] === 'admin') {
                 header('Location: ' . $basePath . '/admin/view-members');
             } else {
                 header('Location: ' . $basePath . '/user/view-room');
