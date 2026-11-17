@@ -116,7 +116,7 @@ final class AdminController
                     break;
 
                 case 'delete-room':
-                    $this->deleteRoom($params);
+                    $this->deleteRoom();
                     break;
 
                 // Report
@@ -167,7 +167,7 @@ final class AdminController
                     break;
 
                 case 'delete-user-account':
-                    $this->deleteUserAccount($params);
+                    $this->deleteUserAccount();
                     break;
 
                 default:
@@ -316,8 +316,10 @@ final class AdminController
     {
     }
 
-    private function deleteRoom(array $params)
+    private function deleteRoom()
     {
+        global $params;
+
         // The ID is looked for in the route, then in the POST data, then in the query string
         $id = $this->readId([
             $params['id'] ?? null,
@@ -653,6 +655,8 @@ final class AdminController
 
     private function deleteUserAccount() // To code
     {
+        global $params;
+
         $admin = new Admin();
 
         $admin->deleteAccount(0);
