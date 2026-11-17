@@ -221,7 +221,7 @@ $router->map('POST','/user/read-notification', [
 ]);
 
 // Logout
-$router->map('POST','/user/logout', [
+$router->map('GET|POST','/user/logout', [
     'action' => 'logout',
     'paramsName' => []
 ]);
