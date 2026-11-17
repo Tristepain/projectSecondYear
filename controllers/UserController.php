@@ -416,11 +416,13 @@ final class UserController
 
     private function logout()
     {
+        global $basePath;
+
         $user = new User();
 
         $user->logout();
 
-        header('Location: ' . $basePath . '/');
+        header('Location: ' . $basePath . '/visitor/view-login');
         exit;
     }
 }
