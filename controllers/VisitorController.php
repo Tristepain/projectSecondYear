@@ -13,6 +13,11 @@ use ValueError;
 
 final class VisitorController
 {
+    /**
+     * Return the visitor actions.
+     *
+     * @return array The visitor actions.
+     */
     public static function getActions(): array
     {
         return [
@@ -28,9 +33,32 @@ final class VisitorController
         ];
     }
 
+    /**
+     * Return the default visitor action.
+     *
+     * @return string The default visitor action.
+     */
     public static function defaultAction(): string
     {
         return 'view-login';
+    }
+
+    /**
+     * Redirect on the correct page.
+     * 
+     * @param string $page The page we want to go.
+     */
+    private static function redirectTo(string $page): never
+    {
+        global $basePath;
+
+        if($page == null || $page = '') {
+            header('Location: ' . $basePath);
+            exit;
+        }
+
+        header('Location: ' . $basePath . '/visitor/' . $page);
+        exit;
     }
 
     public function __construct()
@@ -60,8 +88,7 @@ final class VisitorController
 
                 // Authentification
                 case 'login':
-                    if(!isset($_POST["email"]) || !isset($_POST["password"]))
-                    {
+                    if(!isset($_POST["email"]) || !isset($_POST["password"])) {
                         $this->viewLogin();
                     }
                     else {
@@ -112,13 +139,12 @@ final class VisitorController
     private function login()
     {
         global $twig, $basePath, $errors;
+
         $errors = [];
 
         $visitor = new Visitor();
 
         Validation::val_form_email($_REQUEST["email"], $_REQUEST["password"]);
-
-        
 
         if ($visitor->login($_REQUEST["email"], $_REQUEST["password"])) {
             
@@ -128,7 +154,8 @@ final class VisitorController
                 header('Location: ' . $basePath . '/user/view-room');
             }
             exit;
-        } else {
+        }
+        else {
             $this->viewLogin(['errors' => $errors]);
         }
     }
@@ -143,7 +170,7 @@ final class VisitorController
 
         if(empty($errors)) {
             $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
-            $this->viewLogin();
+            self::redirectTo('view-login');
         }
     }
 

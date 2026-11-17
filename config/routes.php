@@ -10,6 +10,7 @@ $router->map('GET|POST','/',[]);
 $router->map('GET|POST','',[]);
 
 
+
 // ADMIN ROUTES
 
 // View members page

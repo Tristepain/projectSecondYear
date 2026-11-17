@@ -17,6 +17,11 @@ use config\Validation;
 
 final class AdminController
 {
+    /**
+     * Return the admin actions.
+     *
+     * @return array The admin actions.
+     */
     public static function getActions(): array
     {
         return [
@@ -41,7 +46,6 @@ final class AdminController
             'delete-inventory-item',
 
             // Tournament
-            'view-tournament',
             'create-tournament',
             'delete-tournament',
             'create-general-assembly',
@@ -54,24 +58,52 @@ final class AdminController
         ];
     }
 
+    /**
+     * Return the default admin action.
+     *
+     * @return string The default admin action.
+     */
     public static function defaultAction(): string
     {
         return 'view-members';
+    }
+
+    /**
+     * Redirect on the correct page.
+     * 
+     * @param string $page The page we want to go.
+     */
+    private static function redirectTo(string $page): never
+    {
+        global $basePath;
+
+        if($page == null || $page = '') {
+            header('Location: ' . $basePath);
+            exit;
+        }
+
+        header('Location: ' . $basePath . '/admin/' . $page);
+        exit;
+    }
+
+    /**
+     * Get the unread notifications of the logged in account, displayed in the notifications panel.
+     *
+     * @return array The unread notifications of the account.
+     */
+    private function getNotifications(): array
+    {
+        $user = new User();
+
+        return $user->getNotifications($_SESSION['accountId']);
     }
 
     public function __construct()
     {
         global $action, $params;
 
-        // The action and the route parameters come from the URL: check them before using them
         if ($action === null || $action === '') {
             $action = self::defaultAction();
-        } elseif (Validation::validate_string($action, 50, '/^[a-z]+(-[a-z]+)*$/') === null) {
-            ErrorMaker::render(400, "Invalid action");
-        }
-
-        if (!is_array($params)) {
-            $params = [];
         }
 
         try {
@@ -137,10 +169,6 @@ final class AdminController
                     break;
 
                 // Tournament
-                case 'view-tournament':
-                    $this->viewTournament();
-                    break;
-
                 case 'create-tournament':
                     $this->createTournament();
                     break;
@@ -203,7 +231,7 @@ final class AdminController
         ]);
     }
 
-    private function viewAccount()
+    private function viewAccount() // To code
     {
         global $twig, $params;
 
@@ -278,18 +306,6 @@ final class AdminController
         ]);
     }
 
-    /**
-     * Get the unread notifications of the logged in account, displayed in the notifications panel.
-     *
-     * @return array The unread notifications of the account.
-     */
-    private function getNotifications(): array
-    {
-        $user = new User();
-
-        return $user->getNotifications((int) $_SESSION['accountId']);
-    }
-
     private function viewInventory()
     {
         global $twig;
@@ -333,7 +349,7 @@ final class AdminController
             ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
         }
 
-        $this->viewRoomEditor();
+        self::redirectTo('view-room-editor');
     }
 
     // Report
@@ -353,20 +369,7 @@ final class AdminController
 
         $adminModel->updateReportStatus($id, $status);
 
-        $this->redirectTo('view-report');
-    }
-
-    /**
-     * Send the browser back to the report page and stop the script.
-     *
-     * Used after a POST action so that refreshing the page does not send the form again.
-     */
-    private function redirectToReport()
-    {
-        global $basePath;
-
-        header('Location: ' . $basePath . '/admin/view-report');
-        exit;
+        self::redirectTo('view-report');
     }
 
     // Inventory
@@ -390,7 +393,7 @@ final class AdminController
             ErrorMaker::render(500, "The inventory item couldn't be created");
         }
 
-        $this->redirectTo('view-inventory');
+        self::redirectTo('view-inventory');
     }
 
     private function updateInventoryItem()
@@ -414,7 +417,7 @@ final class AdminController
             ErrorMaker::render(500, "The inventory item couldn't be updated");
         }
 
-        $this->redirectTo('view-inventory');
+        self::redirectTo('view-inventory');
     }
 
     private function deleteInventoryItem()
@@ -429,20 +432,7 @@ final class AdminController
             ErrorMaker::render(500, "The inventory item couldn't be deleted");
         }
 
-        $this->redirectToInventory();
-    }
-
-    /**
-     * Send the browser back to the inventory page and stop the script.
-     *
-     * Used after a POST action so that refreshing the page does not send the form again.
-     */
-    private function redirectToInventory()
-    {
-        global $basePath;
-
-        header('Location: ' . $basePath . '/admin/view-inventory');
-        exit;
+        self::redirectTo('view-inventory');
     }
 
     /**
@@ -576,28 +566,10 @@ final class AdminController
 
     // Tournament
 
-    private function viewTournament()
-    {
-        global $twig;
-
-        $tournamentGateway = new \models\dal\gateways\TournamentGateway();
-        $assemblyGateway = new \models\dal\gateways\GeneralAssemblyGateway();
-
-        $tournaments = $tournamentGateway->findAll();
-        $assemblies = $assemblyGateway->findAll();
-
-        echo $twig->render('events.html', [
-            "tournaments" => $tournaments,
-            "assemblies" => $assemblies,
-            "notifications" => $this->getNotifications(),
-            "currentPage" => '/admin/view-tournament'
-        ]);
-    }
-
-
-
     private function deleteTournament()
     {
+        global $basePath;
+
         $id = Validation::validate_positive_int($_POST['id'] ?? null);
 
         if ($id === null) {
@@ -609,18 +581,9 @@ final class AdminController
         if (!$adminModel->deleteTournament($id)) {
             ErrorMaker::renderError(500, "The tournament couldn't be deleted");
         }
-
-        $this->redirectToTournaments();
+        
+        self::redirectTo('view-event');
     }
-
-    private function redirectToTournaments(): never
-    {
-        global $basePath;
-
-        header('Location: ' . $basePath . '/user/view-tournament');
-        exit;
-    }
-
 
     private function createGeneralAssembly() // To code
     {
@@ -646,7 +609,7 @@ final class AdminController
             ErrorMaker::render(500, "The membership couldn't be validated");
         }
 
-        $this->redirectTo('view-members');
+        self::redirectTo('view-members');
     }
 
     private function updatePermissions() // To code
@@ -668,10 +631,8 @@ final class AdminController
 
         $adminModel->deleteUserAccount($id);
 
-        $this->redirectTo('view-members');
+        self::redirectTo('view-members');
     }
-
-    // Input and output helpers
 
     /**
      * Read a text value sent by the user, without changing it.
@@ -707,21 +668,6 @@ final class AdminController
         }
 
         ErrorMaker::render(400, "Invalid or missing ID");
-    }
-
-    /**
-     * Send the browser to an admin page and stop the script.
-     *
-     * Used after a POST action so that refreshing the page does not send the form again.
-     *
-     * @param string $page It is the admin action to go to (ex. `view-inventory`).
-     */
-    private function redirectTo(string $page): never
-    {
-        global $basePath;
-
-        header('Location: ' . $basePath . '/admin/' . $page);
-        exit;
     }
 }
 
