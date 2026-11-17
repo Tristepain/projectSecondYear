@@ -68,14 +68,14 @@ final class AdminController
 
     /**
      * Redirect on the correct page.
-     * 
+     *
      * @param string $page The page we want to go.
      */
     private static function redirectTo(string $page): never
     {
         global $basePath;
 
-        if($page == null || $page = '') {
+        if($page == null || $page == '') {
             header('Location: ' . $basePath);
             exit;
         }
@@ -270,14 +270,32 @@ final class AdminController
 
     private function viewReport()
     {
-        global $twig;
+        global $twig, $params;
 
         $adminModel = new Admin();
+        $period = $this->readResolvedPeriod($params);
 
         echo $twig->render('reports.html', [
-            "reports" => $adminModel->findAllReports(),
-            "notifications" => self::getNotifications()
+            "reports" => $adminModel->findAllReports($period),
+            "resolvedPeriod" => $period,
+            "notifications" => $this->getNotifications()
         ]);
+    }
+
+    private function readResolvedPeriod(array $params): string
+    {
+        // Optional route segment: /admin/view-report[/:period]
+        if (!array_key_exists('period', $params)) {
+            return Admin::DEFAULT_RESOLVED_PERIOD;
+        }
+
+        $period = Validation::validate_string($params['period'], 10);
+
+        if ($period === null || !array_key_exists($period, Admin::RESOLVED_PERIODS)) {
+            ErrorMaker::render(406, "Invalid report filter");
+        }
+
+        return $period;
     }
 
     private function viewRoomEditor()
@@ -579,7 +597,7 @@ final class AdminController
         if (!$adminModel->deleteTournament($id)) {
             ErrorMaker::renderError(500, "The tournament couldn't be deleted");
         }
-        
+
         self::redirectTo('view-event');
     }
 

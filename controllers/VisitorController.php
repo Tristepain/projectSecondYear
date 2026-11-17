@@ -42,14 +42,14 @@ final class VisitorController
 
     /**
      * Redirect on the correct page.
-     * 
+     *
      * @param string $page The page we want to go.
      */
     private static function redirectTo(string $page): never
     {
         global $basePath;
 
-        if($page == null || $page = '') {
+        if($page == null || $page == '') {
             header('Location: ' . $basePath);
             exit;
         }
@@ -144,7 +144,7 @@ final class VisitorController
         Validation::val_form_email($_REQUEST["email"], $_REQUEST["password"]);
 
         if ($visitor->login($_REQUEST["email"], $_REQUEST["password"])) {
-            
+
             if ($_SESSION['role'] === 'admin') {
                 header('Location: ' . $basePath . '/admin/view-members');
             } else {

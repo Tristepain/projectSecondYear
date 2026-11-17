@@ -61,14 +61,14 @@ final class UserController
 
     /**
      * Redirect on the correct page.
-     * 
+     *
      * @param string $page The page we want to go.
      */
     private static function redirectTo(string $page): never
     {
         global $basePath;
 
-        if($page == null || $page = '') {
+        if($page == null || $page == '') {
             header('Location: ' . $basePath);
             exit;
         }
@@ -316,30 +316,30 @@ final class UserController
         $duration = Validation::validate_positive_int($_POST['duration'] ?? null);
         $startDate = Validation::validate_date_time($_POST['date'] ?? null, $_POST['start_time'] ?? null);
         $tables = Validation::validate_positive_int_list($_POST['tables'] ?? null);
- 
+
         if ($name === null) {
             ErrorMaker::render(400, "Invalid tournament name");
         }
- 
+
         if ($format === null) {
             ErrorMaker::render(400, "Invalid tournament format");
         }
- 
+
         if ($duration === null) {
             ErrorMaker::render(400, "Invalid tournament duration");
         }
- 
+
         if ($startDate === null) {
             ErrorMaker::render(400, "Invalid tournament date");
         }
- 
+
         if ($tables === null) {
             ErrorMaker::render(400, "A tournament needs at least one table");
         }
- 
+
         $user = new User();
         $user->createTournament($name, $format, $startDate, $duration);
- 
+
         self::redirectTo('view-event');
     }
 

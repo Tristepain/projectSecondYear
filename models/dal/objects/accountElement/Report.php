@@ -12,14 +12,17 @@ class Report extends AccountElement
 {
     private ?string $description;
     private DateTimeImmutable $reportDate;
+    private DateTime $updateDate;
     private string $state;
     private int $poolTableId;
+    private int $accountId;
 
     public function __construct(array $params)
     {
         $this->id           = $params["id"];
         $this->description  = $params["description"];
         $this->reportDate   = $params["reportDate"];
+        $this->updateDate   = $params["updateDate"];
         $this->state        = $params["state"];
         $this->poolTableId  = $params["poolTableId"];
         $this->accountId    = $params["accountId"];
