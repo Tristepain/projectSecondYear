@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace controllers;
 
 use models\role\Admin;
+
 use models\role\User;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\ReportGateway;
 use models\dal\gateways\RoomGateway;
 use models\dal\objects\clubElement\Room;
+
 use config\Validation;
 
 final class AdminController
@@ -61,8 +63,15 @@ final class AdminController
     {
         global $action, $params;
 
+        // The action and the route parameters come from the URL: check them before using them
         if ($action === null || $action === '') {
             $action = self::defaultAction();
+        } elseif (Validation::validate_string($action, 50, '/^[a-z]+(-[a-z]+)*$/') === null) {
+            ErrorMaker::render(400, "Invalid action");
+        }
+
+        if (!is_array($params)) {
+            $params = [];
         }
 
         try {
@@ -107,7 +116,7 @@ final class AdminController
                     break;
 
                 case 'delete-room':
-                    $this->deleteRoom();
+                    $this->deleteRoom($params);
                     break;
 
                 // Report
@@ -158,7 +167,7 @@ final class AdminController
                     break;
 
                 case 'delete-user-account':
-                    $this->deleteUserAccount();
+                    $this->deleteUserAccount($params);
                     break;
 
                 default:
@@ -225,23 +234,10 @@ final class AdminController
     {
         global $twig;
 
-        $gateway = new RoomGateway();
-
-        // The database columns are snake_case, the Room object expects camelCase keys
-        $rooms = array_map(
-            fn(array $row) => new Room([
-                'id'         => (int) $row['room_id'],
-                'name'       => $row['name'],
-                'street'     => $row['street'],
-                'city'       => $row['city'],
-                'postalCode' => $row['postal_code'],
-                'clubId'     => (int) $row['club_id'],
-            ]),
-            $gateway->findAll()
-        );
+        $adminModel = new Admin();
 
         echo $twig->render('room.html', [
-            "rooms" => $rooms,
+            "rooms" => $adminModel->findAllRooms(),
             "notifications" => $this->getNotifications()
         ]);
     }
@@ -250,11 +246,10 @@ final class AdminController
     {
         global $twig;
 
-        $gateway = new ReportGateway();
-        $reports = $gateway->findAll();
+        $adminModel = new Admin();
 
         echo $twig->render('reports.html', [
-            "reports" => $reports,
+            "reports" => $adminModel->findAllReports(),
             "notifications" => $this->getNotifications()
         ]);
     }
@@ -299,12 +294,10 @@ final class AdminController
     {
         global $twig;
 
-        $gateway = new InventoryGateway();
-
-        $inventory = $gateway->findAll();
+        $adminModel = new Admin();
 
         echo $twig->render('inventory.html', [
-            "inventory" => $inventory,
+            "inventory" => $adminModel->findAllInventory(),
             "notifications" => $this->getNotifications()
         ]);
     }
@@ -323,25 +316,19 @@ final class AdminController
     {
     }
 
-    private function deleteRoom()
+    private function deleteRoom(array $params)
     {
-        global $params;
+        // The ID is looked for in the route, then in the POST data, then in the query string
+        $id = $this->readId([
+            $params['id'] ?? null,
+            $this->readInput(INPUT_POST, 'id'),
+            $this->readInput(INPUT_GET, 'id'),
+        ]);
 
-        $id = isset($params['id']) && $params['id'] !== null
-            ? filter_var($params['id'], FILTER_VALIDATE_INT)
-            : filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+        $adminModel = new Admin();
 
-        if ($id === null || $id === false) {
-            $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        }
-
-        if ($id !== null && $id !== false) {
-            $adminModel = new Admin();
-            $deleted = $adminModel->deleteRoom($id);
-
-            if (!$deleted) {
-                ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
-            }
+        if (!$adminModel->deleteRoom($id)) {
+            ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
         }
 
         $this->viewRoomEditor();
@@ -353,14 +340,18 @@ final class AdminController
     {
         global $params;
 
-        $gateway = new ReportGateway();
+        $adminModel = new Admin();
 
-        $id = Validation::validate_int($params['id'] ?? null);
-        $status = Validation::validate_string($params['status'] ?? null);
+        $id = $this->readId([$params['id'] ?? null]);
+        $status = Validation::validate_string($params['status'] ?? null, 30, '/^[a-z][a-z_-]*$/');
 
-        $gateway->updateStatus($id, $status);
+        if ($status === null) {
+            ErrorMaker::render(400, "Invalid report status");
+        }
 
-        $this->redirectToReport();
+        $adminModel->updateReportStatus($id, $status);
+
+        $this->redirectTo('view-report');
     }
 
     /**
@@ -376,48 +367,65 @@ final class AdminController
         exit;
     }
 
+    // Inventory
+
     private function createInventoryItem()
     {
-        $gateway = new InventoryGateway();
+        $adminModel = new Admin();
 
         $item = $this->readInventoryItemInput(true);
 
-        $gateway->insert(
+        $created = $adminModel->createInventoryItem(
             $item['name'],
             $item['category'],
             $item['remaining_quantity'],
             $item['minimum_quantity'],
-            1,
             $item['price'],
             $item['purchase_date']
         );
 
-        $this->redirectToInventory();
+        if (!$created) {
+            ErrorMaker::render(500, "The inventory item couldn't be created");
+        }
+
+        $this->redirectTo('view-inventory');
     }
 
     private function updateInventoryItem()
     {
         global $params;
 
-        $gateway = new InventoryGateway();
+        $adminModel = new Admin();
 
-        $id = Validation::validate_int($params['id'] ?? null);
+        $id = $this->readId([$params['id'] ?? null]);
         $item = $this->readInventoryItemInput();
 
-        $gateway->update($id, $item['name'], $item['category'], $item['remaining_quantity'], $item['minimum_quantity']);
+        $updated = $adminModel->updateInventoryItem(
+            $id,
+            $item['name'],
+            $item['category'],
+            $item['remaining_quantity'],
+            $item['minimum_quantity']
+        );
 
-        $this->redirectToInventory();
+        if (!$updated) {
+            ErrorMaker::render(500, "The inventory item couldn't be updated");
+        }
+
+        $this->redirectTo('view-inventory');
     }
 
     private function deleteInventoryItem()
     {
         global $params;
 
-        $gateway = new InventoryGateway();
+        $adminModel = new Admin();
 
-        $id = Validation::validate_int($params['id'] ?? null);
+        $id = $this->readId([$params['id'] ?? null]);
 
-        $gateway->delete($id);
+        if (!$adminModel->deleteInventoryItem($id)) {
+            ErrorMaker::render(500, "The inventory item couldn't be deleted");
+        }
 
         $this->redirectToInventory();
     }
@@ -446,19 +454,21 @@ final class AdminController
      */
     private function readInventoryItemInput(bool $isCreation = false): array
     {
-        $name = trim((string) filter_input(INPUT_POST, 'name'));
-        $category = trim((string) filter_input(INPUT_POST, 'category'));
-        $remainingQuantity = $this->readQuantity('remaining_quantity', null);
-        $minimumQuantity = $this->readQuantity('minimum_quantity', 0);
+        $name = Validation::validate_string($this->readInput(INPUT_POST, 'name'), 150);
+        $category = Validation::validate_string($this->readInput(INPUT_POST, 'category'), 100);
 
         // A new item is created with a purchase, and a purchase needs a positive quantity
-        $minimumRemaining = $isCreation ? 1 : 0;
+        $remainingQuantity = Validation::validate_int(
+            $this->readInput(INPUT_POST, 'remaining_quantity'),
+            $isCreation ? 1 : 0,
+            Validation::INT_MAX
+        );
 
-        if (
-            $name === '' || $category === ''
-            || $remainingQuantity === null || $remainingQuantity < $minimumRemaining
-            || $minimumQuantity === null
-        ) {
+        // The minimum quantity is optional and 0 by default
+        $minimumInput = Validation::validate_string($this->readInput(INPUT_POST, 'minimum_quantity'));
+        $minimumQuantity = $minimumInput === null ? 0 : Validation::validate_int($minimumInput, 0, Validation::INT_MAX);
+
+        if ($name === null || $category === null || $remainingQuantity === null || $minimumQuantity === null) {
             ErrorMaker::render(400, "Invalid inventory item data");
         }
 
@@ -470,8 +480,8 @@ final class AdminController
         ];
 
         if ($isCreation) {
-            $price = $this->parsePrice(trim((string) filter_input(INPUT_POST, 'price')));
-            $purchaseDate = $this->parseDate(trim((string) filter_input(INPUT_POST, 'purchase_date')));
+            $price = Validation::validate_price($this->readInput(INPUT_POST, 'price'));
+            $purchaseDate = Validation::validate_date($this->readInput(INPUT_POST, 'purchase_date'));
 
             if ($price === null || $purchaseDate === null) {
                 ErrorMaker::render(400, "Invalid purchase data");
@@ -582,34 +592,34 @@ final class AdminController
         ]);
     }
 
-    
+
 
     private function deleteTournament()
     {
         $id = Validation::validate_positive_int($_POST['id'] ?? null);
- 
+
         if ($id === null) {
             ErrorMaker::renderError(400, "Invalid or missing tournament ID");
         }
- 
+
         $adminModel = new Admin();
- 
+
         if (!$adminModel->deleteTournament($id)) {
             ErrorMaker::renderError(500, "The tournament couldn't be deleted");
         }
- 
+
         $this->redirectToTournaments();
     }
 
     private function redirectToTournaments(): never
     {
         global $basePath;
- 
+
         header('Location: ' . $basePath . '/user/view-tournament');
         exit;
     }
 
-    
+
     private function createGeneralAssembly() // To code
     {
     }
@@ -622,22 +632,19 @@ final class AdminController
 
     private function updateMembershipStatus() // To code: only handles validation, rejection and putting on hold are missing
     {
-        global $basePath;
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             ErrorMaker::render(405, "This action requires a POST request");
         }
 
-        $id = $this->readPositiveId(INPUT_POST, 'id');
-
         $adminModel = new Admin();
+
+        $id = $this->readId([$this->readInput(INPUT_POST, 'id')]);
 
         if (!$adminModel->validateMembership($id)) {
             ErrorMaker::render(500, "The membership couldn't be validated");
         }
 
-        header('Location: ' . $basePath . '/admin/view-members');
-        exit;
+        $this->redirectTo('view-members');
     }
 
     private function updatePermissions() // To code
@@ -650,7 +657,67 @@ final class AdminController
 
         $admin->deleteAccount(0);
 
-        $this->viewMembers();
+        $id = $this->readId([
+            $params['id'] ?? null,
+            $this->readInput(INPUT_POST, 'id'),
+        ]);
+
+        $adminModel->deleteUserAccount($id);
+
+        $this->redirectTo('view-members');
+    }
+
+    // Input and output helpers
+
+    /**
+     * Read a text value sent by the user, without changing it.
+     *
+     * @param int $type It is the input source (`INPUT_GET` or `INPUT_POST`).
+     * @param string $field It is the name of the parameter.
+     *
+     * @return ?string The raw text, or `null` if the parameter is missing or is not a text
+     *                 (ex. `name[]=x` sends an array).
+     */
+    private function readInput(int $type, string $field): ?string
+    {
+        $value = filter_input($type, $field, FILTER_UNSAFE_RAW);
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * Return the first valid ID among the given values, or stop the action with a 400 error.
+     *
+     * @param array $values It is the raw values to try, by order of priority.
+     *
+     * @return int A positive ID that fits in a PostgreSQL `INTEGER`.
+     */
+    private function readId(array $values): int
+    {
+        foreach ($values as $value) {
+            $id = Validation::validate_int($value, 1, Validation::INT_MAX);
+
+            if ($id !== null) {
+                return $id;
+            }
+        }
+
+        ErrorMaker::render(400, "Invalid or missing ID");
+    }
+
+    /**
+     * Send the browser to an admin page and stop the script.
+     *
+     * Used after a POST action so that refreshing the page does not send the form again.
+     *
+     * @param string $page It is the admin action to go to (ex. `view-inventory`).
+     */
+    private function redirectTo(string $page): never
+    {
+        global $basePath;
+
+        header('Location: ' . $basePath . '/admin/' . $page);
+        exit;
     }
 }
 
