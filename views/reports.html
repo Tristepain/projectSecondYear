@@ -267,8 +267,8 @@
     </header>
 
     {% set openReports  = reports|filter(r => r.state == 'open') %}
-    {% set doingReports = reports|filter(r => r.state == 'doing') %}
-    {% set doneReports  = reports|filter(r => r.state == 'closed') %}
+    {% set doingReports = reports|filter(r => r.state == 'in_progress') %}
+    {% set doneReports  = reports|filter(r => r.state == 'resolved') %}
 
     <main class="grid gap-5 p-4 sm:p-8 md:grid-cols-3">
       <!-- NEW REPORTS -->
@@ -289,7 +289,7 @@
                 <span>Nathan Blanc</span>
                 <span>{{ report.report_date }}</span>
               </div>
-              <a href="{{ basePath }}/admin/update-report-status/{{ report.report_id }}/doing" class="mt-3 flex w-full justify-center rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</a>
+              <a href="{{ basePath }}/admin/update-report-status/{{ report.report_id }}/in_progress" class="mt-3 flex w-full justify-center rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</a>
             </article>
           {% endfor %}
         </div>
@@ -313,7 +313,7 @@
                 <span>Nathan Blanc</span>
                 <span>{{ report.report_date }}</span>
               </div>
-              <a href="{{ basePath }}/admin/update-report-status/{{ report.report_id }}/closed" class="mt-3 flex w-full justify-center rounded-md bg-felt py-1.5 text-xs font-medium text-white hover:bg-felt-dark">Marquer résolu</a>
+              <a href="{{ basePath }}/admin/update-report-status/{{ report.report_id }}/resolved" class="mt-3 flex w-full justify-center rounded-md bg-felt py-1.5 text-xs font-medium text-white hover:bg-felt-dark">Marquer résolu</a>
             </article>
           {% endfor %}
         </div>

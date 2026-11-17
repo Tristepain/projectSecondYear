@@ -347,8 +347,8 @@ final class AdminController
         $id = $this->readId([$params['id'] ?? null]);
         $status = Validation::validate_string($params['status'] ?? null, 30, '/^[a-z][a-z_-]*$/');
 
-        if ($status === null) {
-            ErrorMaker::render(400, "Invalid report status");
+        if ($status === null || !in_array($status, ['open', 'in_progress', 'resolved'])) {
+            ErrorMaker::render(406, "Invalid report status");
         }
 
         $adminModel->updateReportStatus($id, $status);
