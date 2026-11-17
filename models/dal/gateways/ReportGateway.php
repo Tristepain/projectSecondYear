@@ -84,7 +84,8 @@ final class ReportGateway extends Gateway
      */
     public function updateStatus(int $id, string $status) {
         $query = "UPDATE Report
-            SET state = :status
+            SET state = :status,
+                update_date = CURRENT_TIMESTAMP
             WHERE report_id = :id";
 
         $this->co->executeQuery($query, [

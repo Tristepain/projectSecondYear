@@ -244,14 +244,32 @@ final class AdminController
 
     private function viewReport()
     {
-        global $twig;
+        global $twig, $params;
 
         $adminModel = new Admin();
+        $period = $this->readResolvedPeriod($params);
 
         echo $twig->render('reports.html', [
-            "reports" => $adminModel->findAllReports(),
+            "reports" => $adminModel->findAllReports($period),
+            "resolvedPeriod" => $period,
             "notifications" => $this->getNotifications()
         ]);
+    }
+
+    private function readResolvedPeriod(array $params): string
+    {
+        // Optional route segment: /admin/view-report[/:period]
+        if (!array_key_exists('period', $params)) {
+            return Admin::DEFAULT_RESOLVED_PERIOD;
+        }
+
+        $period = Validation::validate_string($params['period'], 10);
+
+        if ($period === null || !array_key_exists($period, Admin::RESOLVED_PERIODS)) {
+            ErrorMaker::render(406, "Invalid report filter");
+        }
+
+        return $period;
     }
 
     private function viewRoomEditor()

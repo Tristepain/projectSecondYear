@@ -98,12 +98,42 @@ final class Admin
     }
 
     // Reports
+    public const RESOLVED_PERIODS = [
+        '1m' => '1 month',
+        '3m' => '3 months',
+        '6m' => '6 months',
+        'all' => null,
+    ];
 
-    public function findAllReports(): array
+    public const DEFAULT_RESOLVED_PERIOD = '3m';
+
+    public function findAllReports(string $period = self::DEFAULT_RESOLVED_PERIOD): array
     {
         $gateway = new ReportGateway();
+        $reports = $gateway->findAll();
 
-        return $gateway->findAll();
+        $interval = array_key_exists($period, self::RESOLVED_PERIODS)
+            ? self::RESOLVED_PERIODS[$period]
+            : self::RESOLVED_PERIODS[self::DEFAULT_RESOLVED_PERIOD];
+
+        if ($interval === null) {
+            return $reports;
+        }
+
+        $limit = new \DateTimeImmutable('-' . $interval);
+
+        return array_values(array_filter(
+            $reports,
+
+            function (array $report) use ($limit): bool {
+                if ($report['state'] !== 'resolved') {
+                    return true; // signalement ouvert et en cours ne sont pas filtrés
+                }
+
+                $resolvedDate = new \DateTimeImmutable($report['update_date'] ?? $report['report_date']);
+                return $resolvedDate >= $limit;
+            }
+        ));
     }
 
     public function updateReportStatus(int $id, string $status): void

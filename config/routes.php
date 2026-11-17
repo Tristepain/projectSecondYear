@@ -37,9 +37,9 @@ $router->map('GET|POST','/admin/view-room-editor', [
 ]);
 
 // View report page
-$router->map('GET|POST','/admin/view-report', [
+$router->map('GET|POST','/admin/view-report/[:period]', [
     'action' => 'view-report',
-    'paramsName' => []
+    'paramsName' => ['period']
 ]);
 
 // View inventory page
