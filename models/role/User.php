@@ -8,10 +8,7 @@ use models\dal\gateways\NotificationGateway;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\ReservationGateway;
 use models\dal\gateways\PoolTableGateway;
-
 use DateTimeImmutable;
-use Exception;
-use PDOException;
 
 final class User
 {
@@ -115,6 +112,7 @@ final class User
         }
         return($g->update($paramsUser));
     }
+
     public function getTournaments(): array
     {
         $g = new TournamentGateway();
@@ -122,7 +120,7 @@ final class User
         return $g->findAll();
     }
 
-        public function createTournament(string $name, string $format, DateTimeImmutable $startDate, int $duration): int
+    public function createTournament(string $name, string $format, DateTimeImmutable $startDate, int $duration): int
     {
         $g = new TournamentGateway();
  
@@ -211,7 +209,6 @@ final class User
 
         return $reservationGateway->delete($id);
     }
-
 }
 
 ?>

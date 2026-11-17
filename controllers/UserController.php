@@ -77,6 +77,18 @@ final class UserController
         exit;
     }
 
+    /**
+     * Get the unread notifications of the logged in account, displayed in the notifications panel.
+     *
+     * @return array The unread notifications of the account.
+     */
+    private static function getNotifications(): array
+    {
+        $user = new User();
+
+        return $user->getNotifications($_SESSION['accountId']);
+    }
+
     public function __construct()
     {
         global $action;
@@ -178,7 +190,7 @@ final class UserController
             'preselectDate' => $_GET['date'] ?? (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'preselectTable' => isset($_GET['table']) ? (int) $_GET['table'] : null,
             'error' => $errors ?? null,
-            'notifications' => $this->getNotifications(),
+            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -189,7 +201,7 @@ final class UserController
 
         echo $twig->render('room-view.html', [
             'rooms' => [],
-            'notifications' => $this->getNotifications(),
+            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -229,7 +241,7 @@ final class UserController
             "tournaments" => $user->getTournaments(),
             "assemblies" => $user->getGeneralAssemblies(),
             "isAdmin" => Admin::isAdmin(),
-            'notifications' => $this->getNotifications(),
+            'notifications' => self::getNotifications(),
             'currentPage' => '/user/view-event',
         ]);
     }
@@ -239,7 +251,7 @@ final class UserController
         global $twig;
 
         echo $twig->render('profile.html', [
-            'notifications' => $this->getNotifications(),
+            'notifications' => self::getNotifications(),
         ]);
     }
 
