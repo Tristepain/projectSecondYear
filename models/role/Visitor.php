@@ -7,9 +7,6 @@ namespace models\role;
 use models\dal\gateways\AccountGateway;
 use models\dal\objects\Account;
 
-use PDOException;
-use Exception;
-
 final class Visitor
 {
     public static function isVisitor(): bool

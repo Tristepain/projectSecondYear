@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace controllers;
 
-use controllers\AdminController;
-use controllers\ErrorMaker;
-use controllers\UserController;
-use controllers\VisitorController;
 use models\role\Admin;
 use models\role\User;
+use controllers\ErrorMaker;
+use controllers\AdminController;
+use controllers\UserController;
+use controllers\VisitorController;
 
 class FrontController
 {

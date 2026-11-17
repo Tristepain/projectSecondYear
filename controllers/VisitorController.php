@@ -7,9 +7,6 @@ namespace controllers;
 use models\role\Visitor;
 use config\Validation;
 use controllers\ErrorMaker;
-use PDOException;
-use Exception;
-use ValueError;
 
 final class VisitorController
 {

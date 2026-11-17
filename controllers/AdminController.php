@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace controllers;
 
 use models\role\Admin;
-
 use models\role\User;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\ReportGateway;
 use models\dal\gateways\RoomGateway;
 use models\dal\objects\clubElement\Room;
-
 use config\Validation;
 
 final class AdminController
@@ -91,7 +89,7 @@ final class AdminController
      *
      * @return array The unread notifications of the account.
      */
-    private function getNotifications(): array
+    private static function getNotifications(): array
     {
         $user = new User();
 
@@ -227,7 +225,7 @@ final class AdminController
             "nbNew"        => count($newAdherents),
             "nbMember"     => count($adherents),
             "nbAdherents"  => count($newAdherents) + count($adherents),
-            "notifications" => $this->getNotifications()
+            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -254,7 +252,7 @@ final class AdminController
 
         echo $twig->render('profile.html', [
             'user' => $user,
-            'notifications' => $this->getNotifications()
+            'notifications' => self::getNotifications()
         ]);
     }
 
@@ -266,7 +264,7 @@ final class AdminController
 
         echo $twig->render('room.html', [
             "rooms" => $adminModel->findAllRooms(),
-            "notifications" => $this->getNotifications()
+            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -278,7 +276,7 @@ final class AdminController
 
         echo $twig->render('reports.html', [
             "reports" => $adminModel->findAllReports(),
-            "notifications" => $this->getNotifications()
+            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -302,7 +300,7 @@ final class AdminController
 
         echo $twig->render('room-editor.html', [
             "rooms" => $rooms,
-            "notifications" => $this->getNotifications()
+            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -314,7 +312,7 @@ final class AdminController
 
         echo $twig->render('inventory.html', [
             "inventory" => $adminModel->findAllInventory(),
-            "notifications" => $this->getNotifications()
+            "notifications" => self::getNotifications()
         ]);
     }
 
