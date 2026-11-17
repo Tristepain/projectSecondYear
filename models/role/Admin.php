@@ -92,7 +92,6 @@ final class Admin
         try {
             return $gateway->delete($id);
         } catch (\PDOException $e) {
-            // Contrainte de clé étrangère (tables ou réservations encore rattachées)
             return false;
         }
     }

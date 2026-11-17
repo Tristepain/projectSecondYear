@@ -8,10 +8,7 @@ use models\dal\gateways\NotificationGateway;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\ReservationGateway;
 use models\dal\gateways\PoolTableGateway;
-
 use DateTimeImmutable;
-use Exception;
-use PDOException;
 
 final class User
 {
@@ -22,10 +19,15 @@ final class User
 
     public function logout()
     {
-        global $basePath;
-
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
+            if (ini_get("session.use_cookies")) {
+                $params = session_get_cookie_params();
+                setcookie(session_name(), '', time() - 42000,
+                    $params["path"], $params["domain"],
+                    $params["secure"], $params["httponly"]
+                );
+            }
             session_destroy();
         }
     }
@@ -110,6 +112,7 @@ final class User
         }
         return($g->update($paramsUser));
     }
+
     public function getTournaments(): array
     {
         $g = new TournamentGateway();
@@ -117,7 +120,7 @@ final class User
         return $g->findAll();
     }
 
-        public function createTournament(string $name, string $format, DateTimeImmutable $startDate, int $duration): int
+    public function createTournament(string $name, string $format, DateTimeImmutable $startDate, int $duration): int
     {
         $g = new TournamentGateway();
  
@@ -206,7 +209,6 @@ final class User
 
         return $reservationGateway->delete($id);
     }
-
 }
 
 ?>

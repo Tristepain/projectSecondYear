@@ -21,6 +21,7 @@ include:
       namespace_token: ${KUBE_NAMESPACE_TOKEN}
       namespace_name: ${KUBE_NAMESPACE}
       container_cpu: 0.2
+      container_ram: 400M
       container_http_port: 80
       job_name: job_deploy_web_image
 

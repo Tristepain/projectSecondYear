@@ -11,8 +11,11 @@ use config\Validation;
 
 final class UserController
 {
-    private const TOURNAMENT_FORMATS = ['direct_elimination'];
-
+    /**
+     * Return the user actions.
+     *
+     * @return array The user actions.
+     */
     public static function getActions(): array
     {
         return [
@@ -46,9 +49,44 @@ final class UserController
         ];
     }
 
+    /**
+     * Return the default user action.
+     *
+     * @return string The default user action.
+     */
     public static function defaultAction(): string
     {
         return 'view-room';
+    }
+
+    /**
+     * Redirect on the correct page.
+     *
+     * @param string $page The page we want to go.
+     */
+    private static function redirectTo(string $page): never
+    {
+        global $basePath;
+
+        if($page == null || $page == '') {
+            header('Location: ' . $basePath);
+            exit;
+        }
+
+        header('Location: ' . $basePath . '/user/' . $page);
+        exit;
+    }
+
+    /**
+     * Get the unread notifications of the logged in account, displayed in the notifications panel.
+     *
+     * @return array The unread notifications of the account.
+     */
+    private static function getNotifications(): array
+    {
+        $user = new User();
+
+        return $user->getNotifications($_SESSION['accountId']);
     }
 
     public function __construct()
@@ -141,18 +179,18 @@ final class UserController
 
     private function viewReservation()
     {
-        global $twig;
+        global $twig, $errors;
 
         $user = new User();
-        $accountId = isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 0;
+        $accountId = $_SESSION['accountId'];
 
         echo $twig->render('reservations.html', [
             'myReservations' => $user->getReservations($accountId),
             'tables' => $user->getTables(),
             'preselectDate' => $_GET['date'] ?? (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'preselectTable' => isset($_GET['table']) ? (int) $_GET['table'] : null,
-            'error' => $_GET['error'] ?? null,
-            'notifications' => $this->getNotifications(),
+            'error' => $errors ?? null,
+            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -163,7 +201,7 @@ final class UserController
 
         echo $twig->render('room-view.html', [
             'rooms' => [],
-            'notifications' => $this->getNotifications(),
+            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -175,8 +213,7 @@ final class UserController
 
         $reservations = $user->getCalendarReservations();
 
-        // Conversion des réservations pour le JS du calendrier :
-        // chaque réservation devient un événement { date, hour, title, desc, type }.
+        // Chaque réservation devient un événement { date, hour, title, desc, type }.
         $events = [];
         foreach ($reservations as $r) {
             $start = new \DateTimeImmutable((string) $r['start_date']);
@@ -201,9 +238,10 @@ final class UserController
         global $twig;
 
         echo $twig->render('events.html', [
-            'tournaments' => [],
-            'assemblies' => [],
-            'notifications' => $this->getNotifications(),
+            "tournaments" => $user->getTournaments(),
+            "assemblies" => $user->getGeneralAssemblies(),
+            "isAdmin" => Admin::isAdmin(),
+            'notifications' => self::getNotifications(),
             'currentPage' => '/user/view-event',
         ]);
     }
@@ -213,7 +251,7 @@ final class UserController
         global $twig;
 
         echo $twig->render('profile.html', [
-            'notifications' => $this->getNotifications(),
+            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -221,11 +259,11 @@ final class UserController
 
     private function makeMyReservation()
     {
-        global $con;
+        global $con, $errors;
 
         $user = new User();
 
-        $accountId = isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 0;
+        $accountId = $_SESSION['accountId'];
 
         $date = Validation::validate_var($_POST['date'] ?? '');
         $time = Validation::validate_var($_POST['time'] ?? '');
@@ -233,7 +271,7 @@ final class UserController
         $poolTableId = isset($_POST['pool_table_id']) ? (int) $_POST['pool_table_id'] : 0;
 
         if ($date === null || $time === null || $duration <= 0 || $poolTableId <= 0) {
-            $this->redirectWithError('Réservation invalide : date, heure, durée et table sont obligatoires.');
+            $errors[] = "Réservation invalide : date, heure, durée et table sont obligatoires";
         }
 
         $startDate = new \DateTimeImmutable($date . ' ' . $time);
@@ -241,39 +279,25 @@ final class UserController
         try {
             $user->makeReservation($startDate, $duration, $poolTableId, $accountId);
         } catch (\Exception $e) {
-            $this->redirectWithError($e->getMessage());
+            $errors[] = e->getMessage();
         }
 
-        $this->redirectToReservations();
+        $this->viewReservation();
     }
-
 
     private function cancelMyReservation()
     {
         $user = new User();
 
-        $accountId = isset($_SESSION['accountId']) ? (int) $_SESSION['accountId'] : 0;
+        $accountId = $_SESSION['accountId'];
+
         $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
 
         if ($id > 0) {
             $user->cancelReservation($id, $accountId);
         }
 
-        $this->redirectToReservations();
-    }
-
-    private function redirectToReservations(): void
-    {
-        global $basePath;
-        header('Location: ' . $basePath . '/user/view-reservation');
-        exit;
-    }
-
-    private function redirectWithError(string $message): void
-    {
-        global $basePath;
-        header('Location: ' . $basePath . '/user/view-reservation?error=' . urlencode($message));
-        exit;
+        self::redirectTo('view-reservation');
     }
 
     // Report
@@ -284,20 +308,7 @@ final class UserController
 
     // Tournament
 
-    private function viewTournament()
-    {
-        global $twig;
- 
-        $user = new User();
- 
-        echo $twig->render('events.html', [
-            "tournaments" => $user->getTournaments(),
-            "assemblies" => $user->getGeneralAssemblies(),
-            "isAdmin" => Admin::isAdmin()
-        ]);
-    }
-
-   private function createTournament()
+    private function createTournament()
     {
         $name = Validation::validate_string($_POST['name'] ?? null, 150);
         $format = Validation::validate_choice($_POST['format'] ?? 'direct_elimination', self::TOURNAMENT_FORMATS);
@@ -305,41 +316,32 @@ final class UserController
         $duration = Validation::validate_positive_int($_POST['duration'] ?? null);
         $startDate = Validation::validate_date_time($_POST['date'] ?? null, $_POST['start_time'] ?? null);
         $tables = Validation::validate_positive_int_list($_POST['tables'] ?? null);
- 
+
         if ($name === null) {
-            ErrorMaker::renderError(400, "Invalid tournament name");
+            ErrorMaker::render(400, "Invalid tournament name");
         }
- 
+
         if ($format === null) {
-            ErrorMaker::renderError(400, "Invalid tournament format");
+            ErrorMaker::render(400, "Invalid tournament format");
         }
- 
+
         if ($duration === null) {
-            ErrorMaker::renderError(400, "Invalid tournament duration");
+            ErrorMaker::render(400, "Invalid tournament duration");
         }
- 
+
         if ($startDate === null) {
-            ErrorMaker::renderError(400, "Invalid tournament date");
+            ErrorMaker::render(400, "Invalid tournament date");
         }
- 
+
         if ($tables === null) {
-            ErrorMaker::renderError(400, "A tournament needs at least one table");
+            ErrorMaker::render(400, "A tournament needs at least one table");
         }
- 
+
         $user = new User();
         $user->createTournament($name, $format, $startDate, $duration);
- 
-        $this->redirectToTournaments();
-    }
 
-        private function redirectToTournaments()
-    {
-        global $basePath;
- 
-        header('Location: ' . $basePath . '/user/view-tournament');
-        exit;
+        self::redirectTo('view-event');
     }
-
 
     private function cancelMyTournament() // To code
     {
@@ -356,7 +358,7 @@ final class UserController
         $paramsA = Validation::validate_update($_REQUEST["password"],$_REQUEST["email"]);
         $result = $this->user->updateAccount($paramsA);
 
-        echo $twig->render('profile.html');
+        self::redirectTo('view-profile');
     }
 
     private function deleteMyAccount()
@@ -375,13 +377,13 @@ final class UserController
                 throw new PDOException("La requete en base de donnée a échouée",500);
             }
 
-            echo $twig->render('register.html');
+            self::redirectTo();
         }
     }
 
     // Notification
 
-    private function readNotification() // To code
+    private function readNotification()
     {
         global $basePath, $router;
 
@@ -396,32 +398,20 @@ final class UserController
         $isValidPage = preg_match('#^/(admin|user)/[a-z0-9]+(?:-[a-z0-9]+)*$#', $page) === 1
             && $router->match($basePath . $page, 'GET') !== false;
 
-        header('Location: ' . $basePath . ($isValidPage ? $page : '/'));
-        exit;
-    }
-
-    /**
-     * Get the unread notifications of the logged in account, displayed in the notifications panel.
-     *
-     * @return array The unread notifications of the account.
-     */
-    private function getNotifications(): array
-    {
-        $user = new User();
-
-        return $user->getNotifications($_SESSION['accountId']);
+        self::redirectTo($isValidPage ? $page : '');
     }
 
     // Authentication
 
     private function logout()
     {
+        global $basePath;
+
         $user = new User();
 
         $user->logout();
 
-        header('Location: ' . $basePath . '/');
-        exit;
+        self::redirectTo('view-login');
     }
 }
 

@@ -15,7 +15,7 @@ final class Connection extends PDO
 
 	private PDOStatement $stmt;
 
-	public function __construct(string $dsn, string $username, string $password)
+	private function __construct(string $dsn, string $username, string $password)
 	{
 		parent::__construct($dsn, $username, $password, [
 			PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

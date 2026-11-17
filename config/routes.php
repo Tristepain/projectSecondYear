@@ -10,6 +10,7 @@ $router->map('GET|POST','/',[]);
 $router->map('GET|POST','',[]);
 
 
+
 // ADMIN ROUTES
 
 // View members page
@@ -221,7 +222,7 @@ $router->map('POST','/user/read-notification', [
 ]);
 
 // Logout
-$router->map('POST','/user/logout', [
+$router->map('GET|POST','/user/logout', [
     'action' => 'logout',
     'paramsName' => []
 ]);

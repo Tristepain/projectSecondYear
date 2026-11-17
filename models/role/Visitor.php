@@ -7,9 +7,6 @@ namespace models\role;
 use models\dal\gateways\AccountGateway;
 use models\dal\objects\Account;
 
-use PDOException;
-use Exception;
-
 final class Visitor
 {
     public static function isVisitor(): bool
@@ -31,12 +28,13 @@ final class Visitor
 
         $rows = $accountGateway->findByEmail($email);
 
-        
-        /*var_dump(
+        /*
+        var_dump(
             $email,
             $rows,
             password_verify($password, $results['password_hash'] ?? '')
-        );*/
+        );
+        */
 
         if (empty($rows) /*|| !password_verify($password, $results[0]['password_hash'])*/) {
             return false;
