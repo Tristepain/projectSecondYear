@@ -51,6 +51,15 @@ final class Admin
         ];
     }
 
+    public function getMemberById(int $id) {
+        $gateway = new AccountGateway();
+
+        $data = $gateway->findById($id);
+        $user = !empty($data) ? $data[0] : null;
+
+        return $user;
+    }
+
     public function validateMembership(int $id): bool
     {
         $gateway = new AccountGateway();
