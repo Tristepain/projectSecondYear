@@ -283,10 +283,10 @@
         <div class="space-y-3">
           {% for report in openReports %}
             <article class="card p-4">
-              <p class="text-sm font-medium">Table 4</p>
+              <p class="text-sm font-medium">{{ report.room_name }} - Table {{ report.pool_table_number }}</p>
               <p class="mt-1 text-xs text-ink/50">{{ report.description }}</p>
               <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
-                <span>Nathan Blanc</span>
+                <span>{{ report.account_first_name }}  {{ report.account_last_name|upper }}</span>
                 <span>{{ report.update_date|date('d/m/Y à H:i', 'Europe/Paris') }}</span>
               </div>
               <a href="{{ basePath }}/admin/update-report-status/{{ report.report_id }}/in_progress" class="mt-3 flex w-full justify-center rounded-md border border-felt/30 py-1.5 text-xs font-medium text-felt hover:bg-felt/5">Prendre en charge</a>
@@ -307,10 +307,10 @@
         <div class="space-y-3">
           {% for report in doingReports %}
             <article class="card p-4">
-              <p class="text-sm font-medium">Table 4</p>
+              <p class="text-sm font-medium">{{ report.room_name }} - Table {{ report.pool_table_number }}</p>
               <p class="mt-1 text-xs text-ink/50">{{ report.description }}</p>
               <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
-                <span>Nathan Blanc</span>
+                <span>{{ report.account_first_name }}  {{ report.account_last_name|upper }}</span>
                 <span>{{ report.update_date|date('d/m/Y à H:i', 'Europe/Paris') }}</span>
               </div>
               <a href="{{ basePath }}/admin/update-report-status/{{ report.report_id }}/resolved" class="mt-3 flex w-full justify-center rounded-md bg-felt py-1.5 text-xs font-medium text-white hover:bg-felt-dark">Marquer résolu</a>
@@ -340,10 +340,10 @@
         <div class="space-y-3">
           {% for report in doneReports %}
             <article class="card p-4 opacity-70">
-              <p class="text-sm font-medium">Table 6</p>
+              <p class="text-sm font-medium">{{ report.room_name }} - Table {{ report.pool_table_number }}</p>
               <p class="mt-1 text-xs text-ink/50">{{ report.description }}</p>
               <div class="mt-3 flex items-center justify-between text-xs text-ink/40">
-                <span>Camille Faure</span>
+                <span>{{ report.account_first_name }}  {{ report.account_last_name|upper }}</span>
                 <span>{{ report.update_date|date('d/m/Y à H:i', 'Europe/Paris') }}</span>
               </div>
             </article>
