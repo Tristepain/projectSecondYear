@@ -146,9 +146,9 @@ final class VisitorController
         if ($visitor->login($_REQUEST["email"], $_REQUEST["password"])) {
 
             if ($_SESSION['role'] === 'admin') {
-                header('Location: ' . $basePath . '/admin/view-members');
+                redirectTo(/*'/admin/view-members'*/);
             } else {
-                header('Location: ' . $basePath . '/user/view-room');
+                redirectTo(/*'/user/view-room'*/);
             }
             exit;
         }
