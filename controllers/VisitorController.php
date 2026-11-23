@@ -43,6 +43,9 @@ final class VisitorController
     /**
      * Redirect on the correct page.
      *
+     * Accepts either an absolute path (starting with '/') like '/admin/view-members'
+     * or a relative visitor path like 'view-login' (will be prefixed with '/visitor/').
+     *
      * @param string $page The page we want to go.
      */
     private static function redirectTo(string $page): never
@@ -54,6 +57,13 @@ final class VisitorController
             exit;
         }
 
+        // Chemin absolu (ex: '/admin/view-members') → on le prend tel quel
+        if (str_starts_with($page, '/')) {
+            header('Location: ' . $basePath . $page);
+            exit;
+        }
+
+        // Chemin relatif (ex: 'view-login') → préfixe /visitor/
         header('Location: ' . $basePath . '/visitor/' . $page);
         exit;
     }
@@ -135,25 +145,27 @@ final class VisitorController
     // Authentification
     private function login()
     {
-        global $twig, $basePath, $errors;
+        $email    = trim($_REQUEST['email']    ?? '');
+        $password = trim($_REQUEST['password'] ?? '');
 
-        $errors = [];
+        // Vérification basique : champs non vides
+        if ($email === '' || $password === '') {
+            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
+            return;
+        }
 
         $visitor = new Visitor();
 
-        Validation::val_form_email($_REQUEST["email"], $_REQUEST["password"]);
-
-        if ($visitor->login($_REQUEST["email"], $_REQUEST["password"])) {
+        if ($visitor->login($email, $password)) {
 
             if ($_SESSION['role'] === 'admin') {
-                redirectTo(/*'/admin/view-members'*/);
+                self::redirectTo('/admin/view-members');
             } else {
-                redirectTo(/*'/user/view-room'*/);
+                self::redirectTo('/user/view-room');
             }
-            exit;
-        }
-        else {
-            $this->viewLogin(['errors' => $errors]);
+
+        } else {
+            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
         }
     }
 

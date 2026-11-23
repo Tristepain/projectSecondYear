@@ -53,13 +53,17 @@ final class Visitor
         }
 
         // Accounts waiting for validation can't log in yet
-        if (($rows[0]['status'] ?? null) !== 'valid') {
+        // strtolower + trim pour éviter les problèmes de casse ou d'espaces en base
+        if (strtolower(trim($rows[0]['status'] ?? '')) !== 'valid') {
             return false;
         }
 
         $_SESSION['accountId'] = $rows[0]['account_id'] ?? null;
 
-        if ($rows[0]['is_admin']) {
+        // PostgreSQL retourne les booléens sous forme de 't'/'f' via PDO
+        // 'f' est truthy en PHP, donc on doit comparer explicitement
+        $isAdmin = ($rows[0]['is_admin'] === 't' || $rows[0]['is_admin'] === true || $rows[0]['is_admin'] === 1);
+        if ($isAdmin) {
             $_SESSION['role'] = 'admin';
         } else {
             $_SESSION['role'] = 'user';
