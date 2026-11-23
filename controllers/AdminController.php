@@ -6,10 +6,6 @@ namespace controllers;
 
 use models\role\Admin;
 use models\role\User;
-use models\dal\gateways\AccountGateway;
-use models\dal\gateways\InventoryGateway;
-use models\dal\gateways\ReportGateway;
-use models\dal\gateways\RoomGateway;
 use models\dal\objects\clubElement\Room;
 use config\Validation;
 
@@ -212,19 +208,15 @@ final class AdminController
     {
         global $twig;
 
-        $gateway = new AccountGateway();
-
-        $users = $gateway->findAll();
-
-        $newAdherents = array_values(array_filter($users, fn($u) => $u['status'] === 'pending'));
-        $adherents    = array_values(array_filter($users, fn($u) => $u['status'] !== 'pending'));
+        $adminModel = new Admin();
+        $members = $adminModel->getMembers();
 
         echo $twig->render('members.html', [
-            "newAdherents" => $newAdherents,
-            "adherents"    => $adherents,
-            "nbNew"        => count($newAdherents),
-            "nbMember"     => count($adherents),
-            "nbAdherents"  => count($newAdherents) + count($adherents),
+            "newAdherents" => $members['newAdherents'],
+            "adherents"    => $members['adherents'],
+            "nbNew"        => $members['nbNew'],
+            "nbMember"     => $members['nbMember'],
+            "nbAdherents"  => $members['nbAdherents'],
             "notifications" => self::getNotifications()
         ]);
     }
@@ -233,7 +225,7 @@ final class AdminController
     {
         global $twig, $params;
 
-        $gateway = new AccountGateway();
+        $adminModel = new Admin();
 
         $id = isset($params['adherentId']) && $params['adherentId'] !== null
             ? filter_var($params['adherentId'], FILTER_VALIDATE_INT)
@@ -243,8 +235,7 @@ final class AdminController
             ErrorMaker::render(400, "Identifiant d'adhérent invalide");
         }
 
-        $userData = $gateway->findById($id);
-        $user = !empty($userData) ? $userData[0] : null;
+        $user = $adminModel->getMemberById($id);
 
         if ($user === null) {
             ErrorMaker::render(404, "Adhérent non trouvé");
@@ -302,19 +293,8 @@ final class AdminController
     {
         global $twig;
 
-        $gateway = new RoomGateway();
-
-        $rooms = array_map(
-            fn(array $row) => new Room([
-                'id'         => (int) $row['room_id'],
-                'name'       => $row['name'],
-                'street'     => $row['street'],
-                'city'       => $row['city'],
-                'postalCode' => $row['postal_code'],
-                'clubId'     => (int) $row['club_id'],
-            ]),
-            $gateway->findAll()
-        );
+        $adminModel = new Admin();
+        $rooms = $adminModel->findAllRooms();
 
         echo $twig->render('room-editor.html', [
             "rooms" => $rooms,

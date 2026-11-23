@@ -32,7 +32,15 @@ final class ReportGateway extends Gateway
      */
     public function findAll(): array
     {
-        $query = "SELECT * FROM report
+        $query = "SELECT report.*,
+                account.first_name AS account_first_name,
+                account.last_name AS account_last_name,
+                pool_table.number AS pool_table_number,
+                room.name AS room_name
+            FROM report
+            JOIN account    ON account.account_id = report.account_id
+            JOIN pool_table ON pool_table.pool_table_id = report.pool_table_id
+            JOIN room       ON room.room_id = pool_table.room_id
             ORDER BY report_id DESC";
 
         $this->co->executeQuery($query);
