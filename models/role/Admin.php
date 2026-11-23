@@ -58,11 +58,16 @@ final class Admin
         return $gateway->validate($id);
     }
 
-    public function deleteUserAccount(int $id): void
+    public function deleteUserAccount(int $id): bool
     {
         $gateway = new AccountGateway();
-
-        $gateway->deleteAccount($id);
+        
+        if (!$gateway->isAdmin($id))
+        {
+            $gateway->deleteAccount($id);
+            return true;
+        }
+        return false;
     }
 
     // Rooms

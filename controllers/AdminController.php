@@ -632,20 +632,21 @@ final class AdminController
     {
     }
 
-    private function deleteUserAccount() // To code
+    private function deleteUserAccount() 
     {
         global $params;
 
         $admin = new Admin();
 
-        $admin->deleteAccount(0);
-
         $id = $this->readId([
             $params['id'] ?? null,
             $this->readInput(INPUT_POST, 'id'),
         ]);
-
-        $adminModel->deleteUserAccount($id);
+        
+        if (!$admin->deleteUserAccount($id))
+        {
+            ErrorMaker::render(403, "Forbidden, you can't delete an Admin account");
+        }
 
         self::redirectTo('view-members');
     }
