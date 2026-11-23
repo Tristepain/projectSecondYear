@@ -270,8 +270,8 @@ final class AccountGateway extends Gateway
      */
     public function deleteAccount(int $id): bool
     {
-        $query = "DELETE FROM Account
-                WHERE id = :id";
+        $query = "DELETE FROM account
+        WHERE account_id = :id";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
@@ -304,21 +304,23 @@ final class AccountGateway extends Gateway
      */
     public function toAccount(array $row): Account
     {
-        return new Account(
-            (int) $row['id'],
-            $row['firstName'],
-            $row['lastName'],
-            $row['birthDate'],
-            $row['birthCity'],
-            $row['nationality'],
-            $row['country'],
-            $row['city'],
-            $row['address'],
-            (string) $row['postalCode'],
-            $row['phoneNumber'],
-            $row['mail'],
-            $row['login']
-        );
+        return new Account([
+            'account_id'    => (int) ($row['account_id'] ?? 0),
+            'first_name'    => $row['first_name'] ?? '',
+            'last_name'     => $row['last_name'] ?? '',
+            'birth_date'    => !empty($row['birth_date'])
+                ? (new DateTimeImmutable((string) $row['birth_date']))->setTime(0, 0)
+                : null,
+            'street'        => $row['street'] ?? null,
+            'city'          => $row['city'] ?? null,
+            'postal_code'   => $row['postal_code'] ?? null,
+            'phone_number'  => $row['phone_number'] ?? null,
+            'email'         => $row['email'] ?? '',
+            'password_hash' => $row['password_hash'] ?? '',
+            'is_email'      => (bool) ($row['is_email'] ?? false),
+            'is_admin'      => (bool) ($row['is_admin'] ?? false),
+            'is_tournament' => (bool) ($row['is_tournament'] ?? false),
+        ]);
     }
 
     public function createAccount(string $passwordHash, string $email): bool
