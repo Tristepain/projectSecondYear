@@ -137,8 +137,8 @@ Après l'ajout ou le déplacement d'une classe, régénérer l'autoloader avec `
 Le style est écrit avec **Tailwind CSS**. La source est `assets/css/app.css` (thème, couleurs, polices et classes communes) ; Tailwind y ajoute les classes utilisées dans `views/` et génère `public/css/app.css`, chargé par toutes les vues.
 
 ```bash
-npm run build:css   # génère public/css/app.css
-npm run watch:css   # régénère le fichier à chaque modification d'une vue ou de app.css
+npm run build:css
+npm run watch:css
 ```
 
 Pendant le développement, on peut laisser `npm run watch:css` tourner pour que les nouvelles classes ajoutées dans les vues soient prises en compte.
@@ -185,16 +185,12 @@ Seul le dossier `public/` doit être servi :
 php -S localhost:8000 -t public
 ```
 
-L'application est alors accessible sur [http://localhost:8000](http://localhost:8000).
-
 ### Lancement avec Docker
 
 ```bash
 docker build -t compagnon-billard .
 docker run --rm -p 8080:80 --env-file .env compagnon-billard
 ```
-
-L'application est alors accessible sur [http://localhost:8080](http://localhost:8080).
 
 ---
 
