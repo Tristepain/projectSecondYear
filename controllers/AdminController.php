@@ -272,16 +272,19 @@ final class AdminController
 
     // Reservation
 
-    private function deleteReservation() // To code
+    private function deleteReservation() 
     {
+        // To code
     }
 
-    private function createRoom() // To code
+    private function createRoom() 
     {
+        // To code
     }
 
-    private function updateRoom() // To code
+    private function updateRoom()
     {
+         // To code
     }
 
     private function deleteRoom()
