@@ -277,7 +277,7 @@
             {% if isAdmin %}
             <form action="{{ basePath }}/admin/delete-tournament" method="POST">
               <input type="hidden" name="id" value="{{ tournament.tournament_id }}">
-              <button type="submit" class="btn-delete">Supprimer</button>
+              <button type="submit" class="btn-delete">Annuler</button>
             </form>
             {% elseif tournament.account_id == accountId %}
             <form action="{{ basePath }}/user/cancel-my-tournament" method="POST">

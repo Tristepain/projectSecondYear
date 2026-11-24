@@ -6,7 +6,6 @@ namespace controllers;
 
 use models\role\Visitor;
 use config\Validation;
-use controllers\ErrorMaker;
 
 final class VisitorController
 {
@@ -155,8 +154,7 @@ final class VisitorController
         }
     }
 
-    private function passwordForgotten()
+    private function passwordForgotten() // To code
     {
-        // To code
     }
 }

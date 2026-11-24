@@ -4,21 +4,18 @@ declare(strict_types=1);
 
 namespace models\role;
 
-use models\dal\gateways\AccountGateway;
-use models\dal\gateways\AdhesionGateway;
-use models\dal\gateways\GeneralAssemblyGateway;
-use models\dal\gateways\InventoryGateway;
-use models\dal\gateways\PurchaseGateway;
-use models\dal\gateways\ReportGateway;
-use models\dal\gateways\ReservationGateway;
-use models\dal\gateways\RoomGateway;
-use models\dal\objects\Room;
+use models\gateways\AccountGateway;
+use models\gateways\AdhesionGateway;
+use models\gateways\GeneralAssemblyGateway;
+use models\gateways\InventoryGateway;
+use models\gateways\PurchaseGateway;
+use models\gateways\ReportGateway;
+use models\gateways\ReservationGateway;
+use models\gateways\RoomGateway;
+use models\objects\Room;
 
 final class Admin
 {
-    /**
-     * ID of the club managed by the application. The application manages only one club for now.
-     */
     private const CLUB_ID = 1;
 
     public static function isAdmin(): bool
@@ -27,9 +24,9 @@ final class Admin
             return false;
         }
 
-        $g = new AccountGateway();
+        $g = new AdhesionGateway();
 
-        return $g->isAdmin((int) $_SESSION['accountId']);
+        return $g->isAdmin((int) $_SESSION['accountId'], self::CLUB_ID);
     }
 
     // Members
@@ -62,13 +59,26 @@ final class Admin
      *
      * @param int $id The ID of the account.
      *
-     * @return ?array The account row, or `null` if no account has this ID.
+     * @return ?array The account row with its club `is_admin` and `is_tournament` rights,
+     *                or `null` if no account has this ID.
      */
     public function getMemberById(int $id): ?array
     {
-        $gateway = new AccountGateway();
+        $accountGateway = new AccountGateway();
 
-        return $gateway->findById($id)[0] ?? null;
+        $account = $accountGateway->findById($id)[0] ?? null;
+
+        if ($account === null) {
+            return null;
+        }
+
+        $adhesionGateway = new AdhesionGateway();
+        $adhesion = $adhesionGateway->findByAccount($id, self::CLUB_ID);
+
+        return $account + [
+            'is_admin' => (bool) ($adhesion['is_admin'] ?? false),
+            'is_tournament' => (bool) ($adhesion['is_tournament'] ?? false),
+        ];
     }
 
     /**
@@ -103,14 +113,15 @@ final class Admin
 
     public function deleteUserAccount(int $id): bool
     {
-        $gateway = new AccountGateway();
-        
-        if (!$gateway->isAdmin($id))
-        {
-            $gateway->deleteAccount($id);
-            return true;
+        $adhesionGateway = new AdhesionGateway();
+
+        if ($adhesionGateway->isAdmin($id, self::CLUB_ID)) {
+            return false;
         }
-        return false;
+
+        $accountGateway = new AccountGateway();
+
+        return $accountGateway->deleteAccount($id);
     }
 
     // Rooms
