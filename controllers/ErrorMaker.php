@@ -19,7 +19,7 @@ final class ErrorMaker
         http_response_code($statusCode);
 
         $errors = [$message];
-        require(__DIR__ . '/../views/error.php');
+        require __DIR__ . '/../views/error.php';
         exit;
     }
 
