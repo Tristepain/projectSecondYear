@@ -4,27 +4,8 @@ declare(strict_types=1);
 
 namespace models\dal\gateways;
 
-use PDO;
-
 final class ScheduleGateway extends Gateway
 {
-    /**
-     * Find a schedule with its ID.
-     * 
-     * @param int $id It is the ID of the schedule that we are looking for.
-     * 
-     * @return array We return the found row, otherwise an empty array.
-     */
-    public function findById(int $id): array
-    {
-        $query = "SELECT * FROM schedule
-            WHERE schedule_id = :id";
-
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
     /**
      * Find all schedules.
      * 
@@ -39,21 +20,4 @@ final class ScheduleGateway extends Gateway
 
         return $this->co->getResults();
     }
-
-    /**
-     * Delete a schedule with its ID.
-     * 
-     * @param int $id It is the ID of the schedule that we want to delete.
-     * 
-     * @return bool If the schedule is deleted, we return `true`, else we return `false`.
-     */
-    public function delete(int $id): bool
-    {
-        $query = "DELETE FROM schedule
-            WHERE schedule_id = :id";
-
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-    }
 }
-
-?>

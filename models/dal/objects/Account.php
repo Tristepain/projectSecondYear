@@ -179,5 +179,3 @@ class Account extends Data
         ];
     }
 }
-
-?>

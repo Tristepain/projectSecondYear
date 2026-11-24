@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace models\dal\factory;
 
-use models\dal\objects\clubElement\ClubElement;
-use models\dal\objects\clubElement\Account;
-use models\dal\objects\clubElement\Inventory;
-use models\dal\objects\clubElement\Purchase;
-use models\dal\objects\clubElement\Room;
+use models\dal\objects\Data;
+use models\dal\objects\Account;
+use models\dal\objects\Inventory;
+use models\dal\objects\Purchase;
+use models\dal\objects\Room;
 use models\dal\factory\IFactory;
 
 use ValueError;
 
 class ClubElementFactory implements IFactory
 {
-     public static function create(String $type, array $params): ClubElement
+     public static function create(String $type, array $params): Data
      {
         $element = NULL;
 
@@ -43,5 +43,3 @@ class ClubElementFactory implements IFactory
         return $element;
      }
 }
-
-?>

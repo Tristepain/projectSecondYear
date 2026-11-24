@@ -25,9 +25,6 @@ out/
 # VS Code
 .vscode/
 
-# --- Serveur ---
-.htaccess
-
 # Generated files
 .phpunit.result.cache
 .phpunit.cache
@@ -39,3 +36,9 @@ out/
 # Build data
 /build/
 *.phar
+
+# Node dependencies
+/node_modules/
+
+# Generated stylesheet
+/public/css/app.css

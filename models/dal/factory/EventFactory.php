@@ -6,7 +6,6 @@ namespace models\dal\factory;
 
 use models\dal\objects\event\Reservation;
 use models\dal\objects\event\GeneralAssembly;
-use models\dal\objects\event\Tournament;
 use models\dal\factory\IFactory;
 use models\dal\objects\event\Event;
 
@@ -27,10 +26,6 @@ class EventFactory implements IFactory
                 $event = new Reservation($params);
                 break;
 
-            case ("Tournament"):
-                $event = new Tournament($params);
-                break;    
-
             default:
                 throw new ValueError("EventFactory: wrong type");
         }
@@ -38,5 +33,3 @@ class EventFactory implements IFactory
         return $event;
      }
 }
-
-?>

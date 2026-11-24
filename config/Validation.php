@@ -3,18 +3,11 @@
 namespace config;
 
 use Exception;
-use ValueError;
 
 class Validation
 {
-
-    static function val_action($action)
-    {
-        if (!isset($action))
-        {
-            throw new Exception('No action');
-        }
-    }
+    // Largest value of a PostgreSQL `INTEGER`
+    public const INT_MAX = 2147483647;
 
     static function val_form_register(string &$email, string &$password)
     {
@@ -34,23 +27,20 @@ class Validation
 
     }
 
-
-    static function val_form_email(string &$email, string &$password)
+    /**
+     * Check that the login form fields can be sent to the database.
+     *
+     * @param mixed $email The submitted email address.
+     * @param mixed $password The submitted password.
+     *
+     * @return bool `true` if the email is well formed and the password is a non-empty string, otherwise `false`.
+     */
+    public static function validate_login_form(mixed $email, mixed $password): bool
     {
-        global $errors;
-
-        self::validate_email($email);
-
-        if ($errors !== [])
-        {
-            $email = "";
-        }
-
-        self::validate_password($password);
-        if ($errors !== [])
-        {
-            $password = "";
-        }
+        return is_string($email)
+            && filter_var(trim($email), FILTER_VALIDATE_EMAIL) !== false
+            && is_string($password)
+            && $password !== '';
     }
 
     static function hash_password(string &$password) : string
@@ -70,7 +60,7 @@ class Validation
         {
             $options = [
                 'options' => [
-                    // Au moins 8 caractères, au moins une lettre et un chiffre
+                    // At least 8 characters, a letter and a number
                     'regexp' => '/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d!@#$%^&*()_+={}\[\]|:;"<>,.?\/~`-]{8,}$/'
                 ]
             ];
@@ -168,12 +158,6 @@ class Validation
         return $paramsA;
     }
 
-    /**
-     * Biggest value of a PostgreSQL `INTEGER` column.
-     * A bigger number sent to the database makes the query fail.
-     */
-    public const INT_MAX = 2147483647;
-
     public static function validate_int(mixed $value, ?int $min = null, ?int $max = null): ?int {
         if (!is_string($value) && !is_int($value)) {
             return null;
@@ -259,6 +243,41 @@ class Validation
 
         return $dateTime->format('Y-m-d H:i:s');
     }
-}
 
-?>
+    /**
+     * Validate the fields of the tournament creation form.
+     *
+     * @param array $input The submitted form: `date` (dd/mm/yyyy), `start_time` (HH:MM),
+     *                     `duration` (minutes) and `tables` (list of pool table IDs).
+     *
+     * @return ?array The `startDate` (DateTimeImmutable), `duration` (int) and `poolTableIds` (unique int list),
+     *                or `null` if a field is missing or malformed.
+     */
+    public static function validate_tournament_form(array $input): ?array {
+        $startDate = self::validate_datetime($input['date'] ?? null, $input['start_time'] ?? null);
+        $duration = self::validate_int($input['duration'] ?? null, 1);
+        $tables = $input['tables'] ?? null;
+
+        if ($startDate === null || $duration === null || !is_array($tables) || $tables === []) {
+            return null;
+        }
+
+        $poolTableIds = [];
+
+        foreach ($tables as $table) {
+            $poolTableId = self::validate_int($table, 1);
+
+            if ($poolTableId === null) {
+                return null;
+            }
+
+            $poolTableIds[] = $poolTableId;
+        }
+
+        return [
+            'startDate' => new \DateTimeImmutable($startDate),
+            'duration' => $duration,
+            'poolTableIds' => array_values(array_unique($poolTableIds)),
+        ];
+    }
+}

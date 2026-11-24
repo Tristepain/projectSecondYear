@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace models\dal\objects\accountElement;
+namespace models\dal\objects;
 
 use models\dal\objects\Data;
-use models\dal\objects\accountElement\AccountElement;
 
 use DateTimeImmutable;
 
-class Adhesion extends AccountElement
+class Adhesion extends Data
 {
     private int $clubId;
     private int $accountId;
@@ -88,5 +87,3 @@ class Adhesion extends AccountElement
         $this->state = $state;
     }
 }
-
-?>

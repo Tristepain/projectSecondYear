@@ -1,0 +1,13 @@
+{
+  "name": "compagnon-billard",
+  "private": true,
+  "description": "Front-end build of Compagnon Billard (Tailwind CSS)",
+  "scripts": {
+    "build:css": "tailwindcss -i assets/css/app.css -o public/css/app.css --minify",
+    "watch:css": "tailwindcss -i assets/css/app.css -o public/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

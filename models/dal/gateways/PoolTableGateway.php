@@ -9,23 +9,6 @@ use PDO;
 final class PoolTableGateway extends Gateway
 {
     /**
-     * Find a pool table with its ID.
-     * 
-     * @param int $id It is the ID of the pool table that we are looking for.
-     * 
-     * @return array We return the found row, otherwise an empty array.
-     */
-    public function findById(int $id): array
-    {
-        $query = "SELECT * FROM pool_table
-            WHERE pool_table_id = :id";
-
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
-    /**
      * Find all pool tables.
      * 
      * @return array We return all found pool tables.
@@ -106,5 +89,3 @@ final class PoolTableGateway extends Gateway
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 }
-
-?>

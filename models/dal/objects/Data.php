@@ -18,5 +18,3 @@ abstract class Data
         $this->id = $id;
     }
 }
-
-?>

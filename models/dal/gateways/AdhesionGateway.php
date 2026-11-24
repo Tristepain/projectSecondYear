@@ -9,51 +9,22 @@ use PDO;
 final class AdhesionGateway extends Gateway
 {
     /**
-     * Find an adhesion with its ID.
-     * 
-     * @param int $id It is the ID of the adhesion that we are looking for.
-     * 
-     * @return array We return the found row, otherwise an empty array.
+     * Validate the membership of an account in a club.
+     *
+     * @param int $accountId It is the ID of the account to validate.
+     * @param int $clubId It is the ID of the club.
+     *
+     * @return bool If the query is executed, we return `true`, else we return `false`.
      */
-    public function findById(int $id): array
+    public function validate(int $accountId, int $clubId): bool
     {
-        $query = "SELECT * FROM adhesion
-            WHERE adhesion_id = :id";
+        $query = "INSERT INTO adhesion (club_id, account_id, state)
+            VALUES (:club_id, :account_id, 'validated')
+            ON CONFLICT (club_id, account_id) DO UPDATE SET state = 'validated'";
 
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
-    /**
-     * Find all adhesions.
-     * 
-     * @return array We return all found adhesions.
-     */
-    public function findAll(): array
-    {
-        $query = "SELECT * FROM adhesion
-            ORDER BY adhesion_id DESC";
-
-        $this->co->executeQuery($query);
-
-        return $this->co->getResults();
-    }
-
-    /**
-     * Delete an adhesion with its ID.
-     * 
-     * @param int $id It is the ID of the adhesion that we want to delete.
-     * 
-     * @return bool If the adhesion is deleted, we return `true`, else we return `false`.
-     */
-    public function delete(int $id): bool
-    {
-        $query = "DELETE FROM adhesion
-            WHERE adhesion_id = :id";
-
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
+        return $this->co->executeQuery($query, [
+            ':club_id' => [$clubId, PDO::PARAM_INT],
+            ':account_id' => [$accountId, PDO::PARAM_INT],
+        ]);
     }
 }
-
-?>

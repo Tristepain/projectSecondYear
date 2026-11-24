@@ -9,23 +9,6 @@ use PDO;
 final class RoomGateway extends Gateway
 {
     /**
-     * Find a room with its ID.
-     * 
-     * @param int $id It is the ID of the room that we are looking for.
-     * 
-     * @return array We return the found row, otherwise an empty array.
-     */
-    public function findById(int $id): array
-    {
-        $query = "SELECT * FROM room
-            WHERE room_id = :id";
-
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
-    /**
      * Find all rooms.
      * 
      * @return array We return all found rooms.
@@ -106,5 +89,3 @@ final class RoomGateway extends Gateway
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 }
-
-?>

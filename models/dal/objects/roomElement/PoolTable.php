@@ -63,5 +63,3 @@ class PoolTable extends RoomElement
         $this->yPosition = $yPosition;
     }
 }
-
-?>

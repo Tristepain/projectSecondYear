@@ -20,5 +20,3 @@ abstract class AccountElement extends Data
         $this->accountId = $accountId;
     }
 }
-
-?>

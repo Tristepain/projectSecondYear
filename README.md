@@ -7,19 +7,20 @@ Le projet est composé de plusieurs applications complémentaires :
 - une **application web** destinée principalement aux membres du bureau
 - une **application mobile Android** destinée principalement aux adhérents
 
-Ce dépôt contient l'**application web** du projet **Compagnon Billard**.
+Ce dépôt contient l'application web du projet Compagnon Billard.
 
-La fonctionnalité principale de l'application est la **gestion des salles et la réservation des tables de billard**.
+La fonctionnalité principale de l'application est la gestion des salles et la réservation des tables de billard.
 
 ---
 
 ## 🔗 Liens utiles
 
 | Ressource | Lien |
-|-----------|------|
-| 🌐 **Application web** | [Accéder à l'application](https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-compagnon-billard/compagnon-billard/) |
-| 📜 **Conteneur** | [Consulter le conteneur](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard) |
-| 📚 **Wiki** | [Consulter le wiki](https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web/-/wikis) |
+|---|---|
+| 🌐 Application web | [Accéder à l'application](https://codefirst.iut.uca.fr/kubernetes/iut-inf63-projets-etudiants-compagnon-billard/compagnon-billard/) |
+| 📜 Conteneur | [Voir le conteneur](https://codefirst.iut.uca.fr/developer-portal/namespaces/iut-inf63-projets-etudiants-compagnon-billard) |
+| 🔍 SonarQube | [Analyser le code](https://codefirst.iut.uca.fr/sonarqube/dashboard?id=compagnon-billard&codeScope=overall) |
+| 📚 Wiki | [Consulter le wiki](https://codefirst.iut.uca.fr/gitlab/IUT_INF63/projets-etudiants/compagnon_billard/application-web/-/wikis) |
 
 ---
 
@@ -115,6 +116,7 @@ L'organisation du projet a pour objectif de séparer les différents éléments 
 
 - **PHP 8.1** ou plus
 - **Composer 2**
+- **Node.js 20** ou plus
 - **PostgreSQL**
 
 ### Installation
@@ -125,24 +127,33 @@ Cloner le dépôt puis installer les dépendances du projet :
 git clone git@codefirst.iut.uca.fr:IUT_INF63/projets-etudiants/compagnon_billard/application-web.git
 cd application-web
 composer install
+npm ci
 ```
 
 Après l'ajout ou le déplacement d'une classe, régénérer l'autoloader avec `composer dump-autoload`.
+
+### Feuille de style
+
+Le style est écrit avec **Tailwind CSS**. La source est `assets/css/app.css` (thème, couleurs, polices et classes communes) ; Tailwind y ajoute les classes utilisées dans `views/` et génère `public/css/app.css`, chargé par toutes les vues.
+
+```bash
+npm run build:css   # génère public/css/app.css
+npm run watch:css   # régénère le fichier à chaque modification d'une vue ou de app.css
+```
+
+Pendant le développement, on peut laisser `npm run watch:css` tourner pour que les nouvelles classes ajoutées dans les vues soient prises en compte.
 
 ### Configuration
 
 Créer un fichier `.env` à la racine du projet :
 
 ```ini
-BASE_PATH=/compagnon-billard
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=compagnon_billard
 DB_USER=<UTILISATEUR>
 DB_PASSWORD=<MOT_DE_PASSE>
 ```
-
-La variable optionnelle `BASE_PATH` définit le préfixe d'URL lorsque l'application n'est pas servie à la racine du domaine.
 
 ### Base de données
 
@@ -162,8 +173,8 @@ php -r "echo password_hash('<MOT_DE_PASSE>', PASSWORD_DEFAULT), PHP_EOL;"
 Puis l'insérer en base :
 
 ```sql
-INSERT INTO account (first_name, last_name, email, password_hash, is_admin, status)
-VALUES ('<PRENOM>', '<NOM>', '<EMAIL>', '<HASH>', TRUE, 'validate');
+INSERT INTO account (first_name, last_name, email, password_hash, is_admin)
+VALUES ('<PRENOM>', '<NOM>', '<EMAIL>', '<HASH>', TRUE);
 ```
 
 ### Lancement

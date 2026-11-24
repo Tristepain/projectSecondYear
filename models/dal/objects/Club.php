@@ -26,5 +26,3 @@ class Club extends Data
         $this->name = $name;
     }
 }
-
-?>

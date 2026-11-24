@@ -26,68 +26,12 @@ final class ReservationGateway extends Gateway
     }
 
     /**
-     * Find all reservations.
-     * 
-     * @return array We return all found reservations.
-     */
-    public function findAll(): array
-    {
-        $query = "SELECT * FROM reservation
-            ORDER BY reservation_id DESC";
-
-        $this->co->executeQuery($query);
-
-        return $this->co->getResults();
-    }
-
-    /**
      * Delete a reservation with its ID.
      * 
      * @param int $id It is the ID of the reservation that we want to delete.
      * 
      * @return bool If the reservation is deleted, we return `true`, else we return `false`.
      */
-    /**
-     * Find every reservation made by a given account.
-     *
-     * @param int $accountId It is the ID of the account that we are looking for.
-     *
-     * @return array We return the reservations of the account.
-     */
-    public function findByUser(int $accountId): array
-    {
-        $query = "SELECT * FROM reservation
-            WHERE account_id = :account_id
-            ORDER BY start_date DESC";
-
-        $this->co->executeQuery($query, [':account_id' => [$accountId, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
-    /**
-     * Find the reservations of a given pool table on a given day.
-     *
-     * @param int $poolTableId It is the ID of the pool table.
-     * @param string $date It is the day we look at, in `Y-m-d` format.
-     *
-     * @return array We return the reservations of the day.
-     */
-    public function findByTableAndDate(int $poolTableId, string $date): array
-    {
-        $query = "SELECT * FROM reservation
-            WHERE pool_table_id = :pool_table_id
-                AND DATE(start_date) = :date
-            ORDER BY start_date ASC";
-
-        $this->co->executeQuery($query, [
-            ':pool_table_id' => [$poolTableId, PDO::PARAM_INT],
-            ':date' => [$date, PDO::PARAM_STR]
-        ]);
-
-        return $this->co->getResults();
-    }
-
     /**
      * Find the reservations of a given pool table that overlap a given period.
      *
@@ -238,6 +182,158 @@ final class ReservationGateway extends Gateway
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
-}
 
-?>
+    // Tournament
+    // A tournament is the group of reservations flagged `is_tournament` that share the same organizer,
+    // start date and duration, one reservation per table. It is identified by its first reservation ID.
+
+    /**
+     * Columns describing a tournament, computed from the reservations of its group.
+     */
+    private const TOURNAMENT_COLUMNS = "MIN(r.reservation_id) AS tournament_id,
+            r.account_id,
+            a.first_name,
+            a.last_name,
+            r.start_date,
+            r.duration,
+            STRING_AGG(pt.number::text, ', ' ORDER BY pt.number) AS table_numbers";
+
+    private const TOURNAMENT_SOURCE = "FROM reservation r
+            JOIN account a ON a.account_id = r.account_id
+            JOIN pool_table pt ON pt.pool_table_id = r.pool_table_id";
+
+    private const TOURNAMENT_GROUP = "GROUP BY r.account_id, a.first_name, a.last_name, r.start_date, r.duration";
+
+    /**
+     * Find the tournaments that have not started yet.
+     *
+     * @return array We return the upcoming tournaments, the soonest first.
+     */
+    public function findUpcomingTournaments(): array
+    {
+        $query = "SELECT " . self::TOURNAMENT_COLUMNS . "
+            " . self::TOURNAMENT_SOURCE . "
+            WHERE r.is_tournament AND r.start_date > NOW()
+            " . self::TOURNAMENT_GROUP . "
+            ORDER BY r.start_date ASC";
+
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
+    }
+
+    /**
+     * Find a tournament with its ID.
+     *
+     * @param int $tournamentId It is the ID of the tournament, or of any of its reservations.
+     *
+     * @return ?array We return the tournament, or `null` if no tournament has this ID.
+     */
+    public function findTournamentById(int $tournamentId): ?array
+    {
+        $query = "SELECT " . self::TOURNAMENT_COLUMNS . "
+            " . self::TOURNAMENT_SOURCE . "
+            JOIN reservation target ON target.reservation_id = :id
+                AND target.is_tournament
+                AND target.account_id = r.account_id
+                AND target.start_date = r.start_date
+                AND target.duration = r.duration
+            WHERE r.is_tournament
+            " . self::TOURNAMENT_GROUP;
+
+        $this->co->executeQuery($query, [':id' => [$tournamentId, PDO::PARAM_INT]]);
+
+        return $this->co->getResults()[0] ?? null;
+    }
+
+    /**
+     * Find, among the given pool tables, the ones already reserved during a period.
+     *
+     * @param array $poolTableIds It is the IDs of the pool tables to check; it must not be empty.
+     * @param \DateTimeImmutable $startDate It is the start of the period.
+     * @param int $duration It is the length of the period, in minutes.
+     *
+     * @return array We return the numbers of the pool tables already reserved, without duplicates.
+     */
+    public function findBusyTableNumbers(array $poolTableIds, \DateTimeImmutable $startDate, int $duration): array
+    {
+        $placeholders = [];
+        $parameters = [];
+
+        foreach (array_values($poolTableIds) as $index => $poolTableId) {
+            $placeholders[] = ":pool_table_id$index";
+            $parameters[":pool_table_id$index"] = [$poolTableId, PDO::PARAM_INT];
+        }
+
+        $query = "SELECT DISTINCT pt.number
+            FROM reservation r
+            JOIN pool_table pt ON pt.pool_table_id = r.pool_table_id
+            WHERE r.pool_table_id IN (" . implode(', ', $placeholders) . ")
+                AND r.start_date < :end_date
+                AND r.start_date + r.duration * INTERVAL '1 minute' > :start_date
+            ORDER BY pt.number";
+
+        $parameters[':start_date'] = [$startDate->format('Y-m-d H:i:s'), PDO::PARAM_STR];
+        $parameters[':end_date'] = [$startDate->modify("+$duration minutes")->format('Y-m-d H:i:s'), PDO::PARAM_STR];
+
+        $this->co->executeQuery($query, $parameters);
+
+        return array_column($this->co->getResults(), 'number');
+    }
+
+    /**
+     * Insert a tournament: one tournament reservation per pool table, all or nothing.
+     *
+     * @param int $accountId It is the ID of the organizer account.
+     * @param \DateTimeImmutable $startDate It is the start date of the tournament.
+     * @param int $duration It is the duration of the tournament, in minutes.
+     * @param array $poolTableIds It is the IDs of the pool tables used by the tournament.
+     *
+     * @return int We return the ID of the new tournament.
+     *
+     * @throws \Throwable If a reservation can't be inserted; no reservation is kept in that case.
+     */
+    public function insertTournament(int $accountId, \DateTimeImmutable $startDate, int $duration, array $poolTableIds): int
+    {
+        $this->co->beginTransaction();
+
+        try {
+            $reservationIds = [];
+
+            foreach ($poolTableIds as $poolTableId) {
+                $reservationIds[] = $this->insert($startDate, $duration, true, $poolTableId, $accountId);
+            }
+
+            $this->co->commit();
+        } catch (\Throwable $exception) {
+            $this->co->rollBack();
+            throw $exception;
+        }
+
+        return min($reservationIds);
+    }
+
+    /**
+     * Delete a tournament with all its reservations.
+     *
+     * @param int $tournamentId It is the ID of the tournament.
+     *
+     * @return bool We return `true` if reservations were deleted, `false` if no tournament has this ID.
+     */
+    public function deleteTournament(int $tournamentId): bool
+    {
+        $query = "DELETE FROM reservation r
+            USING reservation target
+            WHERE target.reservation_id = :id
+                AND target.is_tournament
+                AND r.is_tournament
+                AND r.account_id = target.account_id
+                AND r.start_date = target.start_date
+                AND r.duration = target.duration
+            RETURNING r.reservation_id";
+
+        $this->co->executeQuery($query, [':id' => [$tournamentId, PDO::PARAM_INT]]);
+
+        return $this->co->getResults() !== [];
+    }
+}

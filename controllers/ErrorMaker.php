@@ -41,5 +41,3 @@ final class ErrorMaker
         self::render(500, "Internal server error");
     }
 }
-
-?>

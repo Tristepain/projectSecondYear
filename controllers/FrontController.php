@@ -17,7 +17,7 @@ class FrontController
 
     public function __construct()
     {
-        global $router, $action, $params;
+        global $router, $action, $params, $twig;
 
         // Available actions for each role
         $actionAdmin = AdminController::getActions();
@@ -38,22 +38,27 @@ class FrontController
         // $res holds the requested action and the parameter names
         $res = $this->match["target"];
 
-        /*
-            Defined by the session => the user is already logged in
-            Otherwise, 'visitor'   => the user is not logged in
-        */
+        // Defined by the session if the user is already logged in. Otherwise, 'visitor' if the user is not logged in.
         $role = isset($_SESSION['role']) ? $_SESSION['role'] : 'visitor';
 
-        /*
-            Taken from the URL first, then from the route target.
-            NULL means the default action of the controller.
-        */
+        // Lets every view hide the administration links from non-admin accounts
+        $twig->addGlobal('isAdmin', $role === 'admin');
+
+        // Name and unread notifications of the logged in account
+        $currentUser = null;
+        $notifications = [];
+        if (isset($_SESSION['accountId'])) {
+            $user = new User();
+            $currentUser = $user->getAccountName((int) $_SESSION['accountId']);
+            $notifications = $user->getNotifications((int) $_SESSION['accountId']);
+        }
+        $twig->addGlobal('currentUser', $currentUser);
+        $twig->addGlobal('notifications', $notifications);
+
+        // Taken from the URL first, then from the route target.
         $action = isset($this->match['params']['action']) ?  $this->match['params']['action'] : ( isset($res['action']) ? $res['action'] : NULL );
 
-        /*
-            $res['paramsName'] lists the parameter names to read from the route.
-            A parameter missing from the URL is set to NULL.
-        */
+        // $res['paramsName'] lists the parameter names to read from the route.
         $params = array();
 
         if(isset( $res['paramsName'])) {
@@ -114,5 +119,3 @@ class FrontController
         }
     }
 }
-
-?>

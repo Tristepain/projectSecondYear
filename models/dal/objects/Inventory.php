@@ -79,5 +79,3 @@ class Inventory extends Data
         $this->clubId = $clubId;
     }
 }
-
-?>

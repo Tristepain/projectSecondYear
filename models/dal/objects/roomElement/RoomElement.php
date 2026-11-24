@@ -20,5 +20,3 @@ abstract class RoomElement extends Data
         $this->roomId = $roomId;
     }
 }
-
-?>

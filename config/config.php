@@ -2,6 +2,64 @@
 
 declare(strict_types=1);
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception as MailerException;
+
+/**
+ * Redirect the browser to an action of the application, then stop the script.
+ *
+ * @param string $controller The controller segment of the URL.
+ * @param string $action The action segment of the URL; an empty string redirects to the application root.
+ */
+function redirectTo(string $controller = '', string $action = ''): never
+{
+    global $basePath;
+
+    $location = $action === ''
+        ? $basePath . '/'
+        : $basePath . '/' . $controller . '/' . $action;
+
+    header('Location: ' . $location);
+    exit;
+}
+
+/**
+ * Send a notification email through SMTP.
+ *
+ * @param string $recipient The recipient email address.
+ * @param string $description The notification content.
+ * @param DateTimeImmutable $date The notification date.
+ */
+function sendEmail(string $recipient, string $description, DateTimeImmutable $date): void
+{
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host = getenv('SMTP_HOST');
+        $mail->SMTPAuth = true;
+        $mail->Username = getenv('SMTP_USER');
+        $mail->Password = getenv('SMTP_PASSWORD');
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = 587;
+        $mail->CharSet = 'UTF-8';
+
+        $mail->setFrom('noreply@billardclub63.com', 'Compagnon Billard');
+        $mail->addAddress($recipient);
+
+        $mail->isHTML(true);
+        $mail->Subject = 'New notification';
+        $mail->Body = '<p>' . htmlspecialchars($description) . '</p>'
+                    . '<p><small>' . $date->format('d/m/Y H:i') . '</small></p>';
+        $mail->AltBody = $description . "\n" . $date->format('d/m/Y H:i');
+
+        $mail->send();
+
+    } catch (MailerException $e) {
+        error_log('Email failed: ' . $mail->ErrorInfo);
+    }
+}
+
 /**
  * Read a configuration value from the environment, then from the local .env file.
  *
@@ -51,5 +109,3 @@ $dbPort = getEnvValue('DB_PORT');
 $dbName = getEnvValue('DB_NAME');
 $dbUser = getEnvValue('DB_USER');
 $dbPassword = getEnvValue('DB_PASSWORD');
-
-?>

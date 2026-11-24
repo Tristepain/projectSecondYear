@@ -90,5 +90,3 @@ final class Connection extends PDO
 		return $this->stmt->fetchAll();
 	}
 }
-
-?>

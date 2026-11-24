@@ -1,3 +1,16 @@
+# Build of the stylesheet with Tailwind CSS
+FROM node:24-slim AS css
+
+WORKDIR /build
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Tailwind generates only the classes found in the views
+COPY assets ./assets
+COPY views ./views
+RUN npm run build:css
+
 FROM php:8.5-cli
 
 # Installation of system dependencies, the PHP ZIP extension and the PostgreSQL PDO driver
@@ -23,10 +36,12 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 # Copy the rest of the project
 COPY . .
 
+# Stylesheet built by the css stage
+COPY --from=css /build/public/css/app.css public/css/app.css
+
 # Generate the autoloader once the project classes are present
 RUN composer dump-autoload --no-dev --optimize
 
 EXPOSE 80
 
-# Only the public folder is served
 CMD ["php", "-S", "0.0.0.0:80", "-t", "public"]

@@ -51,5 +51,3 @@ class Schedule extends RoomElement
         $this->closeTime = $closeTime;
     }
 }
-
-?>

@@ -6,8 +6,6 @@ namespace models\dal\objects\event;
 
 use models\dal\objects\event\Event;
 
-use DateTimeImmutable;
-
 class Reservation extends Event
 {
     private bool $isTournament;
@@ -54,5 +52,3 @@ class Reservation extends Event
         $this->accountId = $accountId;
     }
 }
-
-?>
