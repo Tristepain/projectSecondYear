@@ -24,6 +24,21 @@ final class PoolTableGateway extends Gateway
     }
 
     /**
+     * Find the pool tables of every room, sorted by room then by number.
+     *
+     * @return array We return the pool tables, each with its `room_id`.
+     */
+    public function findAllByRoom(): array
+    {
+        $query = "SELECT * FROM pool_table
+            ORDER BY room_id ASC, number ASC, pool_table_id ASC";
+
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
+    }
+
+    /**
      * Insert a new pool table.
      * 
      * @param int $number It is the number of the pool table.

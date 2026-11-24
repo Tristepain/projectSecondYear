@@ -20,4 +20,19 @@ final class ScheduleGateway extends Gateway
 
         return $this->co->getResults();
     }
+
+    /**
+     * Find the opening hours of every room, sorted by room, day then opening time.
+     *
+     * @return array We return the schedules, each with its `room_id`.
+     */
+    public function findAllByRoom(): array
+    {
+        $query = "SELECT * FROM schedule
+            ORDER BY room_id ASC, day_of_week ASC, open_time ASC";
+
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
+    }
 }

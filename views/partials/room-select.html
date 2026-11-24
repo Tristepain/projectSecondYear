@@ -1,0 +1,78 @@
+<div class="flex items-center gap-2">
+  {% if rooms is not empty %}
+  <label for="room-select" class="sr-only">Salle</label>
+  <select id="room-select" aria-label="Salle" class="form-input-compact">
+    {% for room in rooms %}
+    <option value="{{ room.id }}">{{ room.name }}</option>
+    {% endfor %}
+  </select>
+  <script>
+    /**
+     * Shows the elements of the chosen room (`data-room` attribute) and hides those of the other rooms.
+     * The first room comes from `?room=`, otherwise the last room chosen on this browser, otherwise the first one.
+     * Hidden fieldsets are disabled so the fields of another room are not submitted.
+     * Page scripts can listen to the `room-change` event of the document (`event.detail.roomId`).
+     */
+    (function () {
+      const STORAGE_KEY = 'compagnon-billard-room';
+      const select = document.getElementById('room-select');
+
+      /**
+       * @param {?string} roomId - Candidate room ID.
+       * @returns {boolean} True when the selector offers this room.
+       */
+      function isRoom(roomId) {
+        return [...select.options].some(option => option.value === roomId);
+      }
+
+      /**
+       * @returns {?string} The room chosen last time, or null if the browser storage is unavailable.
+       */
+      function readStoredRoom() {
+        try {
+          return localStorage.getItem(STORAGE_KEY);
+        } catch {
+          return null;
+        }
+      }
+
+      /**
+       * Displays a room and remembers it for the other pages.
+       *
+       * @param {string} roomId - ID of the room to display.
+       * @returns {void}
+       */
+      function showRoom(roomId) {
+        select.value = roomId;
+
+        document.querySelectorAll('[data-room]').forEach(element => {
+          const isVisible = element.dataset.room === roomId;
+          element.classList.toggle('hidden', !isVisible);
+
+          if (element instanceof HTMLFieldSetElement) {
+            element.disabled = !isVisible;
+          }
+        });
+
+        try {
+          localStorage.setItem(STORAGE_KEY, roomId);
+        } catch {
+          // The choice is simply not remembered
+        }
+
+        document.dispatchEvent(new CustomEvent('room-change', { detail: { roomId } }));
+      }
+
+      select.addEventListener('change', () => showRoom(select.value));
+
+      // Waits for the whole page: the room elements and the page scripts come after the header
+      document.addEventListener('DOMContentLoaded', () => {
+        const candidates = [new URLSearchParams(window.location.search).get('room'), readStoredRoom()];
+        showRoom(candidates.find(isRoom) ?? select.value);
+      });
+    })();
+  </script>
+  {% else %}
+  <span class="text-xs font-medium italic text-ink/40">Aucune salle disponible</span>
+  {% endif %}
+</div>

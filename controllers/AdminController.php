@@ -164,7 +164,6 @@ final class AdminController
             }
 
         } catch (\Throwable $e) {
-            error_log((string) $e);
             ErrorMaker::renderException($e);
         }
     }
@@ -241,7 +240,7 @@ final class AdminController
         $period = Validation::validate_string($params['period'], 10);
 
         if ($period === null || !array_key_exists($period, Admin::RESOLVED_PERIODS)) {
-            ErrorMaker::render(406, "Invalid report filter");
+            ErrorMaker::render(400, "Invalid report filter");
         }
 
         return $period;
@@ -319,7 +318,7 @@ final class AdminController
         $status = Validation::validate_string($params['status'] ?? null, 30, '/^[a-z][a-z_-]*$/');
 
         if ($status === null || !in_array($status, ['open', 'in_progress', 'resolved'])) {
-            ErrorMaker::render(406, "Invalid report status");
+            ErrorMaker::render(400, "Invalid report status");
         }
 
         $adminModel->updateReportStatus($id, $status);

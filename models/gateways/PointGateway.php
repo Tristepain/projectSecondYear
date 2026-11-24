@@ -24,6 +24,21 @@ final class PointGateway extends Gateway
     }
 
     /**
+     * Find the points of every room, sorted by room then by number (outline order).
+     *
+     * @return array We return the points, each with its `room_id`.
+     */
+    public function findAllByRoom(): array
+    {
+        $query = "SELECT * FROM point
+            ORDER BY room_id ASC, number ASC, point_id ASC";
+
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
+    }
+
+    /**
      * Delete a point with its ID.
      * 
      * @param int $id It is the ID of the point that we want to delete.

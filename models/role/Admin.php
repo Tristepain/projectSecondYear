@@ -146,21 +146,14 @@ final class Admin
 
     // Rooms
 
+    /**
+     * Get the rooms of the club, the same list as the one shown to members.
+     *
+     * @return Room[] The rooms of the club, sorted by name.
+     */
     public function findAllRooms(): array
     {
-        $gateway = new RoomGateway();
-
-        return array_map(
-            fn(array $row) => new Room([
-                'id'         => (int) $row['room_id'],
-                'name'       => $row['name'],
-                'street'     => $row['street'],
-                'city'       => $row['city'],
-                'postalCode' => $row['postal_code'],
-                'clubId'     => (int) $row['club_id'],
-            ]),
-            $gateway->findAll()
-        );
+        return (new User())->getRooms();
     }
 
     public function deleteRoom(int $id): bool

@@ -28,13 +28,6 @@ final class ReservationGateway extends Gateway
     }
 
     /**
-     * Delete a reservation with its ID.
-     * 
-     * @param int $id It is the ID of the reservation that we want to delete.
-     * 
-     * @return bool If the reservation is deleted, we return `true`, else we return `false`.
-     */
-    /**
      * Find the reservations of a given pool table that overlap a given period.
      *
      * @param int $poolTableId It is the ID of the pool table.
@@ -50,7 +43,7 @@ final class ReservationGateway extends Gateway
         $query = "SELECT * FROM reservation
             WHERE pool_table_id = :pool_table_id
                 AND start_date < :end
-                AND DATE_ADD(start_date, INTERVAL duration MINUTE) > :start";
+                AND start_date + duration * INTERVAL '1 minute' > :start";
 
         $this->co->executeQuery($query, [
             ':pool_table_id' => [$poolTableId, PDO::PARAM_INT],
@@ -62,16 +55,16 @@ final class ReservationGateway extends Gateway
     }
 
     /**
-     * Find all reservations, enriched with the pool table number and the
+     * Find all reservations, enriched with the room, the pool table number and the
      * account name, usable to render the calendar.
      *
-     * @return array We return the enriched reservations.
+     * @return array We return the enriched reservations, the earliest first.
      */
     public function findForCalendar(): array
     {
-        $query = "SELECT r.*, pt.number AS table_number, a.first_name, a.last_name
+        $query = "SELECT r.*, pt.room_id, pt.number AS table_number, a.first_name, a.last_name
             FROM reservation r
-            LEFT JOIN pool_table pt ON pt.pool_table_id = r.pool_table_id
+            JOIN pool_table pt ON pt.pool_table_id = r.pool_table_id
             LEFT JOIN account a ON a.account_id = r.account_id
             ORDER BY r.start_date ASC";
 
@@ -82,14 +75,6 @@ final class ReservationGateway extends Gateway
 
     /**
      * Find reservations matching a set of filters used by the search bar.
-     *
-     * Supported filters (all optional) :
-     *   - `table_id` : only the reservations of this pool table.
-     *   - `date`     : only the reservations of this day (`Y-m-d`).
-     *   - `user_id`  : only the reservations of this account.
-     *   - `search`   : free text, matched against the table number, the room
-     *                  name or the account name. It also accepts `table=X`
-     *                  to target a table by its number.
      *
      * @param array $filters The filters to apply.
      *
@@ -185,13 +170,6 @@ final class ReservationGateway extends Gateway
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 
-    // Tournament
-    // A tournament is the group of reservations flagged `is_tournament` that share the same organizer,
-    // start date and duration, one reservation per table. It is identified by its first reservation ID.
-
-    /**
-     * Columns describing a tournament, computed from the reservations of its group.
-     */
     private const TOURNAMENT_COLUMNS = "MIN(r.reservation_id) AS tournament_id,
             r.account_id,
             a.first_name,
@@ -207,16 +185,17 @@ final class ReservationGateway extends Gateway
     private const TOURNAMENT_GROUP = "GROUP BY r.account_id, a.first_name, a.last_name, r.start_date, r.duration";
 
     /**
-     * Find the tournaments that have not started yet.
+     * Find the tournaments that have not started yet, one row per room they use.
      *
-     * @return array We return the upcoming tournaments, the soonest first.
+     * @return array We return the upcoming tournaments with their `room_id`, the soonest first;
+     *               `table_numbers` lists the tables of that room.
      */
     public function findUpcomingTournaments(): array
     {
-        $query = "SELECT " . self::TOURNAMENT_COLUMNS . "
+        $query = "SELECT " . self::TOURNAMENT_COLUMNS . ", pt.room_id
             " . self::TOURNAMENT_SOURCE . "
             WHERE r.is_tournament AND r.start_date > NOW()
-            " . self::TOURNAMENT_GROUP . "
+            " . self::TOURNAMENT_GROUP . ", pt.room_id
             ORDER BY r.start_date ASC";
 
         $this->co->executeQuery($query);

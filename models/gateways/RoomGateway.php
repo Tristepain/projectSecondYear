@@ -24,6 +24,24 @@ final class RoomGateway extends Gateway
     }
 
     /**
+     * Find the rooms of a club, sorted by name.
+     *
+     * @param int $clubId It is the ID of the club.
+     *
+     * @return array We return the rooms of the club.
+     */
+    public function findByClub(int $clubId): array
+    {
+        $query = "SELECT * FROM room
+            WHERE club_id = :club_id
+            ORDER BY name ASC, room_id ASC";
+
+        $this->co->executeQuery($query, [':club_id' => [$clubId, PDO::PARAM_INT]]);
+
+        return $this->co->getResults();
+    }
+
+    /**
      * Insert a new room.
      * 
      * @param string $name It is the name of the room.

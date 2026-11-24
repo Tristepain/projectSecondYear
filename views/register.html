@@ -1,24 +1,12 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% extends 'layouts/base.html' %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Inscription — Compagnon Billard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ basePath }}/css/app.css">
-</head>
+{% block title %}Inscription{% endblock %}
 
-<body class="bg-paper text-ink">
-
+{% block body %}
   <!-- HEADER -->
   <header class="border-b border-line bg-white">
     <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-3 px-6 py-5">
-      <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true">
-        <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
-        <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
-      </svg>
+      {% include 'partials/logo.html' with { size: 28 } only %}
       <span class="font-display text-xl text-felt">Compagnon Billard</span>
       <span class="ml-auto text-sm text-ink/40">
         Déjà adhérent ?
@@ -68,13 +56,6 @@
             <label for="phone-number" class="form-label">Téléphone</label>
             <input id="phone-number" type="tel" placeholder="06 12 34 56 78" class="form-input">
           </div>
-          <div class="sm:col-span-2">
-            <label for="club" class="form-label">Club de rattachement</label>
-            <select id="club" class="form-input">
-              <option>Billard Club 63</option>
-              <option>Club Billard Auvergnat</option>
-            </select>
-          </div>
         </div>
       </section>
 
@@ -115,12 +96,8 @@
       </section>
 
       <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-        <p class="max-w-xs text-xs text-ink/40">Après envoi, votre demande passe en statut « en attente » jusqu'à validation par un administrateur.</p>
         <button type="submit" class="btn-primary">Envoyer ma demande</button>
       </div>
     </form>
   </main>
-
-</body>
-
-</html>
+{% endblock %}
