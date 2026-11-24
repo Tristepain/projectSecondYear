@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use controllers\FrontController;
-use models\dal\connection\Connection;
+use models\connection\Connection;
 
 $rootPath = dirname(__DIR__);
 

@@ -4,15 +4,21 @@ declare(strict_types=1);
 
 namespace models\role;
 
-use models\dal\gateways\NotificationGateway;
-use models\dal\gateways\AccountGateway;
-use models\dal\gateways\ReservationGateway;
-use models\dal\gateways\PoolTableGateway;
-use models\dal\gateways\GeneralAssemblyGateway;
+use models\gateways\NotificationGateway;
+use models\gateways\AccountGateway;
+use models\gateways\AdhesionGateway;
+use models\gateways\ReservationGateway;
+use models\gateways\PoolTableGateway;
+use models\gateways\GeneralAssemblyGateway;
 use DateTimeImmutable;
 
 final class User
 {
+    /**
+     * ID of the club whose membership rights are read. The application manages only one club for now.
+     */
+    private const CLUB_ID = 1;
+
     public static function isUser(): bool
     {
         return isset($_SESSION['accountId']);
@@ -22,13 +28,21 @@ final class User
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
+
             if (ini_get("session.use_cookies")) {
                 $params = session_get_cookie_params();
-                setcookie(session_name(), '', time() - 42000,
-                    $params["path"], $params["domain"],
-                    $params["secure"], $params["httponly"]
+
+                setcookie(
+                    session_name(),
+                    '',
+                    time() - 42000,
+                    $params["path"],
+                    $params["domain"],
+                    $params["secure"],
+                    $params["httponly"]
                 );
             }
+
             session_destroy();
         }
     }
@@ -181,11 +195,9 @@ final class User
      */
     public function canOrganizeTournaments(int $accountId): bool
     {
-        $g = new AccountGateway();
+        $g = new AdhesionGateway();
 
-        $account = $g->findById($accountId)[0] ?? null;
-
-        return $account !== null && (bool) $account['is_tournament'];
+        return $g->isTournament($accountId, self::CLUB_ID);
     }
 
     /**

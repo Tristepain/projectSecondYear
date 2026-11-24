@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace models\role;
 
-use models\dal\gateways\AccountGateway;
+use models\gateways\AccountGateway;
 
 final class Visitor
 {
@@ -70,8 +70,6 @@ final class Visitor
             $params['email'] = $email;
             $params['password_hash'] = $password_hash;
             $params['is_email'] = false;
-            $params['is_admin'] = false;
-            $params['is_tournament'] = false;
 
             $result = NULL;
             $result = $accountGateway->insert($params);
