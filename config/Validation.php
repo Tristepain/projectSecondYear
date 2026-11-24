@@ -149,7 +149,7 @@ class Validation
         $errors = self::validate_update_email($email);
 
         if (!empty($errors)) {
-            throw new Exception(implode(', ', $errors));
+            throw new ValidationException($errors);
         }
 
         $paramsA["password_hash"] = self::hash_password($password);
