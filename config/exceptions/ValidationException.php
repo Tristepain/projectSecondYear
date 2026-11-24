@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace config;
+namespace exceptions;
 
 /**
  * Thrown when submitted data doesn't pass validation.
