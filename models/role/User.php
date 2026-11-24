@@ -120,7 +120,7 @@ final class User
     {
         $g = new AccountGateway();
 
-        return($g->delete($id));
+        return $g->delete($id);
     }
 
     /**
@@ -143,7 +143,7 @@ final class User
                 $paramsUser[$key] = $params[$key];
             }
         }
-        return($g->update($paramsUser));
+        return $g->update($paramsUser);
     }
 
     /**
