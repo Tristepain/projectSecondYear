@@ -12,15 +12,15 @@ try {
         throw new RuntimeException('Dependencies are missing');
     }
 
-    require_once($rootPath . '/vendor/autoload.php'); // PSR-4 autoloader
-    require_once($rootPath . '/config/config.php'); // Environment and database configuration
+    require_once $rootPath . '/vendor/autoload.php'; // PSR-4 autoloader
+    require_once $rootPath . '/config/config.php'; // Environment and database configuration
 
     Connection::configure("pgsql:host=$dbHost;port=$dbPort;dbname=$dbName", $dbUser, $dbPassword);
 
     $router = new AltoRouter();
 
-    require_once($rootPath . '/config/basePath.php'); // Base path configuration
-    require_once($rootPath . '/config/routes.php'); // Route definitions
+    require_once $rootPath . '/config/basePath.php'; // Base path configuration
+    require_once $rootPath . '/config/routes.php'; // Route definitions
 
     $loader = new \Twig\Loader\FilesystemLoader($rootPath . '/views');
 
@@ -33,6 +33,6 @@ try {
     http_response_code(500);
     error_log(sprintf('%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
     $errors = ["Internal server error"];
-    require($rootPath . '/views/error.php');
+    require $rootPath . '/views/error.php';
     exit;
 }

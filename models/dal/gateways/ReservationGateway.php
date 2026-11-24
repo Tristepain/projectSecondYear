@@ -44,6 +44,7 @@ final class ReservationGateway extends Gateway
     public function findOverlapping(int $poolTableId, \DateTimeImmutable $start, int $duration): array
     {
         $end = $start->modify('+' . $duration . ' minutes');
+        $format = 'Y-m-d H:i:s';
 
         $query = "SELECT * FROM reservation
             WHERE pool_table_id = :pool_table_id
@@ -52,8 +53,8 @@ final class ReservationGateway extends Gateway
 
         $this->co->executeQuery($query, [
             ':pool_table_id' => [$poolTableId, PDO::PARAM_INT],
-            ':start' => [$start->format('Y-m-d H:i:s'), PDO::PARAM_STR],
-            ':end' => [$end->format('Y-m-d H:i:s'), PDO::PARAM_STR]
+            ':start' => [$start->format($format), PDO::PARAM_STR],
+            ':end' => [$end->format($format), PDO::PARAM_STR]
         ]);
 
         return $this->co->getResults();

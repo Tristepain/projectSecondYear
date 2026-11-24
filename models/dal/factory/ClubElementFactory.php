@@ -20,19 +20,19 @@ class ClubElementFactory implements IFactory
         $element = NULL;
 
         switch ($type) {
-            case ("Account"):
+            case "Account":
                 $element = new Account($params);
                 break;
 
-            case ("Inventory"):
+            case "Inventory":
                 $element = new Inventory($params);
                 break;
 
-            case ("Purchase"):
+            case "Purchase":
                 $element = new Purchase($params);
                 break;
 
-            case ("Room"):
+            case "Room":
                 $element = new Room($params);
                 break;
 

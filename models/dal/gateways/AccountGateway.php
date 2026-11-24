@@ -7,6 +7,8 @@ namespace models\dal\gateways;
 use PDO;
 use DateTimeImmutable;
 
+const EMAIL = ':email';
+
 final class AccountGateway extends Gateway
 {
     /**
@@ -38,7 +40,7 @@ final class AccountGateway extends Gateway
         $query = "SELECT * FROM account
             WHERE email = :email";
 
-        $this->co->executeQuery($query, [':email' => [trim($email), PDO::PARAM_STR]]);
+        $this->co->executeQuery($query, [EMAIL => [trim($email), PDO::PARAM_STR]]);
 
         return $this->co->getResults();
     }
@@ -60,7 +62,7 @@ final class AccountGateway extends Gateway
             WHERE a.email = :email";
 
         $this->co->executeQuery($query, [
-            ':email' => [trim($email), PDO::PARAM_STR],
+            EMAIL => [trim($email), PDO::PARAM_STR],
             ':club_id' => [$clubId, PDO::PARAM_INT],
         ]);
 
@@ -96,7 +98,7 @@ final class AccountGateway extends Gateway
             ":email"=>array($email,PDO::PARAM_STR)
         ]);
 
-        return ($this->co->getResults() !== []);
+        return $this->co->getResults() !== [];
     }
 
     /**
@@ -187,7 +189,7 @@ final class AccountGateway extends Gateway
             ':city'          => [$params['city'] !== null ? trim($params['city']) : null, $params['city'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
             ':postal_code'   => [$params['postal_code'] !== null ? trim($params['postal_code']) : null, $params['postal_code'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
             ':phone_number'  => [$params['phone_number'] !== null ? trim($params['phone_number']) : null, $params['phone_number'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':email'         => [trim($params['email']), PDO::PARAM_STR],
+            EMAIL         => [trim($params['email']), PDO::PARAM_STR],
             ':password_hash' => [$params['password_hash'], PDO::PARAM_STR],
             ':is_email'      => [$params['is_email'], PDO::PARAM_BOOL],
             ':is_admin'      => [$params['is_admin'], PDO::PARAM_BOOL],
@@ -242,7 +244,7 @@ final class AccountGateway extends Gateway
             ':city'          => [$params['city'] !== null ? trim($params['city']) : null, $params['city'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
             ':postal_code'   => [$params['postal_code'] !== null ? trim($params['postal_code']) : null, $params['postal_code'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
             ':phone_number'  => [$params['phone_number'] !== null ? trim($params['phone_number']) : null, $params['phone_number'] === null ? PDO::PARAM_NULL : PDO::PARAM_STR],
-            ':email'         => [trim($params['email']), PDO::PARAM_STR],
+            EMAIL         => [trim($params['email']), PDO::PARAM_STR],
             ':password_hash' => [$params['password_hash'], PDO::PARAM_STR],
             ':is_email'      => [$params['is_email'], PDO::PARAM_BOOL],
             ':is_admin'      => [$params['is_admin'], PDO::PARAM_BOOL],

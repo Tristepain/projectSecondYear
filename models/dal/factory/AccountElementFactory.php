@@ -20,15 +20,15 @@ class AccountElementFactory implements IFactory
 
         switch ($type)
         {
-            case ("Adhesion") :
+            case "Adhesion" :
                 $element = new Adhesion($params);
                 break;
 
-            case ("Notification") :
+            case "Notification" :
                 $element = new Notification($params);
                 break;
 
-            case ("Report") :
+            case "Report" :
                 $element = new Report($params);
                 break;
 

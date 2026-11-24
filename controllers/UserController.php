@@ -275,8 +275,9 @@ final class UserController
 
     // Report
 
-    private function reportTableIssue() // To code
+    private function reportTableIssue()
     {
+        // To code
     }
 
     // Tournament

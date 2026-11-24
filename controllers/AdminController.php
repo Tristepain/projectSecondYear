@@ -272,16 +272,19 @@ final class AdminController
 
     // Reservation
 
-    private function deleteReservation() // To code
+    private function deleteReservation() 
     {
+        // To code
     }
 
-    private function createRoom() // To code
+    private function createRoom() 
     {
+        // To code
     }
 
-    private function updateRoom() // To code
+    private function updateRoom()
     {
+         // To code
     }
 
     private function deleteRoom()
@@ -567,12 +570,14 @@ final class AdminController
         redirectTo('user', 'view-event');
     }
 
-    private function createGeneralAssembly() // To code
+    private function createGeneralAssembly()
     {
+        //To Code
     }
 
-    private function deleteGeneralAssembly() // To code
+    private function deleteGeneralAssembly()
     {
+        //To Code
     }
 
     // Account
@@ -594,8 +599,9 @@ final class AdminController
         redirectTo('admin', 'view-members');
     }
 
-    private function updatePermissions() // To code
+    private function updatePermissions() 
     {
+        // To code
     }
 
     private function deleteUserAccount() 
