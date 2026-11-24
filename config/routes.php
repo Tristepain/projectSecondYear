@@ -97,6 +97,12 @@ $router->map('POST','/admin/delete-inventory-item/[i:id]', [
     'paramsName' => ['id']
 ]);
 
+// Create tournament
+$router->map('POST','/admin/create-tournament', [
+    'action' => 'create-tournament',
+    'paramsName' => []
+]);
+
 // Delete tournament
 $router->map('POST','/admin/delete-tournament', [
     'action' => 'delete-tournament',
@@ -278,5 +284,3 @@ $router->map('GET|POST','/visitor/[slug:action]?', [
     'action' => NULL,
     'paramsName' => []
 ]);
-
-?>

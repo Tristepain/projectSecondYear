@@ -1,10 +1,10 @@
 stages:
   - build
+  - analysis
   - deploy
 
 include:
-
-  # WEB BUILD AND PUSH
+  # Web build and push
   - component: ${CI_SERVER_FQDN}/iut_inf63/generic-ci/docker-build@main
     inputs:
       dockerfile_relative_path: ./Dockerfile
@@ -13,7 +13,7 @@ include:
       destination_image_version: ${CI_COMMIT_REF_SLUG}
       job_name: job_build_and_push_web_image
 
-  # WEB DEPLOY
+  # Web deploy
   - component: ${CI_SERVER_FQDN}/iut_inf63/generic-ci/deploy@main
     inputs:
       container_name: compagnon-billard
@@ -25,15 +25,52 @@ include:
       container_http_port: 80
       job_name: job_deploy_web_image
 
+# ---------------------------------------------------------------
+# WEB BUILD AND PUSH
+# ---------------------------------------------------------------
 job_build_and_push_web_image:
   stage: build
   when: on_success
 
+# ---------------------------------------------------------------
+# SONARQUBE
+# ---------------------------------------------------------------
+job_sonar:
+  stage: analysis
+  image: codefirst.iut.uca.fr/iut_inf63/base-cicd/java21-slim:main
+  needs: []
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script:
+    - >
+      sonar-scanner
+      -Dsonar.host.url="$SONAR_HOST"
+      -Dsonar.token="$SONAR_TOKEN"
+      -Dsonar.projectKey="compagnon-billard"
+      -Dsonar.projectName="compagnon-billard"
+      -Dsonar.projectVersion="${CI_COMMIT_SHORT_SHA}"
+      -Dsonar.sources=.
+      -Dsonar.exclusions=".sonar/**,vendor/**,node_modules/**,**/*.min.js,**/*.min.css"
+      -Dsonar.sourceEncoding=UTF-8
+      -Dsonar.qualitygate.wait=true
+  allow_failure: true
+
+# ---------------------------------------------------------------
+# WEB DEPLOY
+# ---------------------------------------------------------------
 job_deploy_web_image:
   stage: deploy
-  when: on_success
   needs:
     - job: job_build_and_push_web_image
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: on_success
+    - when: never
   variables:
     CONTAINER_ENV_VAR_DB_HOST: postgres
     CONTAINER_ENV_VAR_DB_PORT: 5432

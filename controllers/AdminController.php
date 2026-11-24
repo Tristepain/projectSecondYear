@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace controllers;
 
 use models\role\Admin;
-use models\role\User;
-use models\dal\objects\clubElement\Room;
 use config\Validation;
 
 final class AdminController
@@ -22,7 +20,6 @@ final class AdminController
             // Navigation
             'view-members',
             'view-account',
-            'view-room-management',
             'view-report',
             'view-inventory',
             'view-room-editor',
@@ -60,36 +57,6 @@ final class AdminController
     public static function defaultAction(): string
     {
         return 'view-members';
-    }
-
-    /**
-     * Redirect on the correct page.
-     *
-     * @param string $page The page we want to go.
-     */
-    private static function redirectTo(string $page): never
-    {
-        global $basePath;
-
-        if($page == null || $page == '') {
-            header('Location: ' . $basePath);
-            exit;
-        }
-
-        header('Location: ' . $basePath . '/admin/' . $page);
-        exit;
-    }
-
-    /**
-     * Get the unread notifications of the logged in account, displayed in the notifications panel.
-     *
-     * @return array The unread notifications of the account.
-     */
-    private static function getNotifications(): array
-    {
-        $user = new User();
-
-        return $user->getNotifications($_SESSION['accountId']);
     }
 
     public function __construct()
@@ -208,16 +175,10 @@ final class AdminController
     {
         global $twig;
 
-        $adminModel = new Admin();
-        $members = $adminModel->getMembers();
+        $admin = new Admin();
 
         echo $twig->render('members.html', [
-            "newAdherents" => $members['newAdherents'],
-            "adherents"    => $members['adherents'],
-            "nbNew"        => $members['nbNew'],
-            "nbMember"     => $members['nbMember'],
-            "nbAdherents"  => $members['nbAdherents'],
-            "notifications" => self::getNotifications()
+            ...$admin->getMembers(),
         ]);
     }
 
@@ -243,7 +204,6 @@ final class AdminController
 
         echo $twig->render('profile.html', [
             'user' => $user,
-            'notifications' => self::getNotifications()
         ]);
     }
 
@@ -255,7 +215,6 @@ final class AdminController
 
         echo $twig->render('room.html', [
             "rooms" => $adminModel->findAllRooms(),
-            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -269,7 +228,6 @@ final class AdminController
         echo $twig->render('reports.html', [
             "reports" => $adminModel->findAllReports($period),
             "resolvedPeriod" => $period,
-            "notifications" => $this->getNotifications()
         ]);
     }
 
@@ -298,7 +256,6 @@ final class AdminController
 
         echo $twig->render('room-editor.html', [
             "rooms" => $rooms,
-            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -310,7 +267,6 @@ final class AdminController
 
         echo $twig->render('inventory.html', [
             "inventory" => $adminModel->findAllInventory(),
-            "notifications" => self::getNotifications()
         ]);
     }
 
@@ -345,7 +301,7 @@ final class AdminController
             ErrorMaker::render(409, "This room can't be deleted while tables or reservations are still attached to it");
         }
 
-        self::redirectTo('view-room-editor');
+        redirectTo('admin', 'view-room-editor');
     }
 
     // Report
@@ -365,7 +321,7 @@ final class AdminController
 
         $adminModel->updateReportStatus($id, $status);
 
-        self::redirectTo('view-report');
+        redirectTo('admin', 'view-report');
     }
 
     // Inventory
@@ -389,7 +345,7 @@ final class AdminController
             ErrorMaker::render(500, "The inventory item couldn't be created");
         }
 
-        self::redirectTo('view-inventory');
+        redirectTo('admin', 'view-inventory');
     }
 
     private function updateInventoryItem()
@@ -413,7 +369,7 @@ final class AdminController
             ErrorMaker::render(500, "The inventory item couldn't be updated");
         }
 
-        self::redirectTo('view-inventory');
+        redirectTo('admin', 'view-inventory');
     }
 
     private function deleteInventoryItem()
@@ -428,7 +384,7 @@ final class AdminController
             ErrorMaker::render(500, "The inventory item couldn't be deleted");
         }
 
-        self::redirectTo('view-inventory');
+        redirectTo('admin', 'view-inventory');
     }
 
     /**
@@ -562,23 +518,53 @@ final class AdminController
 
     // Tournament
 
-    private function deleteTournament()
+    /**
+     * Create a tournament organized by the logged in administrator, then go back to the events page.
+     */
+    private function createTournament(): void
     {
-        global $basePath;
+        $form = Validation::validate_tournament_form($_POST);
 
-        $id = Validation::validate_positive_int($_POST['id'] ?? null);
-
-        if ($id === null) {
-            ErrorMaker::renderError(400, "Invalid or missing tournament ID");
+        if ($form === null) {
+            ErrorMaker::render(400, "Invalid tournament data");
         }
 
         $adminModel = new Admin();
 
-        if (!$adminModel->deleteTournament($id)) {
-            ErrorMaker::renderError(500, "The tournament couldn't be deleted");
+        try {
+            $adminModel->createTournament(
+                (int) $_SESSION['accountId'],
+                $form['startDate'],
+                $form['duration'],
+                $form['poolTableIds']
+            );
+        } catch (\DomainException $e) {
+            ErrorMaker::render($e->getCode(), $e->getMessage());
         }
 
-        self::redirectTo('view-event');
+        redirectTo('user', 'view-event');
+    }
+
+    /**
+     * Delete any tournament, then go back to the events page.
+     */
+    private function deleteTournament(): void
+    {
+        $id = Validation::validate_int($_POST['id'] ?? null, 1);
+
+        if ($id === null) {
+            ErrorMaker::render(400, "Invalid or missing tournament ID");
+        }
+
+        $adminModel = new Admin();
+
+        try {
+            $adminModel->deleteTournament($id);
+        } catch (\DomainException $e) {
+            ErrorMaker::render($e->getCode(), $e->getMessage());
+        }
+
+        redirectTo('user', 'view-event');
     }
 
     private function createGeneralAssembly() // To code
@@ -605,7 +591,7 @@ final class AdminController
             ErrorMaker::render(500, "The membership couldn't be validated");
         }
 
-        self::redirectTo('view-members');
+        redirectTo('admin', 'view-members');
     }
 
     private function updatePermissions() // To code
@@ -628,7 +614,7 @@ final class AdminController
             ErrorMaker::render(403, "Forbidden, you can't delete an Admin account");
         }
 
-        self::redirectTo('view-members');
+        redirectTo('admin', 'view-members');
     }
 
     /**
@@ -667,5 +653,3 @@ final class AdminController
         ErrorMaker::render(400, "Invalid or missing ID");
     }
 }
-
-?>

@@ -74,5 +74,3 @@ class Room extends Data
         $this->clubId = $clubId;
     }
 }
-
-?>

@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace models\role;
 
 use models\dal\gateways\AccountGateway;
+use models\dal\gateways\AdhesionGateway;
 use models\dal\gateways\GeneralAssemblyGateway;
 use models\dal\gateways\InventoryGateway;
 use models\dal\gateways\PurchaseGateway;
 use models\dal\gateways\ReportGateway;
+use models\dal\gateways\ReservationGateway;
 use models\dal\gateways\RoomGateway;
-use models\dal\gateways\TournamentGateway;
-use models\dal\objects\clubElement\Room;
+use models\dal\objects\Room;
 
 final class Admin
 {
     /**
-     * ID of the club that owns the new inventory items. The application manage only one club, for now :)
+     * ID of the club managed by the application. The application manages only one club for now.
      */
     private const CLUB_ID = 1;
 
@@ -33,14 +34,19 @@ final class Admin
 
     // Members
 
+    /**
+     * List the club's accounts, split between membership requests and validated members.
+     *
+     * @return array The `newAdherents` and `adherents` account rows and their counts, ready for the members view.
+     */
     public function getMembers(): array
     {
         $gateway = new AccountGateway();
 
-        $users = $gateway->findAll();
+        $accounts = $gateway->findAllWithMembership(self::CLUB_ID);
 
-        $newAdherents = array_values(array_filter($users, fn($u) => $u['status'] === 'pending'));
-        $adherents    = array_values(array_filter($users, fn($u) => $u['status'] !== 'pending'));
+        $newAdherents = self::filterByMembershipState($accounts, 'pending');
+        $adherents = self::filterByMembershipState($accounts, 'validated');
 
         return [
             "newAdherents" => $newAdherents,
@@ -51,20 +57,48 @@ final class Admin
         ];
     }
 
-    public function getMemberById(int $id) {
-        $gateway = new AccountGateway();
-
-        $data = $gateway->findById($id);
-        $user = !empty($data) ? $data[0] : null;
-
-        return $user;
-    }
-
-    public function validateMembership(int $id): bool
+    /**
+     * Get an account with its ID, to display it in the account page.
+     *
+     * @param int $id The ID of the account.
+     *
+     * @return ?array The account row, or `null` if no account has this ID.
+     */
+    public function getMemberById(int $id): ?array
     {
         $gateway = new AccountGateway();
 
-        return $gateway->validate($id);
+        return $gateway->findById($id)[0] ?? null;
+    }
+
+    /**
+     * Validate the membership of an account in the club.
+     *
+     * @param int $accountId The ID of the account to validate.
+     *
+     * @return bool `true` if the membership is now validated, otherwise `false`.
+     */
+    public function validateMembership(int $accountId): bool
+    {
+        $gateway = new AdhesionGateway();
+
+        return $gateway->validate($accountId, self::CLUB_ID);
+    }
+
+    /**
+     * Keep the account rows whose membership is in the given state.
+     *
+     * @param array $accounts Account rows holding a `membership_state` column.
+     * @param string $state The `ADHESION.state` value to keep: `pending`, `validated` or `rejected`.
+     *
+     * @return array The matching rows, re-indexed from 0.
+     */
+    private static function filterByMembershipState(array $accounts, string $state): array
+    {
+        return array_values(array_filter(
+            $accounts,
+            fn(array $account): bool => ($account['membership_state'] ?? 'pending') === $state
+        ));
     }
 
     public function deleteUserAccount(int $id): bool
@@ -85,7 +119,6 @@ final class Admin
     {
         $gateway = new RoomGateway();
 
-        // The database columns are snake_case, the Room object expects camelCase keys
         return array_map(
             fn(array $row) => new Room([
                 'id'         => (int) $row['room_id'],
@@ -111,6 +144,7 @@ final class Admin
     }
 
     // Reports
+
     public const RESOLVED_PERIODS = [
         '1m' => '1 month',
         '3m' => '3 months',
@@ -215,28 +249,50 @@ final class Admin
 
     public function getEvents(): array
     {
-        $tournamentGateway = new TournamentGateway();
+        $reservationGateway = new ReservationGateway();
         $assemblyGateway = new GeneralAssemblyGateway();
 
         return [
-            "tournaments" => $tournamentGateway->findAll(),
+            "tournaments" => $reservationGateway->findUpcomingTournaments(),
             "assemblies"  => $assemblyGateway->findAll()
         ];
     }
 
-    public function createTournament(string $name, string $format, string $startDate, int $duration): void
+    /**
+     * Organize a tournament as an administrator. Unlike members, administrators don't need
+     * the tournament organization right.
+     *
+     * @param int $accountId The ID of the administrator account recorded as the organizer.
+     * @param \DateTimeImmutable $startDate The start date of the tournament.
+     * @param int $duration The duration of the tournament, in minutes.
+     * @param array $poolTableIds The IDs of the pool tables reserved for the tournament.
+     *
+     * @return int The ID of the new tournament.
+     *
+     * @throws \DomainException Any error of `User::checkTournamentSlot`.
+     */
+    public function createTournament(int $accountId, \DateTimeImmutable $startDate, int $duration, array $poolTableIds): int
     {
-        $gateway = new TournamentGateway();
+        User::checkTournamentSlot($startDate, $duration, $poolTableIds);
 
-        $gateway->insert($name, $format, $startDate, $duration);
+        $gateway = new ReservationGateway();
+
+        return $gateway->insertTournament($accountId, $startDate, $duration, $poolTableIds);
     }
 
-    public function deleteTournament(int $id): void
+    /**
+     * Delete any tournament, whoever organized it and even if it has started.
+     *
+     * @param int $tournamentId The ID of the tournament.
+     *
+     * @throws \DomainException 404 if the tournament doesn't exist.
+     */
+    public function deleteTournament(int $tournamentId): void
     {
-        $gateway = new TournamentGateway();
+        $gateway = new ReservationGateway();
 
-        $gateway->delete($id);
+        if (!$gateway->deleteTournament($tournamentId)) {
+            throw new \DomainException("This tournament doesn't exist", 404);
+        }
     }
 }
-
-?>

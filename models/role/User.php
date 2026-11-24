@@ -8,6 +8,7 @@ use models\dal\gateways\NotificationGateway;
 use models\dal\gateways\AccountGateway;
 use models\dal\gateways\ReservationGateway;
 use models\dal\gateways\PoolTableGateway;
+use models\dal\gateways\GeneralAssemblyGateway;
 use DateTimeImmutable;
 
 final class User
@@ -33,17 +34,26 @@ final class User
     }
 
     /**
-     * Create a notification for a specified account.
-     * 
+     * Create a notification for a specified account and optionally email it.
+     *
      * @param string $description The description of the notification.
      * @param DateTimeImmutable $date The creation date of the notification.
      * @param int $accountId The account associated to the notification.
+     * @param bool $isEmail Whether the notification is also sent by email.
      */
-    public function createNotification(string $description, DateTimeImmutable $date, int $accountId)
+    public function createNotification(string $description, DateTimeImmutable $date, int $accountId, bool $isEmail): void
     {
         $notificationGateway = new NotificationGateway();
-
         $notificationGateway->insert($description, $date, false, $accountId);
+
+        if ($isEmail) {
+            $accountGateway = new AccountGateway();
+            $account = $accountGateway->findById($accountId);
+
+            if ($account !== null && $account['isEmail']) {
+                sendEmail($account['email'], $description, $date);
+            }
+        }
     }
 
     /**
@@ -74,6 +84,29 @@ final class User
         $notificationGateway = new NotificationGateway();
 
         return $notificationGateway->findUnreadByAccount($accountId);
+    }
+
+    /**
+     * Get the name of an account, to display it in the pages.
+     *
+     * @param int $accountId The ID of the account.
+     *
+     * @return ?array The `first_name` and `last_name` of the account, or `null` if it doesn't exist.
+     */
+    public function getAccountName(int $accountId): ?array
+    {
+        $g = new AccountGateway();
+
+        $account = $g->findById($accountId)[0] ?? null;
+
+        if ($account === null) {
+            return null;
+        }
+
+        return [
+            'first_name' => $account['first_name'],
+            'last_name' => $account['last_name'],
+        ];
     }
 
     /**
@@ -113,18 +146,146 @@ final class User
         return($g->update($paramsUser));
     }
 
-    public function getTournaments(): array
+    /**
+     * Get all the general assemblies of the club.
+     *
+     * @return array The general assemblies, the most recent first.
+     */
+    public function getGeneralAssemblies(): array
     {
-        $g = new TournamentGateway();
- 
+        $g = new GeneralAssemblyGateway();
+
         return $g->findAll();
     }
 
-    public function createTournament(string $name, string $format, DateTimeImmutable $startDate, int $duration): int
+    // Tournament
+
+    /**
+     * Get the tournaments that have not started yet.
+     *
+     * @return array The upcoming tournaments, the soonest first.
+     */
+    public function getTournaments(): array
     {
-        $g = new TournamentGateway();
- 
-        return $g->insert($name, $format, $startDate->format('Y-m-d H:i:s'), $duration);
+        $g = new ReservationGateway();
+
+        return $g->findUpcomingTournaments();
+    }
+
+    /**
+     * Tell whether an account has the right to organize tournaments.
+     *
+     * @param int $accountId The ID of the account.
+     *
+     * @return bool `true` if the account exists and its "tournament organization" right is granted.
+     */
+    public function canOrganizeTournaments(int $accountId): bool
+    {
+        $g = new AccountGateway();
+
+        $account = $g->findById($accountId)[0] ?? null;
+
+        return $account !== null && (bool) $account['is_tournament'];
+    }
+
+    /**
+     * Organize a tournament as a member: the account must have the tournament organization right.
+     *
+     * @param int $accountId The ID of the organizer account.
+     * @param DateTimeImmutable $startDate The start date of the tournament.
+     * @param int $duration The duration of the tournament, in minutes.
+     * @param array $poolTableIds The IDs of the pool tables reserved for the tournament.
+     *
+     * @return int The ID of the new tournament.
+     *
+     * @throws \DomainException 403 without the right, or any error of `checkTournamentSlot`.
+     */
+    public function createMyTournament(int $accountId, DateTimeImmutable $startDate, int $duration, array $poolTableIds): int
+    {
+        if (!$this->canOrganizeTournaments($accountId)) {
+            throw new \DomainException("You don't have the right to organize tournaments", 403);
+        }
+
+        self::checkTournamentSlot($startDate, $duration, $poolTableIds);
+
+        $g = new ReservationGateway();
+
+        return $g->insertTournament($accountId, $startDate, $duration, $poolTableIds);
+    }
+
+    /**
+     * Cancel a tournament organized by the account, before it starts.
+     *
+     * @param int $accountId The ID of the account asking for the cancellation.
+     * @param int $tournamentId The ID of the tournament.
+     *
+     * @throws \DomainException 404 if the tournament doesn't exist, 403 if the account isn't its organizer,
+     *                          409 if it has already started.
+     */
+    public function cancelMyTournament(int $accountId, int $tournamentId): void
+    {
+        $g = new ReservationGateway();
+
+        $tournament = $g->findTournamentById($tournamentId);
+
+        if ($tournament === null) {
+            throw new \DomainException("This tournament doesn't exist", 404);
+        }
+
+        if ((int) $tournament['account_id'] !== $accountId) {
+            throw new \DomainException("Only the organizer can cancel this tournament", 403);
+        }
+
+        if (new DateTimeImmutable($tournament['start_date']) <= new DateTimeImmutable()) {
+            throw new \DomainException("A tournament that has started can't be cancelled", 409);
+        }
+
+        $g->deleteTournament($tournamentId);
+    }
+
+    /**
+     * Check that a tournament can take place: it starts in the future, on existing pool tables
+     * that have no reservation during its time slot.
+     *
+     * @param DateTimeImmutable $startDate The start date of the tournament.
+     * @param int $duration The duration of the tournament, in minutes.
+     * @param array $poolTableIds The IDs of the pool tables reserved for the tournament.
+     *
+     * @throws \DomainException 400 if the date is past, the duration isn't positive, no table is given
+     *                          or a table doesn't exist; 409 if a table is already reserved.
+     */
+    public static function checkTournamentSlot(DateTimeImmutable $startDate, int $duration, array $poolTableIds): void
+    {
+        if ($startDate <= new DateTimeImmutable()) {
+            throw new \DomainException("A tournament must start in the future", 400);
+        }
+
+        if ($duration <= 0) {
+            throw new \DomainException("A tournament must last at least one minute", 400);
+        }
+
+        if ($poolTableIds === []) {
+            throw new \DomainException("A tournament needs at least one table", 400);
+        }
+
+        $tableGateway = new PoolTableGateway();
+
+        $existingIds = array_map('intval', array_column($tableGateway->findAll(), 'pool_table_id'));
+
+        if (array_diff($poolTableIds, $existingIds) !== []) {
+            throw new \DomainException("A selected table doesn't exist", 400);
+        }
+
+        $reservationGateway = new ReservationGateway();
+
+        $busyTableNumbers = $reservationGateway->findBusyTableNumbers($poolTableIds, $startDate, $duration);
+
+        if ($busyTableNumbers !== []) {
+            throw new \DomainException(
+                "These tables are already reserved during this time slot: " . implode(', ', $busyTableNumbers),
+                409
+            );
+        }
     }
 
     /**
@@ -210,5 +371,3 @@ final class User
         return $reservationGateway->delete($id);
     }
 }
-
-?>

@@ -5,98 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendrier — Compagnon Billard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            felt: { DEFAULT: '#1F4D3D', light: '#2C6650', dark: '#153A2D' },
-            brass: { DEFAULT: '#C69B3D', light: '#E2C784' },
-            wood: '#7A4B28',
-            ink: '#1C1F1D',
-            paper: '#FAF9F5',
-            line: '#E4E1D8',
-            available: '#2F8F5B',
-            occupied: '#C0392B',
-            pending: '#C69B3D',
-            outoforder: '#8C8C88'
-          },
-          fontFamily: {
-            display: ['Fraunces', 'serif'],
-            sans: ['Inter', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-
-  <style type="text/tailwindcss">
-    @layer components {
-      .nav-group-title {
-        @apply mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40;
-      }
-
-      .nav-link {
-        @apply flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white;
-      }
-
-      .nav-link-active {
-        @apply flex items-center rounded-md bg-white/10 px-3 py-2 font-medium text-white;
-      }
-
-      .page-header {
-        @apply flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-5 sm:px-8;
-      }
-
-      .page-title {
-        @apply font-display text-2xl;
-      }
-
-      .page-subtitle {
-        @apply mt-0.5 text-sm text-ink/45;
-      }
-
-      .card {
-        @apply rounded-xl border border-line bg-white shadow-sm;
-      }
-
-      .card-title {
-        @apply font-display text-lg;
-      }
-
-      .section-label {
-        @apply mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40;
-      }
-
-      .form-input-compact {
-        @apply rounded-lg border border-line bg-white px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-felt/30;
-      }
-
-      .view-toggle-btn {
-        @apply rounded-md px-3 py-1.5 text-xs font-medium transition-colors text-ink/60 hover:text-ink;
-      }
-
-      .view-toggle-btn-active {
-        @apply rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-felt shadow-sm;
-      }
-
-      .closed-slot {
-        @apply bg-line/45 text-ink/30 select-none flex items-center justify-center text-[10px] uppercase font-medium tracking-wider;
-      }
-
-      .open-slot {
-        @apply bg-transparent transition-colors hover:bg-paper/80;
-      }
-
-      .nav-arrow-btn {
-        @apply flex h-8 w-8 items-center justify-center rounded-md border border-line text-sm font-semibold text-ink/70 hover:bg-paper hover:text-ink transition-colors active:scale-95;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="{{ basePath }}/css/app.css">
 </head>
 
 <body class="bg-paper text-ink">
@@ -106,7 +17,7 @@
 
   <!-- SIDEBAR -->
   <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 lg:translate-x-0">
-    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
+    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18"/>
       </svg>
@@ -135,6 +46,7 @@
           <li><a href="{{ basePath }}/user/view-event" class="nav-link">Événements</a></li>
         </ul>
       </div>
+      {% if isAdmin %}
       <div>
         <p class="nav-group-title">Administration</p>
         <ul class="space-y-1 text-sm">
@@ -144,14 +56,52 @@
           <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
         </ul>
       </div>
+      {% endif %}
     </nav>
 
-    <!-- PROFIL & LOGOUT -->
+    <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
     <div class="relative border-t border-white/10 px-4 py-4">
+      <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
+        <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <p class="text-sm font-medium">Notifications</p>
+          <form method="post" action="{{ basePath }}/user/read-notification">
+            <input type="hidden" name="redirect" value="/user/view-calendar">
+            <button id="notifications-read" type="submit" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
+          </form>
+        </div>
+        <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
+          {% for notification in notifications %}
+              <li>
+                  <div class="flex gap-2.5 px-4 py-3">
+                      <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
+                      <span>
+                          <span class="block font-medium">{{ notification.description }}</span>
+                          <span class="block text-xs text-ink/45">{{ notification.notification_date|date('d/m/Y à H:i') }}</span>
+                      </span>
+                  </div>
+              </li>
+          {% endfor %}
+        </ul>
+      </div>
+
       <div class="flex items-center gap-1">
         <a href="{{ basePath }}/user/view-my-account" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">LP</span>
-          <span class="truncate text-xs text-white">Laurent Provot</span>
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">{{ currentUser ? ((currentUser.first_name|first|upper) ~ (currentUser.last_name|first|upper)) : '' }}</span>
+          <span class="truncate text-xs text-white">{{ currentUser ? (currentUser.first_name ~ ' ' ~ currentUser.last_name) : '' }}</span>
+        </a>
+        <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel" aria-expanded="false" class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white{% if notifications is empty %} hidden{% endif %}">{{ notifications|length }}</span>
+        </button>
+        <a href="{{ basePath }}/user/logout" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <path d="M16 17l5-5-5-5"/>
+            <path d="M21 12H9"/>
+          </svg>
         </a>
       </div>
     </div>
@@ -160,7 +110,7 @@
   <div class="lg:pl-64">
     <!-- MOBILE TOPBAR -->
     <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
-      <button id="menu-open" type="button" aria-label="Ouvrir le menu" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10">
+      <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
@@ -183,90 +133,11 @@
     </header>
 
     <main class="space-y-6 p-4 sm:p-8">
-      
-      <!-- BARRE DE RECHERCHE + BOUTONS MOIS/SEMAINE -->
-      <section class="card p-4">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div class="relative flex-1">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-ink/40">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </div>
-            <input 
-              type="text" 
-              placeholder="Rechercher par adhérent, numéro de table, événement ou filtre..." 
-              class="w-full rounded-lg border border-line bg-paper/50 py-2 pl-10 pr-24 text-sm text-ink placeholder:text-ink/35 focus:border-felt focus:bg-white focus:outline-none focus:ring-2 focus:ring-felt/30"
-              title="Barre de recherche (bientôt disponible)"
-            >
-            <div class="absolute inset-y-0 right-1 flex items-center pr-1.5">
-              <button type="button" class="flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink/65 hover:bg-paper" title="Options de filtrage détaillées">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
-                </svg>
-                <span>Filtres</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- COMMUTATEUR VUE MOIS / SEMAINE -->
-          <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0">
-            <span class="text-xs font-medium text-ink/40 uppercase tracking-wider hidden sm:inline">Affichage :</span>
-            <div class="inline-flex rounded-lg border border-line bg-paper p-1">
-              <button id="view-month-btn" type="button" class="view-toggle-btn-active flex items-center gap-1.5">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <span>Mois</span>
-              </button>
-              <button id="view-week-btn" type="button" class="view-toggle-btn flex items-center gap-1.5">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="8" y1="6" x2="21" y2="6"></line>
-                  <line x1="8" y1="12" x2="21" y2="12"></line>
-                  <line x1="8" y1="18" x2="21" y2="18"></line>
-                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                </svg>
-                <span>Semaine</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- CALENDRIER + DETAIL -->
+      <!-- CALENDAR + DETAIL -->
       <div class="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
         <div>
-          <!-- VUE PAR MOIS -->
-          <section id="month-container" class="card p-6">
-            <div class="mb-4 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <button id="btn-prev-month" type="button" aria-label="Mois précédent" class="nav-arrow-btn">‹</button>
-                <button id="btn-today-month" type="button" class="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-paper">Aujourd'hui</button>
-                <button id="btn-next-month" type="button" aria-label="Mois suivant" class="nav-arrow-btn">›</button>
-              </div>
-              <p id="month-title" class="card-title select-none">Septembre 2026</p>
-              <div class="w-16"></div>
-            </div>
-            <div class="mb-2 grid grid-cols-7 text-xs font-medium text-ink/40 text-center">
-              <div class="py-1">Lun</div>
-              <div class="py-1">Mar</div>
-              <div class="py-1">Mer</div>
-              <div class="py-1">Jeu</div>
-              <div class="py-1">Ven</div>
-              <div class="py-1">Sam</div>
-              <div class="py-1">Dim</div>
-            </div>
-            <div id="month-grid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
-          </section>
-
-          <!-- VUE PAR SEMAINE -->
-          <section id="week-container" class="card hidden p-6 overflow-hidden">
+          <!-- WEEK VIEW -->
+          <section id="week-container" class="card shadow-xs p-6 overflow-hidden">
             <div class="mb-4 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <button id="btn-prev-week" type="button" aria-label="Semaine précédente" class="nav-arrow-btn">‹</button>
@@ -287,19 +158,19 @@
               </div>
             </div>
 
-            <!-- Légende -->
+            <!-- Legend -->
             <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-ink/60">
-              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-line bg-line/50"></span> Salle fermée</span>
-              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-line bg-white"></span> Créneau disponible</span>
-              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-felt"></span> Réservation</span>
-              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-brass"></span> Tournoi</span>
-              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-wood"></span> Assemblée</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-line bg-line/50"></span> Salle fermée</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-line bg-white"></span> Créneau disponible</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-felt"></span> Réservation</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-brass"></span> Tournoi</span>
+              <span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm bg-wood"></span> Assemblée</span>
             </div>
           </section>
         </div>
 
-        <!-- DETAILS DU JOUR SELECTIONNE -->
-        <section class="card p-5">
+        <!-- SELECTED DAY DETAILS -->
+        <section class="card shadow-xs p-5">
           <p id="selected-day-label" class="section-label">22/09/2026</p>
           <ul id="selected-day-list" class="space-y-3 text-sm"></ul>
           <a
@@ -319,10 +190,10 @@
     </main>
   </div>
 
-  <!-- SCRIPT DU CALENDRIER (NAVIGATION FONCTIONNELLE) -->
+  <!-- CALENDAR SCRIPT (WORKING NAVIGATION) -->
   <script>
-    // Événements répartis sur plusieurs mois pour tester la navigation
-    // Réservations réelles chargées depuis le serveur
+    // Events spread over several months to test the navigation
+    // Real reservations loaded from the server
     const EVENTS = {{ reservationsJson | raw }} || [];
 
     function reserveFromCell(isoString) {
@@ -344,8 +215,8 @@
       assembly: 'bg-wood/20 border-l-2 border-wood text-wood font-semibold'
     };
 
-    // Horaires d'ouverture de la salle :
-    // Lun-Ven : 10h à 23h | Sam-Dim : 9h à 20h
+    // Opening hours of the room:
+    // Mon-Fri: 10am to 11pm | Sat-Sun: 9am to 8pm
     const OPENING_HOURS = {
       1: { start: 10, end: 23, label: '10h – 23h' },
       2: { start: 10, end: 23, label: '10h – 23h' },
@@ -360,7 +231,6 @@
     let currentMonth = 8;
     let currentDay = 22;
     let selectedDateISO = '2026-09-22';
-    let currentView = 'month';
 
     const BASE_PATH = '{{ basePath }}' || '';
 
@@ -405,7 +275,7 @@
         return;
       }
 
-      // Regroupe les réservations par heure : { hour: [ev1, ev2, ...] }
+      // Groups the reservations by hour: { hour: [ev1, ev2, ...] }
       const byHour = {};
       matchingEvents.forEach(ev => {
         if (!byHour[ev.hour]) byHour[ev.hour] = [];
@@ -431,7 +301,7 @@
           `;
         }
 
-        // Plusieurs réservations à la même heure : entrée cliquable + sous-menu
+        // Several reservations at the same hour: clickable entry + submenu
         return `
           <li>
             <button type="button" class="day-hour-toggle w-full rounded-lg border border-brass/40 bg-brass/10 p-2.5 text-left transition-colors hover:bg-brass/20">
@@ -452,7 +322,7 @@
         `;
       }).join('');
 
-      // Permet d'ouvrir/fermer le sous-menu "réservations multiples"
+      // Opens/closes the "multiple reservations" submenu
       listElem.querySelectorAll('.day-hour-toggle').forEach(btn => {
         btn.addEventListener('click', () => {
           const list = btn.nextElementSibling;
@@ -461,60 +331,7 @@
       });
     }
 
-    // Rendu du mois
-    function renderMonthView() {
-      const titleElem = document.getElementById('month-title');
-      const gridElem = document.getElementById('month-grid');
-
-      const dateObj = new Date(currentYear, currentMonth, 1);
-      titleElem.textContent = capitalize(dateObj.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
-
-      gridElem.innerHTML = '';
-
-      const firstDayOffset = (dateObj.getDay() + 6) % 7;
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-      for (let i = 0; i < firstDayOffset; i++) {
-        const empty = document.createElement('div');
-        empty.className = 'opacity-10';
-        gridElem.appendChild(empty);
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const cellISO = formatISO(currentYear, currentMonth, day);
-        const isSelected = (cellISO === selectedDateISO);
-        const dayEvents = EVENTS.filter(ev => ev.date === cellISO);
-
-        const dotsHtml = dayEvents
-          .map(ev => `<span class="inline-block h-1.5 w-1.5 rounded-full ${EVENT_COLORS[ev.type]}"></span>`)
-          .join('');
-
-        const cell = document.createElement('div');
-        cell.className = `month-day-cell h-12 cursor-pointer rounded-lg border px-1.5 py-1.5 text-xs sm:h-16 sm:px-2 transition ${
-          isSelected ? 'border-felt bg-felt/5 font-bold text-felt-dark' : 'border-line hover:bg-paper'
-        }`;
-        cell.innerHTML = `
-          <span>${day}</span>
-          <div class="mt-1.5 flex gap-1 flex-wrap">${dotsHtml}</div>
-        `;
-
-        cell.addEventListener('click', () => {
-          currentDay = day;
-          document.querySelectorAll('.month-day-cell').forEach(c => {
-            c.classList.remove('border-felt', 'bg-felt/5', 'font-bold', 'text-felt-dark');
-            c.classList.add('border-line');
-          });
-          cell.classList.remove('border-line');
-          cell.classList.add('border-felt', 'bg-felt/5', 'font-bold', 'text-felt-dark');
-          updateDayDetails(cellISO);
-          reserveFromCell(cellISO);
-        });
-
-        gridElem.appendChild(cell);
-      }
-    }
-
-    // Rendu de la semaine
+    // Week rendering
     function renderWeekView() {
       const baseDate = new Date(currentYear, currentMonth, currentDay);
       const monday = getMondayDate(baseDate);
@@ -594,13 +411,13 @@
 
             if (evs.length === 1) {
               const ev = evs[0];
-              evHtml = `<div class="mx-0.5 rounded p-1 text-[10px] truncate shadow-xs ${EVENT_BADGE_STYLES[ev.type]}" title="${ev.title}">${ev.title}</div>`;
+              evHtml = `<div class="mx-0.5 rounded-sm p-1 text-[10px] truncate shadow-2xs ${EVENT_BADGE_STYLES[ev.type]}" title="${ev.title}">${ev.title}</div>`;
             } else if (evs.length > 1) {
-              evHtml = `<div class="mx-0.5 rounded p-1 text-[10px] font-semibold shadow-xs bg-brass/25 border-l-2 border-brass text-ink" title="Plusieurs réservations à cette heure">Réservations multiples</div>`;
+              evHtml = `<div class="mx-0.5 rounded-sm p-1 text-[10px] font-semibold shadow-2xs bg-brass/25 border-l-2 border-brass text-ink" title="Plusieurs réservations à cette heure">Réservations multiples</div>`;
             }
 
             rowHtml += `
-              <div class="h-full border-l border-line/60 ${isSelected ? 'bg-felt/[0.03]' : ''} open-slot p-1 flex items-center">
+              <div class="h-full border-l border-line/60 ${isSelected ? 'bg-felt/3' : ''} open-slot p-1 flex items-center">
                 ${evHtml}
               </div>
             `;
@@ -610,23 +427,6 @@
         row.innerHTML = rowHtml;
         rowsElem.appendChild(row);
       }
-    }
-
-    function changeMonth(delta) {
-      currentMonth += delta;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear -= 1;
-      } else if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear += 1;
-      }
-      const maxDays = new Date(currentYear, currentMonth + 1, 0).getDate();
-      if (currentDay > maxDays) currentDay = maxDays;
-
-      selectedDateISO = formatISO(currentYear, currentMonth, currentDay);
-      renderMonthView();
-      updateDayDetails(selectedDateISO);
     }
 
     function changeWeek(deltaDays) {
@@ -642,17 +442,6 @@
       updateDayDetails(selectedDateISO);
     }
 
-    document.getElementById('btn-prev-month').addEventListener('click', () => changeMonth(-1));
-    document.getElementById('btn-next-month').addEventListener('click', () => changeMonth(1));
-    document.getElementById('btn-today-month').addEventListener('click', () => {
-      currentYear = 2026;
-      currentMonth = 8;
-      currentDay = 22;
-      selectedDateISO = '2026-09-22';
-      renderMonthView();
-      updateDayDetails(selectedDateISO);
-    });
-
     document.getElementById('btn-prev-week').addEventListener('click', () => changeWeek(-7));
     document.getElementById('btn-next-week').addEventListener('click', () => changeWeek(7));
     document.getElementById('btn-today-week').addEventListener('click', () => {
@@ -664,51 +453,119 @@
       updateDayDetails(selectedDateISO);
     });
 
-    const viewMonthBtn = document.getElementById('view-month-btn');
-    const viewWeekBtn = document.getElementById('view-week-btn');
-    const monthContainer = document.getElementById('month-container');
-    const weekContainer = document.getElementById('week-container');
-
-    viewMonthBtn.addEventListener('click', () => {
-      currentView = 'month';
-      viewMonthBtn.className = 'view-toggle-btn-active flex items-center gap-1.5';
-      viewWeekBtn.className = 'view-toggle-btn flex items-center gap-1.5';
-      monthContainer.classList.remove('hidden');
-      weekContainer.classList.add('hidden');
-      renderMonthView();
-    });
-
-    viewWeekBtn.addEventListener('click', () => {
-      currentView = 'week';
-      viewWeekBtn.className = 'view-toggle-btn-active flex items-center gap-1.5';
-      viewMonthBtn.className = 'view-toggle-btn flex items-center gap-1.5';
-      monthContainer.classList.add('hidden');
-      weekContainer.classList.remove('hidden');
-      renderWeekView();
-    });
-
-    renderMonthView();
+    renderWeekView();
     updateDayDetails(selectedDateISO);
 
-    const menuOpen = document.getElementById('menu-open');
-    const menuClose = document.getElementById('menu-close');
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('menu-overlay');
+  </script>
 
-    menuOpen.addEventListener('click', () => {
-      sidebar.classList.remove('-translate-x-full');
-      overlay.classList.remove('opacity-0', 'pointer-events-none');
-    });
+  <!-- MENU & NOTIFICATIONS SCRIPT -->
+  <script>
+    (function () {
+      const DESKTOP_MIN_WIDTH = 1024;
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('menu-overlay');
+      const menuOpenButton = document.getElementById('menu-open');
+      const menuCloseButton = document.getElementById('menu-close');
+      const notificationsToggle = document.getElementById('notifications-toggle');
+      const notificationsPanel = document.getElementById('notifications-panel');
+      const notificationsCount = document.getElementById('notifications-count');
+      const notificationsReadButton = document.getElementById('notifications-read');
 
-    menuClose.addEventListener('click', () => {
-      sidebar.classList.add('-translate-x-full');
-      overlay.classList.add('opacity-0', 'pointer-events-none');
-    });
+      /**
+       * Checks whether the viewport uses the desktop layout.
+       *
+       * @returns {boolean} True when the sidebar is permanently visible.
+       */
+      function isDesktop() {
+        return window.innerWidth >= DESKTOP_MIN_WIDTH;
+      }
 
-    overlay.addEventListener('click', () => {
-      sidebar.classList.add('-translate-x-full');
-      overlay.classList.add('opacity-0', 'pointer-events-none');
-    });
+      /**
+       * Checks whether the mobile side menu is currently open.
+       *
+       * @returns {boolean} True when the sidebar is slid in on mobile.
+       */
+      function isMenuOpen() {
+        return !sidebar.classList.contains('-translate-x-full');
+      }
+
+      /**
+       * Opens or closes the mobile side menu.
+       *
+       * @param {boolean} isOpen - Whether the menu should be visible.
+       * @returns {void}
+       * Slides the sidebar, toggles the overlay, syncs the ARIA state
+       * and locks page scroll while the menu is open.
+       */
+      function setMenuOpen(isOpen) {
+        sidebar.classList.toggle('-translate-x-full', !isOpen);
+        overlay.classList.toggle('opacity-0', !isOpen);
+        overlay.classList.toggle('pointer-events-none', !isOpen);
+        menuOpenButton.setAttribute('aria-expanded', String(isOpen));
+        document.body.classList.toggle('overflow-hidden', isOpen && !isDesktop());
+
+        if (isOpen) {
+          menuCloseButton.focus();
+        } else if (document.activeElement === menuCloseButton) {
+          menuOpenButton.focus();
+        }
+      }
+
+      /**
+       * Shows or hides the notifications panel.
+       *
+       * @param {boolean} isOpen - Whether the panel should be visible.
+       * @returns {void}
+       */
+      function setNotificationsOpen(isOpen) {
+        notificationsPanel.classList.toggle('hidden', !isOpen);
+        notificationsToggle.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      /**
+       * Marks every notification as read.
+       *
+       * @returns {void}
+       * Hides the unread counter and the unread dots of the list.
+       */
+      function markNotificationsAsRead() {
+        notificationsCount.classList.add('hidden');
+        notificationsPanel.querySelectorAll('.notification-dot').forEach(dot => dot.classList.add('invisible'));
+      }
+
+      menuOpenButton.addEventListener('click', () => setMenuOpen(true));
+      menuCloseButton.addEventListener('click', () => setMenuOpen(false));
+      overlay.addEventListener('click', () => setMenuOpen(false));
+      sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+
+      notificationsToggle.addEventListener('click', event => {
+        event.stopPropagation();
+        setNotificationsOpen(notificationsPanel.classList.contains('hidden'));
+      });
+      notificationsReadButton.addEventListener('click', markNotificationsAsRead);
+
+      document.addEventListener('click', event => {
+        if (!notificationsPanel.contains(event.target)) {
+          setNotificationsOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') {
+          return;
+        }
+        setNotificationsOpen(false);
+        if (!isDesktop() && isMenuOpen()) {
+          setMenuOpen(false);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (isDesktop() && isMenuOpen()) {
+          setMenuOpen(false);
+        }
+      });
+    })();
   </script>
 
 </body>

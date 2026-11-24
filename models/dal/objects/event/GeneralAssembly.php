@@ -6,8 +6,6 @@ namespace models\dal\objects\event;
 
 use models\dal\objects\event\Event;
 
-use DateTimeImmutable;
-
 class GeneralAssembly extends Event
 {
     private string $name;
@@ -42,5 +40,3 @@ class GeneralAssembly extends Event
         $this->roomId = $roomId;
     }
 }
-
-?>

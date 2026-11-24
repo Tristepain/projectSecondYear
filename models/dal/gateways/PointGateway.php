@@ -9,23 +9,6 @@ use PDO;
 final class PointGateway extends Gateway
 {
     /**
-     * Find a point with its ID.
-     * 
-     * @param int $id It is the ID of the point that we are looking for.
-     * 
-     * @return array We return the found row, otherwise an empty array.
-     */
-    public function findById(int $id): array
-    {
-        $query = "SELECT * FROM point
-            WHERE point_id = :id";
-
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
-    /**
      * Find all points.
      * 
      * @return array We return all found points.
@@ -55,5 +38,3 @@ final class PointGateway extends Gateway
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 }
-
-?>

@@ -9,7 +9,6 @@ use models\dal\objects\roomElement\RoomElement;
 use models\dal\objects\roomElement\PoolTable;
 use models\dal\objects\roomElement\Point;
 use models\dal\objects\roomElement\Schedule;
-
 use ValueError;
 
 class RoomElementFactory implements IFactory
@@ -39,5 +38,3 @@ class RoomElementFactory implements IFactory
         return $element;
      }
 }
-
-?>

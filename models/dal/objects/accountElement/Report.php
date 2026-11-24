@@ -68,5 +68,3 @@ class Report extends AccountElement
         $this->poolTableId = $poolTableId;
     }
 }
-
-?>

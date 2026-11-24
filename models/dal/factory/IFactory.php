@@ -10,5 +10,3 @@ interface IFactory
 {
     public static function create(String $type, array $params): Data;
 }
-
-?>

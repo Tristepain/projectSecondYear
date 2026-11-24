@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace models\dal\gateways;
 
-use models\dal\objects\Account;
 use PDO;
 use DateTimeImmutable;
 
@@ -45,22 +44,45 @@ final class AccountGateway extends Gateway
     }
 
     /**
-     * Verify if an account login correspond to an account.
+     * Find the data needed to authenticate an account with its email address.
      *
-     * @param string $email It is the email address of the account that we are looking for.
-     * @param string $passwordHash It is the password hash of the account that we are looking for.
+     * @param string $email It is the email address typed in the login form.
+     * @param int $clubId It is the club whose membership state is read.
      *
-     * @return array We return the found Account, otherwise an empty array.
+     * @return ?array The `account_id`, `password_hash`, `is_admin` and `membership_state` of the account,
+     *                or `null` if no account uses this email address.
      */
-    public function findAccount(string $email, string $passwordHash): array
+    public function findCredentialsByEmail(string $email, int $clubId): ?array
     {
-        $query = "SELECT * FROM account
-            WHERE email = :email";// AND passwordHash LIKE :passwordHash";
-        
-        $this->co->executeQuery($query,array(
-            ":email"=>array(trim($email),PDO::PARAM_STR)/*,
-            ":passwordHash"=>array($passwordHash,PDO::PARAM_STR)*/
-        ));
+        $query = "SELECT a.account_id, a.password_hash, a.is_admin, ad.state AS membership_state
+            FROM account a
+            LEFT JOIN adhesion ad ON ad.account_id = a.account_id AND ad.club_id = :club_id
+            WHERE a.email = :email";
+
+        $this->co->executeQuery($query, [
+            ':email' => [trim($email), PDO::PARAM_STR],
+            ':club_id' => [$clubId, PDO::PARAM_INT],
+        ]);
+
+        return $this->co->getResults()[0] ?? null;
+    }
+
+    /**
+     * Find all accounts with their membership state in a club.
+     *
+     * @param int $clubId It is the club whose membership state is read.
+     *
+     * @return array Every account row, with an extra `membership_state` column
+     *               (`null` when the account has no membership row for the club).
+     */
+    public function findAllWithMembership(int $clubId): array
+    {
+        $query = "SELECT a.*, ad.state AS membership_state
+            FROM account a
+            LEFT JOIN adhesion ad ON ad.account_id = a.account_id AND ad.club_id = :club_id
+            ORDER BY a.account_id DESC";
+
+        $this->co->executeQuery($query, [':club_id' => [$clubId, PDO::PARAM_INT]]);
 
         return $this->co->getResults();
     }
@@ -86,21 +108,6 @@ final class AccountGateway extends Gateway
     {
         $query = "SELECT * FROM account
             WHERE is_admin = true
-            ORDER BY account_id DESC";
-
-        $this->co->executeQuery($query);
-
-        return $this->co->getResults();
-    }
-
-    /**
-     * Find all accounts.
-     *
-     * @return array We return all found accounts.
-     */
-    public function findAll(): array
-    {
-        $query = "SELECT * FROM account
             ORDER BY account_id DESC";
 
         $this->co->executeQuery($query);
@@ -244,34 +251,16 @@ final class AccountGateway extends Gateway
     }
 
     /**
-     * Validate a pending membership: the user becomes a valid regular user.
-     * Only users whose status is `pending` are affected.
+     * Delete an account with its ID.
      *
-     * @param int $id It is the ID of the user that we want to validate.
-     *
-     * @return bool If the query is executed, we return `true`, else we return `false`.
-     */
-    public function validate(int $id): bool
-    {
-        $query = "UPDATE account
-                SET status = 'valid'
-                WHERE account_id = :id";
-
-        return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-    }
-
-    /**
-     * Delete a pending membership.
-     * An already validated member is never deleted by this method.
-     *
-     * @param int $id It is the ID of the pending user that we want to delete.
+     * @param int $id It is the ID of the account that we want to delete.
      *
      * @return bool If the query is executed, we return `true`, else we return `false`.
      */
     public function deleteAccount(int $id): bool
     {
         $query = "DELETE FROM account
-        WHERE account_id = :id";
+                WHERE account_id = :id";
 
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
@@ -294,44 +283,4 @@ final class AccountGateway extends Gateway
 
         return (bool) ($results[0]['is_admin'] ?? false);
     }
-
-    /**
-     * Convert a database row into a Account object.
-     *
-     * @param array $row A row returned by the database.
-     *
-     * @return Account The account built from the row.
-     */
-    public function toAccount(array $row): Account
-    {
-        return new Account([
-            'account_id'    => (int) ($row['account_id'] ?? 0),
-            'first_name'    => $row['first_name'] ?? '',
-            'last_name'     => $row['last_name'] ?? '',
-            'birth_date'    => !empty($row['birth_date'])
-                ? (new DateTimeImmutable((string) $row['birth_date']))->setTime(0, 0)
-                : null,
-            'street'        => $row['street'] ?? null,
-            'city'          => $row['city'] ?? null,
-            'postal_code'   => $row['postal_code'] ?? null,
-            'phone_number'  => $row['phone_number'] ?? null,
-            'email'         => $row['email'] ?? '',
-            'password_hash' => $row['password_hash'] ?? '',
-            'is_email'      => (bool) ($row['is_email'] ?? false),
-            'is_admin'      => (bool) ($row['is_admin'] ?? false),
-            'is_tournament' => (bool) ($row['is_tournament'] ?? false),
-        ]);
-    }
-
-    public function createAccount(string $passwordHash, string $email): bool
-    {
-        $query = "INSERT INTO account (password_hash, email) VALUES (:password_hash, :email)";
-
-        return $this->co->executeQuery($query, [
-            ':password_hash' => [$passwordHash, PDO::PARAM_STR],
-            ':email' => [$email, PDO::PARAM_STR]
-        ]);
-    }
 }
-
-?>

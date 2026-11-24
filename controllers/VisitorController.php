@@ -40,34 +40,6 @@ final class VisitorController
         return 'view-login';
     }
 
-    /**
-     * Redirect on the correct page.
-     *
-     * Accepts either an absolute path (starting with '/') like '/admin/view-members'
-     * or a relative visitor path like 'view-login' (will be prefixed with '/visitor/').
-     *
-     * @param string $page The page we want to go.
-     */
-    private static function redirectTo(string $page): never
-    {
-        global $basePath;
-
-        if($page == null || $page == '') {
-            header('Location: ' . $basePath);
-            exit;
-        }
-
-        // Chemin absolu (ex: '/admin/view-members') → on le prend tel quel
-        if (str_starts_with($page, '/')) {
-            header('Location: ' . $basePath . $page);
-            exit;
-        }
-
-        // Chemin relatif (ex: 'view-login') → préfixe /visitor/
-        header('Location: ' . $basePath . '/visitor/' . $page);
-        exit;
-    }
-
     public function __construct()
     {
         global $action;
@@ -95,12 +67,7 @@ final class VisitorController
 
                 // Authentification
                 case 'login':
-                    if(!isset($_POST["email"]) || !isset($_POST["password"])) {
-                        $this->viewLogin();
-                    }
-                    else {
-                        $this->login();
-                    }
+                    $this->login();
                     break;
 
                 case 'register':
@@ -139,34 +106,39 @@ final class VisitorController
     {
         global $twig;
 
-        echo $twig->render('signup.html');
+        echo $twig->render('password-forgotten.html');
     }
 
     // Authentification
-    private function login()
-    {
-        $email    = trim($_REQUEST['email']    ?? '');
-        $password = trim($_REQUEST['password'] ?? '');
 
-        // Vérification basique : champs non vides
-        if ($email === '' || $password === '') {
-            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
-            return;
+    private function login(): void
+    {
+        global $basePath;
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            error_log(sprintf(
+                'Login reached with %s instead of POST: check for a redirect in front of the application',
+                $_SERVER['REQUEST_METHOD']
+            ));
+            redirectTo('visitor', 'view-login');
         }
+
+        $email = $_POST['email'] ?? null;
+        $password = $_POST['password'] ?? null;
 
         $visitor = new Visitor();
 
-        if ($visitor->login($email, $password)) {
-
-            if ($_SESSION['role'] === 'admin') {
-                self::redirectTo('/admin/view-members');
-            } else {
-                self::redirectTo('/user/view-room');
-            }
-
-        } else {
-            $this->viewLogin(['loginFailed' => true, 'email' => $email]);
+        if (!Validation::validate_login_form($email, $password) || !$visitor->login($email, $password)) {
+            http_response_code(401);
+            $this->viewLogin([
+                'loginFailed' => true,
+                'email' => is_string($email) ? trim($email) : '',
+            ]);
+            return;
         }
+
+        redirectTo();
+        exit;
     }
 
     private function register()
@@ -179,7 +151,7 @@ final class VisitorController
 
         if(empty($errors)) {
             $visitor->register($_REQUEST["email"], Validation::hash_password($_REQUEST["password"]));
-            self::redirectTo('view-login');
+            redirectTo('visitor', 'view-login');
         }
     }
 
@@ -187,5 +159,3 @@ final class VisitorController
     {
     }
 }
-
-?>

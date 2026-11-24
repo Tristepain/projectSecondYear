@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace models\role;
 
 use models\dal\gateways\AccountGateway;
-use models\dal\objects\Account;
 
 final class Visitor
 {
+    /**
+     * ID of the club whose membership grants access. The application manages only one club for now.
+     */
+    private const CLUB_ID = 1;
+
     public static function isVisitor(): bool
     {
         return !(isset($_SESSION['accountId']));
@@ -26,48 +30,25 @@ final class Visitor
     {
         $accountGateway = new AccountGateway();
 
-        $rows = $accountGateway->findByEmail($email);
+        $account = $accountGateway->findCredentialsByEmail($email, self::CLUB_ID);
 
-        /*
-        var_dump(
-            $email,
-            $rows,
-            password_verify($password, $results['password_hash'] ?? '')
-        );
-        */
-
-        if (empty($rows) /*|| !password_verify($password, $results[0]['password_hash'])*/) {
+        if ($account === null || !password_verify($password, $account['password_hash'])) {
             return false;
         }
 
-        if($rows == NULL) {
-            $errors[] = "No account has been found";
+        $isAdmin = (bool) $account['is_admin'];
+
+        // Administrators skip the membership check so the club can never be locked out of its back office.
+        if (!$isAdmin && $account['membership_state'] !== 'validated') {
             return false;
         }
 
-        // A finir
+        // A new session ID prevents session fixation
+        session_regenerate_id(true);
 
-        // The hash stored in the database is checked against the typed password
-        if (!password_verify($password, $rows[0]['password_hash'])) {
-            return false;
-        }
+        $_SESSION['accountId'] = (int) $account['account_id'];
+        $_SESSION['role'] = $isAdmin ? 'admin' : 'user';
 
-        // Accounts waiting for validation can't log in yet
-        // strtolower + trim pour éviter les problèmes de casse ou d'espaces en base
-        if (strtolower(trim($rows[0]['status'] ?? '')) !== 'valid') {
-            return false;
-        }
-
-        $_SESSION['accountId'] = $rows[0]['account_id'] ?? null;
-
-        // PostgreSQL retourne les booléens sous forme de 't'/'f' via PDO
-        // 'f' est truthy en PHP, donc on doit comparer explicitement
-        $isAdmin = ($rows[0]['is_admin'] === 't' || $rows[0]['is_admin'] === true || $rows[0]['is_admin'] === 1);
-        if ($isAdmin) {
-            $_SESSION['role'] = 'admin';
-        } else {
-            $_SESSION['role'] = 'user';
-        }
         return true;
     }
 
@@ -108,5 +89,3 @@ final class Visitor
         }
     }
 }
-
-?>

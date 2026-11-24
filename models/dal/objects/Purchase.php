@@ -64,5 +64,3 @@ class Purchase extends Data
         $this->inventoryId = $inventoryId;
     }
 }
-
-?>

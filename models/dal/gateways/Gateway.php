@@ -6,9 +6,6 @@ namespace models\dal\gateways;
 
 use models\dal\connection\Connection;
 
-use PDO;
-use DateTimeImmutable;
-
 abstract class Gateway
 {
     protected Connection $co;
@@ -17,12 +14,4 @@ abstract class Gateway
     {
         $this->co = Connection::getInstance();
     }
-
-    abstract public function findById(int $id): array;
-
-    abstract public function findAll(): array;
-
-    abstract public function delete(int $id): bool;
 }
-
-?>

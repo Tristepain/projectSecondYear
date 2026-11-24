@@ -51,5 +51,3 @@ class Point extends RoomElement
         $this->yPosition = $yPosition;
     }
 }
-
-?>

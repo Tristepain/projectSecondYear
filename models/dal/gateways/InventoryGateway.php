@@ -8,16 +8,6 @@ use PDO;
 
 final class InventoryGateway extends Gateway
 {
-    public function findById(int $id): array
-    {
-        $query = "SELECT * FROM inventory
-            WHERE inventory_id = :id";
-
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
     public function findAll(): array
     {
         $query = "SELECT * FROM inventory
@@ -95,5 +85,3 @@ final class InventoryGateway extends Gateway
         ]);
     }
 }
-
-?>

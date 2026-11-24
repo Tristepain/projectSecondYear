@@ -33,5 +33,3 @@ abstract class Event extends Data
         $this->duration = $duration;
     }
 }
-
-?>

@@ -53,5 +53,3 @@ class Notification extends AccountElement
         $this->isRead = $isRead;
     }
 }
-
-?>

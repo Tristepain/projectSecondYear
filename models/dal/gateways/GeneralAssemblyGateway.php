@@ -9,23 +9,6 @@ use PDO;
 final class GeneralAssemblyGateway extends Gateway
 {
     /**
-     * Find a general assembly with its ID.
-     * 
-     * @param int $id It is the ID of the general assembly that we are looking for.
-     * 
-     * @return array We return the found row, otherwise an empty array.
-     */
-    public function findById(int $id): array
-    {
-        $query = "SELECT * FROM general_assembly
-            WHERE general_assembly_id = :id";
-
-        $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
-
-        return $this->co->getResults();
-    }
-
-    /**
      * Find all general assemblies.
      * 
      * @return array We return all found general assemblies.
@@ -55,5 +38,3 @@ final class GeneralAssemblyGateway extends Gateway
         return $this->co->executeQuery($query, [':id' => [$id, PDO::PARAM_INT]]);
     }
 }
-
-?>

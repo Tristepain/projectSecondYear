@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace controllers;
 
+use models\role\Admin;
 use models\role\User;
-use models\dal\gateways\ReservationGateway;
-use models\dal\gateways\PoolTableGateway;
 use config\Validation;
+use PDOException;
 
 final class UserController
 {
@@ -57,36 +57,6 @@ final class UserController
     public static function defaultAction(): string
     {
         return 'view-room';
-    }
-
-    /**
-     * Redirect on the correct page.
-     *
-     * @param string $page The page we want to go.
-     */
-    private static function redirectTo(string $page): never
-    {
-        global $basePath;
-
-        if($page == null || $page == '') {
-            header('Location: ' . $basePath);
-            exit;
-        }
-
-        header('Location: ' . $basePath . '/user/' . $page);
-        exit;
-    }
-
-    /**
-     * Get the unread notifications of the logged in account, displayed in the notifications panel.
-     *
-     * @return array The unread notifications of the account.
-     */
-    private static function getNotifications(): array
-    {
-        $user = new User();
-
-        return $user->getNotifications($_SESSION['accountId']);
     }
 
     public function __construct()
@@ -190,7 +160,6 @@ final class UserController
             'preselectDate' => $_GET['date'] ?? (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'preselectTable' => isset($_GET['table']) ? (int) $_GET['table'] : null,
             'error' => $errors ?? null,
-            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -201,7 +170,6 @@ final class UserController
 
         echo $twig->render('room-view.html', [
             'rooms' => [],
-            'notifications' => self::getNotifications(),
         ]);
     }
 
@@ -237,11 +205,18 @@ final class UserController
     {
         global $twig;
 
+        $user = new User();
+
+        $accountId = (int) $_SESSION['accountId'];
+        $isAdmin = Admin::isAdmin();
+
         echo $twig->render('events.html', [
             "tournaments" => $user->getTournaments(),
             "assemblies" => $user->getGeneralAssemblies(),
-            "isAdmin" => Admin::isAdmin(),
-            'notifications' => self::getNotifications(),
+            "tables" => $user->getTables(),
+            "accountId" => $accountId,
+            "isAdmin" => $isAdmin,
+            "canOrganizeTournaments" => $isAdmin || $user->canOrganizeTournaments($accountId),
             'currentPage' => '/user/view-event',
         ]);
     }
@@ -250,9 +225,7 @@ final class UserController
     {
         global $twig;
 
-        echo $twig->render('profile.html', [
-            'notifications' => self::getNotifications(),
-        ]);
+        echo $twig->render('profile.html');
     }
 
     // Reservation
@@ -297,7 +270,7 @@ final class UserController
             $user->cancelReservation($id, $accountId);
         }
 
-        self::redirectTo('view-reservation');
+        redirectTo('user', 'view-reservation');
     }
 
     // Report
@@ -308,43 +281,53 @@ final class UserController
 
     // Tournament
 
-    private function createTournament()
+    /**
+     * Create a tournament organized by the logged in member, then go back to the events page.
+     */
+    private function createMyTournament(): void
     {
-        $name = Validation::validate_string($_POST['name'] ?? null, 150);
-        $format = Validation::validate_choice($_POST['format'] ?? 'direct_elimination', self::TOURNAMENT_FORMATS);
+        $form = Validation::validate_tournament_form($_POST);
 
-        $duration = Validation::validate_positive_int($_POST['duration'] ?? null);
-        $startDate = Validation::validate_date_time($_POST['date'] ?? null, $_POST['start_time'] ?? null);
-        $tables = Validation::validate_positive_int_list($_POST['tables'] ?? null);
-
-        if ($name === null) {
-            ErrorMaker::render(400, "Invalid tournament name");
-        }
-
-        if ($format === null) {
-            ErrorMaker::render(400, "Invalid tournament format");
-        }
-
-        if ($duration === null) {
-            ErrorMaker::render(400, "Invalid tournament duration");
-        }
-
-        if ($startDate === null) {
-            ErrorMaker::render(400, "Invalid tournament date");
-        }
-
-        if ($tables === null) {
-            ErrorMaker::render(400, "A tournament needs at least one table");
+        if ($form === null) {
+            ErrorMaker::render(400, "Invalid tournament data");
         }
 
         $user = new User();
-        $user->createTournament($name, $format, $startDate, $duration);
 
-        self::redirectTo('view-event');
+        try {
+            $user->createMyTournament(
+                (int) $_SESSION['accountId'],
+                $form['startDate'],
+                $form['duration'],
+                $form['poolTableIds']
+            );
+        } catch (\DomainException $e) {
+            ErrorMaker::render($e->getCode(), $e->getMessage());
+        }
+
+        redirectTo('user', 'view-event');
     }
 
-    private function cancelMyTournament() // To code
+    /**
+     * Cancel a tournament organized by the logged in member, then go back to the events page.
+     */
+    private function cancelMyTournament(): void
     {
+        $id = Validation::validate_int($_POST['id'] ?? null, 1);
+
+        if ($id === null) {
+            ErrorMaker::render(400, "Invalid or missing tournament ID");
+        }
+
+        $user = new User();
+
+        try {
+            $user->cancelMyTournament((int) $_SESSION['accountId'], $id);
+        } catch (\DomainException $e) {
+            ErrorMaker::render($e->getCode(), $e->getMessage());
+        }
+
+        redirectTo('user', 'view-event');
     }
 
     // Account
@@ -358,7 +341,7 @@ final class UserController
         $paramsA = Validation::validate_update($_REQUEST["password"],$_REQUEST["email"]);
         $result = $this->user->updateAccount($paramsA);
 
-        self::redirectTo('view-profile');
+        redirectTo('user', 'view-profile');
     }
 
     private function deleteMyAccount()
@@ -377,7 +360,7 @@ final class UserController
                 throw new PDOException("La requete en base de donnée a échouée",500);
             }
 
-            self::redirectTo();
+            redirectTo('user', '');
         }
     }
 
@@ -398,7 +381,7 @@ final class UserController
         $isValidPage = preg_match('#^/(admin|user)/[a-z0-9]+(?:-[a-z0-9]+)*$#', $page) === 1
             && $router->match($basePath . $page, 'GET') !== false;
 
-        self::redirectTo($isValidPage ? $page : '');
+        redirectTo('user', $isValidPage ? $page : '');
     }
 
     // Authentication
@@ -411,8 +394,6 @@ final class UserController
 
         $user->logout();
 
-        self::redirectTo('view-login');
+        redirectTo('user', 'view-login');
     }
 }
-
-?>
