@@ -21,6 +21,7 @@ try {
 
     require_once $rootPath . '/config/basePath.php'; // Base path configuration
     require_once $rootPath . '/config/routes.php'; // Route definitions
+    require_once $rootPath . '/config/email.php'; // Email
 
     $loader = new \Twig\Loader\FilesystemLoader($rootPath . '/views');
 

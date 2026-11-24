@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace controllers;
 
 use Throwable;
-use Twig\Environment;
 
 final class ErrorMaker
 {
@@ -17,19 +16,13 @@ final class ErrorMaker
      */
     public static function render(int $statusCode, string $message): never
     {
-        global $twig;
+        if ($statusCode < 400 || $statusCode > 599) {
+            $statusCode = 500;
+        }
 
         http_response_code($statusCode);
 
-        if ($twig instanceof Environment) {
-            echo $twig->render('error.html', [
-                'statusCode' => $statusCode,
-                'errors'     => [$message],
-            ]);
-        } else {
-            // Twig is not available yet (error raised before its creation)
-            echo htmlspecialchars($message);
-        }
+        require dirname(__DIR__) . '/views/error.php';
 
         exit;
     }

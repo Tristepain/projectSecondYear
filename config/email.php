@@ -9,12 +9,18 @@ use PHPMailer\PHPMailer\Exception as MailerException;
  * Send a notification email through SMTP.
  *
  * @param string $recipient The recipient email address.
+ * @param string $subject The email subject.
  * @param string $description The notification content.
  * @param DateTimeImmutable $date The notification date.
  */
 function sendEmail(string $recipient, string $subject, string $description, DateTimeImmutable $date): void
 {
     global $smtpHost, $smtpUser, $smtpPassword;
+
+    if ($smtpHost === null || $smtpUser === null || $smtpPassword === null) {
+        error_log('SMTP_HOST, SMTP_USER and SMTP_PASSWORD must all be set');
+        return;
+    }
 
     $mail = new PHPMailer(true);
 

@@ -77,20 +77,36 @@ final class AdhesionGateway extends Gateway
     }
 
     /**
-     * Find all the administrators of a club.
+     * Find all the memberships of a club.
      *
      * @param int $clubId It is the ID of the club.
      *
-     * @return array We return the account rows of the club administrators.
+     * @return array We return every adhesion row of the club.
+     */
+    public function findAllByClub(int $clubId): array
+    {
+        $query = "SELECT * FROM adhesion
+            WHERE club_id = :club_id";
+
+        $this->co->executeQuery($query, [':club_id' => [$clubId, PDO::PARAM_INT]]);
+
+        return $this->co->getResults();
+    }
+
+    /**
+     * Find all the administrator memberships of a club.
+     *
+     * @param int $clubId It is the ID of the club.
+     *
+     * @return array We return the adhesion rows of the club administrators. Their accounts are read
+     *               with `AccountGateway`.
      */
     public function findAllAdmins(int $clubId): array
     {
-        $query = "SELECT a.*
-            FROM account a
-            JOIN adhesion ad ON ad.account_id = a.account_id
-            WHERE ad.club_id = :club_id
-                AND ad.is_admin = TRUE
-            ORDER BY a.account_id DESC";
+        $query = "SELECT * FROM adhesion
+            WHERE club_id = :club_id
+                AND is_admin = TRUE
+            ORDER BY account_id DESC";
 
         $this->co->executeQuery($query, [':club_id' => [$clubId, PDO::PARAM_INT]]);
 

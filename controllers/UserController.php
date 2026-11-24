@@ -252,7 +252,7 @@ final class UserController
         try {
             $user->makeReservation($startDate, $duration, $poolTableId, $accountId);
         } catch (\Exception $e) {
-            $errors[] = e->getMessage();
+            $errors[] = $e->getMessage();
         }
 
         $this->viewReservation();

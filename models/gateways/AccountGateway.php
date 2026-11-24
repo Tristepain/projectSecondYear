@@ -45,50 +45,16 @@ final class AccountGateway extends Gateway
     }
 
     /**
-     * Find the data needed to authenticate an account with its email address.
+     * Find all accounts.
      *
-     * @param string $email It is the email address typed in the login form.
-     * @param int $clubId It is the club whose membership state is read.
-     *
-     * @return ?array The `account_id`, `password_hash`, `is_admin` and `membership_state` of the account,
-     *                or `null` if no account uses this email address.
+     * @return array Every account row, the most recent first.
      */
-    public function findCredentialsByEmail(string $email, int $clubId): ?array
+    public function findAll(): array
     {
-        $query = "SELECT a.account_id, a.password_hash,
-                COALESCE(ad.is_admin, FALSE) AS is_admin,
-                ad.state AS membership_state
-            FROM account a
-            LEFT JOIN adhesion ad ON ad.account_id = a.account_id AND ad.club_id = :club_id
-            WHERE a.email = :email";
+        $query = "SELECT * FROM account
+            ORDER BY account_id DESC";
 
-        $this->co->executeQuery($query, [
-            EMAIL => [trim($email), PDO::PARAM_STR],
-            ':club_id' => [$clubId, PDO::PARAM_INT],
-        ]);
-
-        return $this->co->getResults()[0] ?? null;
-    }
-
-    /**
-     * Find all accounts with their membership state in a club.
-     *
-     * @param int $clubId It is the club whose membership state is read.
-     *
-     * @return array Every account row, with extra `membership_state` (`null` when the account has
-     *               no membership row for the club), `is_admin` and `is_tournament` columns.
-     */
-    public function findAllWithMembership(int $clubId): array
-    {
-        $query = "SELECT a.*,
-                ad.state AS membership_state,
-                COALESCE(ad.is_admin, FALSE) AS is_admin,
-                COALESCE(ad.is_tournament, FALSE) AS is_tournament
-            FROM account a
-            LEFT JOIN adhesion ad ON ad.account_id = a.account_id AND ad.club_id = :club_id
-            ORDER BY a.account_id DESC";
-
-        $this->co->executeQuery($query, [':club_id' => [$clubId, PDO::PARAM_INT]]);
+        $this->co->executeQuery($query);
 
         return $this->co->getResults();
     }

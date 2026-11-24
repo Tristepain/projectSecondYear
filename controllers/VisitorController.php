@@ -78,7 +78,7 @@ final class VisitorController
                     break;
 
                 default:
-                    ErrorMaker::renderError(404, "The requested action isn't valid");
+                    ErrorMaker::render(404, "The requested action isn't valid");
             }
 
         } catch (\Throwable $e) {
