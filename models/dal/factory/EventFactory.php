@@ -18,11 +18,11 @@ class EventFactory implements IFactory
         $event= NULL;
 
         switch ($type) {
-            case ("GeneralAssembly"):
+            case "GeneralAssembly":
                 $event = new GeneralAssembly($params);
                 break;
 
-            case ("Reservation"):
+            case "Reservation":
                 $event = new Reservation($params);
                 break;
 
