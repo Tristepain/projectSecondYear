@@ -6,7 +6,7 @@ namespace models\dal\gateways;
 
 use PDO;
 
-$format = 'Y-m-d H:i:s';
+const FORMAT  = 'Y-m-d H:i:s';
 
 final class ReservationGateway extends Gateway
 {
@@ -54,8 +54,8 @@ final class ReservationGateway extends Gateway
 
         $this->co->executeQuery($query, [
             ':pool_table_id' => [$poolTableId, PDO::PARAM_INT],
-            ':start' => [$start->format($format), PDO::PARAM_STR],
-            ':end' => [$end->format($format), PDO::PARAM_STR]
+            ':start' => [$start->format(FORMAT), PDO::PARAM_STR],
+            ':end' => [$end->format(FORMAT), PDO::PARAM_STR]
         ]);
 
         return $this->co->getResults();
