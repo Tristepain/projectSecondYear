@@ -86,18 +86,22 @@ class Validation
         }
     }
 
-    static function validate_var(string $var)
+    static function validate_var(string $var): ?string
     {
         global $errors;
 
         if (!isset($var) || $var == "")
         {
             $errors[] = "information manquante";
+            $var = null;
         }
         elseif ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS))
         {
             $errors[] = "tentative d'injection de code (attaque sécurité)";
+            $var = null;
         }
+
+        return $var;
     }
 
     static function validate_update_var(string $var)
