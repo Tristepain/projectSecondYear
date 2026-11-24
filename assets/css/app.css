@@ -1,6 +1,6 @@
 @import 'tailwindcss' source('../../views');
 
-@theme {
+@theme { /* NOSONAR */
   --color-felt: #1f4d3d;
   --color-felt-light: #2c6650;
   --color-felt-dark: #153a2d;
@@ -38,153 +38,153 @@
   }
 }
 
-@utility nav-group-title {
+@utility nav-group-title { /* NOSONAR */
   @apply mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-paper/40;
 }
 
-@utility nav-link {
+@utility nav-link { /* NOSONAR */
   @apply flex items-center rounded-md px-3 py-2 text-paper/70 transition-colors hover:bg-white/5 hover:text-white;
 }
 
-@utility nav-link-active {
+@utility nav-link-active { /* NOSONAR */
   @apply flex items-center rounded-md bg-white/10 px-3 py-2 font-medium text-white;
 }
 
-@utility page-header {
+@utility page-header { /* NOSONAR */
   @apply flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-4 py-5 sm:px-8;
 }
 
-@utility page-title {
+@utility page-title { /* NOSONAR */
   @apply font-display text-2xl;
 }
 
-@utility page-subtitle {
+@utility page-subtitle { /* NOSONAR */
   @apply mt-0.5 text-sm text-ink/45;
 }
 
-@utility card {
+@utility card { /* NOSONAR */
   @apply rounded-xl border border-line bg-white;
 }
 
-@utility card-title {
+@utility card-title { /* NOSONAR */
   @apply font-display text-lg;
 }
 
-@utility section-label {
+@utility section-label { /* NOSONAR */
   @apply mb-3 text-xs font-semibold uppercase tracking-wide text-ink/40;
 }
 
-@utility form-input-compact {
+@utility form-input-compact { /* NOSONAR */
   @apply rounded-lg border border-line bg-white px-3.5 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-felt/30;
 }
 
-@utility closed-slot {
+@utility closed-slot { /* NOSONAR */
   @apply bg-line/45 text-ink/30 select-none flex items-center justify-center text-[10px] uppercase font-medium tracking-wider;
 }
 
-@utility open-slot {
+@utility open-slot { /* NOSONAR */
   @apply bg-transparent transition-colors hover:bg-paper/80;
 }
 
-@utility nav-arrow-btn {
+@utility nav-arrow-btn { /* NOSONAR */
   @apply flex h-8 w-8 items-center justify-center rounded-md border border-line text-sm font-semibold text-ink/70 hover:bg-paper hover:text-ink transition-colors active:scale-95;
 }
 
-@utility form-label {
+@utility form-label { /* NOSONAR */
   @apply mb-1.5 block text-sm font-medium text-ink/80;
 }
 
-@utility form-input {
+@utility form-input { /* NOSONAR */
   @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm placeholder:text-ink/30 focus:border-felt focus:outline-hidden focus:ring-2 focus:ring-felt/30;
 }
 
-@utility form-choice {
+@utility form-choice { /* NOSONAR */
   @apply flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm;
 }
 
-@utility filter-tab {
+@utility filter-tab { /* NOSONAR */
   @apply rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink/60 hover:bg-paper;
 }
 
-@utility filter-tab-active {
+@utility filter-tab-active { /* NOSONAR */
   @apply rounded-full border border-felt bg-felt px-3 py-1.5 text-xs font-medium text-white;
 }
 
-@utility switch {
+@utility switch { /* NOSONAR */
   @apply relative h-6 w-11 shrink-0 rounded-full bg-line transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-felt peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-felt/30;
 }
 
-@utility btn-primary {
+@utility btn-primary { /* NOSONAR */
   @apply rounded-lg bg-felt px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-felt-dark disabled:cursor-not-allowed disabled:opacity-40;
 }
 
-@utility btn-secondary {
+@utility btn-secondary { /* NOSONAR */
   @apply rounded-lg border border-line bg-white px-5 py-2.5 text-sm font-medium transition-colors hover:bg-paper;
 }
 
-@utility btn-danger {
+@utility btn-danger { /* NOSONAR */
   @apply rounded-lg bg-occupied px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-occupied/90 disabled:cursor-not-allowed disabled:opacity-40;
 }
 
-@utility btn-edit {
+@utility btn-edit { /* NOSONAR */
   @apply rounded-md border border-felt/30 px-3 py-1.5 text-xs font-medium text-felt hover:bg-felt/5;
 }
 
-@utility btn-delete {
+@utility btn-delete { /* NOSONAR */
   @apply rounded-md border border-occupied/30 px-3 py-1.5 text-xs font-medium text-occupied hover:bg-occupied/5;
 }
 
-@utility btn-validate {
+@utility btn-validate { /* NOSONAR */
   @apply rounded-md border border-felt bg-felt px-3 py-1.5 text-xs font-medium text-white hover:bg-felt-dark;
 }
 
-@utility badge {
+@utility badge { /* NOSONAR */
   @apply whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium;
 }
 
-@utility table-head {
+@utility table-head { /* NOSONAR */
   @apply whitespace-nowrap bg-paper text-left text-xs uppercase tracking-wide text-ink/40;
 }
 
-@utility table-header-cell {
+@utility table-header-cell { /* NOSONAR */
   @apply px-6 py-3 font-medium;
 }
 
-@utility table-cell {
+@utility table-cell { /* NOSONAR */
   @apply px-6 py-3.5;
 }
 
 /* Plain CSS rules, kept outside the Tailwind layer as in the original views */
 .table-chip {
-  @apply cursor-grab rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt;
+  @apply cursor-grab rounded-lg border border-line bg-paper px-3 py-3 text-center font-medium hover:border-felt; /* NOSONAR */
 }
 
 .opening-hours-input {
-  @apply w-24 rounded-md border border-line px-2 py-1 text-right;
+  @apply w-24 rounded-md border border-line px-2 py-1 text-right; /* NOSONAR */
 }
 
 .step {
-  @apply flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink/50 transition-colors enabled:hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60;
+  @apply flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink/50 transition-colors enabled:hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60; /* NOSONAR */
 }
 
 .step-active {
-  @apply border-felt bg-felt/5 text-felt-dark;
+  @apply border-felt bg-felt/5 text-felt-dark; /* NOSONAR */
 }
 
 .step-done {
-  @apply text-ink/80;
+  @apply text-ink/80; /* NOSONAR */
 }
 
 .step-number {
-  @apply flex h-5 w-5 items-center justify-center rounded-full bg-line text-[11px] font-semibold text-ink/60;
+  @apply flex h-5 w-5 items-center justify-center rounded-full bg-line text-[11px] font-semibold text-ink/60; /* NOSONAR */
 }
 
 .step-active .step-number {
-  @apply bg-felt text-white;
+  @apply bg-felt text-white; /* NOSONAR */
 }
 
 .step-done .step-number {
-  @apply bg-available text-white;
+  @apply bg-available text-white; /* NOSONAR */
 }
 
 .canvas-grid {
