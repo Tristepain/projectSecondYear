@@ -19,15 +19,15 @@ class RoomElementFactory implements IFactory
 
         switch ($type)
         {
-            case ("PoolTable"):
+            case "PoolTable":
                 $element = new PoolTable($params);
                 break;
 
-            case ("Point"):
+            case "Point":
                 $element = new Point($params);
                 break;
 
-            case ("Schedule"):
+            case "Schedule":
                 $element = new Schedule($params);
                 break;
 
