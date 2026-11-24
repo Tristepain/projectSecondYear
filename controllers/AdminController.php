@@ -570,12 +570,14 @@ final class AdminController
         redirectTo('user', 'view-event');
     }
 
-    private function createGeneralAssembly() // To code
+    private function createGeneralAssembly()
     {
+        //To Code
     }
 
-    private function deleteGeneralAssembly() // To code
+    private function deleteGeneralAssembly()
     {
+        //To Code
     }
 
     // Account
@@ -597,8 +599,9 @@ final class AdminController
         redirectTo('admin', 'view-members');
     }
 
-    private function updatePermissions() // To code
+    private function updatePermissions() 
     {
+        // To code
     }
 
     private function deleteUserAccount() 
