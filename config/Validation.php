@@ -2,8 +2,6 @@
 
 namespace config;
 
-use Exception;
-
 class Validation
 {
     // Largest value of a PostgreSQL `INTEGER`
