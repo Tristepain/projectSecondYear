@@ -178,26 +178,19 @@ class Validation
         return $result === false ? null : $result;
     }
 
+    private static function isValidString(?string $value, ?int $maxLength, ?string $pattern): bool
+    {
+        return $value !== null
+            && $value !== ''
+            && mb_check_encoding($value, 'UTF-8')
+            && !str_contains($value, "\0")
+            && ($maxLength === null || mb_strlen($value) <= $maxLength)
+            && ($pattern === null || preg_match($pattern, $value) === 1);
+    }
+
     public static function validate_string(mixed $value, ?int $maxLength = null, ?string $pattern = null): ?string {
-        if (!is_string($value)) {
-            return null;
-        }
-
-        $value = trim($value);
-
-        if ($value === '' || !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) {
-            return null;
-        }
-
-        if ($maxLength !== null && mb_strlen($value) > $maxLength) {
-            return null;
-        }
-
-        if ($pattern !== null && preg_match($pattern, $value) !== 1) {
-            return null;
-        }
-
-        return $value;
+        $value = is_string($value) ? trim($value) : null;
+        return self::isValidString($value, $maxLength, $pattern) ? $value : null;
     }
 
     public static function validate_price(mixed $value): ?string {
