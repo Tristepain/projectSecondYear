@@ -168,7 +168,7 @@ final class ReservationGateway extends Gateway
             VALUES (:start_date, :duration, :is_tournament, :pool_table_id, :account_id)";
 
         $this->co->executeQuery($query, [
-            ':start_date' => [$startDate->format('Y-m-d H:i:s'), PDO::PARAM_STR],
+            ':start_date' => [$startDate->format(FORMAT), PDO::PARAM_STR],
             ':duration' => [$duration, PDO::PARAM_INT],
             ':is_tournament' => [$isTournament, PDO::PARAM_BOOL],
             ':pool_table_id' => [$poolTableId, PDO::PARAM_INT],
@@ -275,8 +275,8 @@ final class ReservationGateway extends Gateway
                 AND r.start_date + r.duration * INTERVAL '1 minute' > :start_date
             ORDER BY pt.number";
 
-        $parameters[':start_date'] = [$startDate->format('Y-m-d H:i:s'), PDO::PARAM_STR];
-        $parameters[':end_date'] = [$startDate->modify("+$duration minutes")->format('Y-m-d H:i:s'), PDO::PARAM_STR];
+        $parameters[':start_date'] = [$startDate->format(FORMAT), PDO::PARAM_STR];
+        $parameters[':end_date'] = [$startDate->modify("+$duration minutes")->format(FORMAT), PDO::PARAM_STR];
 
         $this->co->executeQuery($query, $parameters);
 
