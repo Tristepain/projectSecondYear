@@ -2,49 +2,52 @@
 
 declare(strict_types=1);
 
+// HTTP methods accepted by the routes that display a page or follow a redirect
+const ANY_METHOD = 'GET|POST';
+
 // Kebab-case action names
 $router->addMatchTypes(['slug' => '[a-z0-9]++(?:-[a-z0-9]++)*']);
 
 // Default routes (do not modify)
-$router->map('GET|POST','/',[]);
-$router->map('GET|POST','',[]);
+$router->map(ANY_METHOD,'/',[]);
+$router->map(ANY_METHOD,'',[]);
 
 
 
 // ADMIN ROUTES
 
 // View members page
-$router->map('GET|POST','/admin/view-members', [
+$router->map(ANY_METHOD,'/admin/view-members', [
     'action' => 'view-members',
     'paramsName' => []
 ]);
 
 // View account page
-$router->map('GET|POST','/admin/view-account/[i:adherentId]?', [
+$router->map(ANY_METHOD,'/admin/view-account/[i:adherentId]?', [
     'action' => 'view-account',
     'paramsName' => ['adherentId']
 ]);
 
 // View room management page
-$router->map('GET|POST','/admin/view-room-management', [
+$router->map(ANY_METHOD,'/admin/view-room-management', [
     'action' => 'view-room-management',
     'paramsName' => []
 ]);
 
 // View room editor page
-$router->map('GET|POST','/admin/view-room-editor', [
+$router->map(ANY_METHOD,'/admin/view-room-editor', [
     'action' => 'view-room-editor',
     'paramsName' => []
 ]);
 
 // View report page
-$router->map('GET|POST','/admin/view-report/[:period]', [
+$router->map(ANY_METHOD,'/admin/view-report/[:period]', [
     'action' => 'view-report',
     'paramsName' => ['period']
 ]);
 
 // View inventory page
-$router->map('GET|POST','/admin/view-inventory', [
+$router->map(ANY_METHOD,'/admin/view-inventory', [
     'action' => 'view-inventory',
     'paramsName' => []
 ]);
@@ -68,13 +71,13 @@ $router->map('POST','/admin/update-room', [
 ]);
 
 // Delete room
-$router->map('GET|POST', '/admin/delete-room/[i:id]?', [
+$router->map(ANY_METHOD, '/admin/delete-room/[i:id]?', [
     'action' => 'delete-room',
     'paramsName' => ['id']
 ]);
 
 // Update report status
-$router->map('GET|POST','/admin/update-report-status/[i:id]/[:status]', [
+$router->map(ANY_METHOD,'/admin/update-report-status/[i:id]/[:status]', [
     'action' => 'update-report-status',
     'paramsName' => ['id', 'status']
 ]);
@@ -140,7 +143,7 @@ $router->map('POST','/admin/delete-user-account', [
 ]);
 
 // Default action (last route)
-$router->map('GET|POST','/admin/[slug:action]?', [
+$router->map(ANY_METHOD,'/admin/[slug:action]?', [
     'action' => NULL,
     'paramsName' => []
 ]);
@@ -150,31 +153,31 @@ $router->map('GET|POST','/admin/[slug:action]?', [
 // USER ROUTES
 
 // View reservation page
-$router->map('GET|POST','/user/view-reservation', [
+$router->map(ANY_METHOD,'/user/view-reservation', [
     'action' => 'view-reservation',
     'paramsName' => []
 ]);
 
 // View room page
-$router->map('GET|POST','/user/view-room', [
+$router->map(ANY_METHOD,'/user/view-room', [
     'action' => 'view-room',
     'paramsName' => []
 ]);
 
 // View calendar page
-$router->map('GET|POST','/user/view-calendar', [
+$router->map(ANY_METHOD,'/user/view-calendar', [
     'action' => 'view-calendar',
     'paramsName' => []
 ]);
 
 // View event page
-$router->map('GET|POST','/user/view-event', [
+$router->map(ANY_METHOD,'/user/view-event', [
     'action' => 'view-event',
     'paramsName' => []
 ]);
 
 // View my account page
-$router->map('GET|POST','/user/view-my-account', [
+$router->map(ANY_METHOD,'/user/view-my-account', [
     'action' => 'view-my-account',
     'paramsName' => []
 ]);
@@ -228,13 +231,13 @@ $router->map('POST','/user/read-notification', [
 ]);
 
 // Logout
-$router->map('GET|POST','/user/logout', [
+$router->map(ANY_METHOD,'/user/logout', [
     'action' => 'logout',
     'paramsName' => []
 ]);
 
 // Default action (last route)
-$router->map('GET|POST','/user/[slug:action]?', [
+$router->map(ANY_METHOD,'/user/[slug:action]?', [
     'action' => NULL,
     'paramsName' => []
 ]);
@@ -244,19 +247,19 @@ $router->map('GET|POST','/user/[slug:action]?', [
 // VISITOR ROUTES
 
 // View login page
-$router->map('GET|POST', '/visitor/view-login', [
+$router->map(ANY_METHOD, '/visitor/view-login', [
     'action' => 'view-login',
     'paramsName' => []
 ]);
 
 // View register page
-$router->map('GET|POST', '/visitor/view-register', [
+$router->map(ANY_METHOD, '/visitor/view-register', [
     'action' => 'view-register',
     'paramsName' => []
 ]);
 
 // View password forgotten page
-$router->map('GET|POST', '/visitor/view-password-forgotten', [
+$router->map(ANY_METHOD, '/visitor/view-password-forgotten', [
     'action' => 'view-password-forgotten',
     'paramsName' => []
 ]);
@@ -280,7 +283,7 @@ $router->map('POST', '/visitor/password-forgotten', [
 ]);
 
 // Default action (last route)
-$router->map('GET|POST','/visitor/[slug:action]?', [
+$router->map(ANY_METHOD,'/visitor/[slug:action]?', [
     'action' => NULL,
     'paramsName' => []
 ]);
