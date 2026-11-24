@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailerException;
+use exceptions\ConfigurationException;
 
 /**
  * Redirect the browser to an action of the application, then stop the script.
@@ -68,7 +69,7 @@ function sendEmail(string $recipient, string $description, DateTimeImmutable $da
  *
  * @return ?string We return the value, or `null` when an optional variable is missing.
  *
- * @throws RuntimeException When a required variable is missing.
+ * @throws ConfigurationException When a required variable is missing.
  */
 function getEnvValue(string $key, bool $required = true): ?string
 {
@@ -82,7 +83,7 @@ function getEnvValue(string $key, bool $required = true): ?string
 
     if ($value === null || $value === '') {
         if ($required) {
-            throw new RuntimeException("Missing environment variable: $key");
+            throw new ConfigurationException("Missing environment variable: $key");
         }
 
         return null;
@@ -99,7 +100,7 @@ if (is_file($envPath)) {
     $env = parse_ini_file($envPath, false, INI_SCANNER_RAW);
 
     if ($env === false) {
-        throw new RuntimeException('Unable to parse .env file.');
+        throw new ConfigurationException('Unable to parse .env file.');
     }
 }
 

@@ -2,7 +2,7 @@
 
 namespace config;
 
-use Exception;
+use exceptions\ValidationException;
 
 class Validation
 {
@@ -86,18 +86,22 @@ class Validation
         }
     }
 
-    static function validate_var(string $var)
+    static function validate_var(string $var): ?string
     {
         global $errors;
 
         if (!isset($var) || $var == "")
         {
             $errors[] = "information manquante";
+            $var = null;
         }
         elseif ($var !== filter_var($var, FILTER_SANITIZE_FULL_SPECIAL_CHARS))
         {
             $errors[] = "tentative d'injection de code (attaque sécurité)";
+            $var = null;
         }
+
+        return $var;
     }
 
     static function validate_update_var(string $var)
@@ -140,16 +144,16 @@ class Validation
     {
         global $errors;
 
-        foreach($paramsA as $key => $value)
+        foreach($paramsA as $value)
         {
-            $errors = self::validate_update_var($value, $errors);
+            $errors = self::validate_update_var($value);
         }
 
-        $errors = self::validate_update_password($password, $errors);
-        $errors = self::validate_update_email($email, $errors);
+        $errors = self::validate_update_password($password);
+        $errors = self::validate_update_email($email);
 
         if (!empty($errors)) {
-            throw new Exception(implode(', ', $errors));
+            throw new ValidationException($errors);
         }
 
         $paramsA["password_hash"] = self::hash_password($password);
@@ -178,26 +182,19 @@ class Validation
         return $result === false ? null : $result;
     }
 
+    private static function isValidString(?string $value, ?int $maxLength, ?string $pattern): bool
+    {
+        return $value !== null
+            && $value !== ''
+            && mb_check_encoding($value, 'UTF-8')
+            && !str_contains($value, "\0")
+            && ($maxLength === null || mb_strlen($value) <= $maxLength)
+            && ($pattern === null || preg_match($pattern, $value) === 1);
+    }
+
     public static function validate_string(mixed $value, ?int $maxLength = null, ?string $pattern = null): ?string {
-        if (!is_string($value)) {
-            return null;
-        }
-
-        $value = trim($value);
-
-        if ($value === '' || !mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")) {
-            return null;
-        }
-
-        if ($maxLength !== null && mb_strlen($value) > $maxLength) {
-            return null;
-        }
-
-        if ($pattern !== null && preg_match($pattern, $value) !== 1) {
-            return null;
-        }
-
-        return $value;
+        $value = is_string($value) ? trim($value) : null;
+        return self::isValidString($value, $maxLength, $pattern) ? $value : null;
     }
 
     public static function validate_price(mixed $value): ?string {
