@@ -58,6 +58,6 @@ final class ErrorMaker
      */
     private static function includeView(int $statusCode, string $message, string $basePath): void
     {
-        require __DIR__ . '/../views/error.php';
+        require_once __DIR__ . '/../views/error.php';
     }
 }
