@@ -6,6 +6,8 @@ namespace models\dal\gateways;
 
 use PDO;
 
+$format = 'Y-m-d H:i:s';
+
 final class ReservationGateway extends Gateway
 {
     /**
@@ -44,7 +46,6 @@ final class ReservationGateway extends Gateway
     public function findOverlapping(int $poolTableId, \DateTimeImmutable $start, int $duration): array
     {
         $end = $start->modify('+' . $duration . ' minutes');
-        $format = 'Y-m-d H:i:s';
 
         $query = "SELECT * FROM reservation
             WHERE pool_table_id = :pool_table_id
