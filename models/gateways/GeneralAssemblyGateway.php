@@ -24,12 +24,21 @@ final class GeneralAssemblyGateway extends Gateway
     }
 
     /**
-     * Delete a general assembly with its ID.
-     * 
-     * @param int $id It is the ID of the element that we want to delete.
-     * 
-     * @return bool If the element is deleted, we return `true`, else we return `false`.
+     * Find the general assemblies that have not started yet.
+     *
+     * @return array We return the upcoming general assemblies, each with its `room_id`, the soonest first.
      */
+    public function findUpcoming(): array
+    {
+        $query = "SELECT * FROM general_assembly
+            WHERE start_date > NOW()
+            ORDER BY start_date ASC";
+
+        $this->co->executeQuery($query);
+
+        return $this->co->getResults();
+    }
+
     public function delete(int $id): bool
     {
         $query = "DELETE FROM general_assembly

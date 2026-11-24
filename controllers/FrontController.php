@@ -130,6 +130,7 @@ class FrontController
 
     private function dispatchUser(?string $action): void
     {
+        $this->requirePermission(!in_array($action, AdminController::getActions(), true));
         $this->requireValidAction($action, UserController::getActions());
         $this->requirePermission(User::isUser());
 
@@ -138,6 +139,10 @@ class FrontController
 
     private function dispatchVisitor(?string $action): void
     {
+        if (in_array($action, [...UserController::getActions(), ...AdminController::getActions()], true)) {
+            redirectTo('visitor', 'view-login');
+        }
+
         $this->requireValidAction($action, VisitorController::getActions());
 
         // A logged in account is sent to the default page of its role

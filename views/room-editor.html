@@ -1,142 +1,20 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% extends 'layouts/app.html' %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Éditer une salle — Compagnon Billard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ basePath }}/css/app.css">
-</head>
+{% set currentPage = '/admin/view-room-editor' %}
 
-<body class="bg-paper text-ink">
+{% block title %}Éditer une salle{% endblock %}
+{% block page_subtitle %}Dessinez le plan de la salle puis positionnez les tables.{% endblock %}
 
-  <!-- MENU -->
-  <div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none lg:hidden" aria-hidden="true"></div>
-
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0">
-    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18"/>
-      </svg>
-    </button>
-
-    <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
-      <a href="{{ basePath }}/user/view-room" class="flex items-center gap-3">
-        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-          <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
-          <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
-        </svg>
-        <div>
-          <p class="font-display text-lg leading-none text-white">Compagnon Billard</p>
-          <p class="mt-1 text-xs text-paper/60">Billiard Club 63</p>
-        </div>
-      </a>
-    </div>
-
-    <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-      <div>
-        <p class="nav-group-title">Club</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="{{ basePath }}/user/view-room" class="nav-link">Salles &amp; tables</a></li>
-          <li><a href="{{ basePath }}/user/view-calendar" class="nav-link">Calendrier</a></li>
-          <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-          <li><a href="{{ basePath }}/user/view-event" class="nav-link">Événements</a></li>
-        </ul>
-      </div>
-      {% if isAdmin %}
-      <div>
-        <p class="nav-group-title">Administration</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
-          <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
-          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
-          <li><a href="{{ basePath }}/admin/view-room-editor" aria-current="page" class="nav-link-active">Éditer une salle</a></li>
-        </ul>
-      </div>
-      {% endif %}
-    </nav>
-
-    <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
-    <div id="account-footer" class="relative border-t border-white/10 px-4 py-4">
-      <div id="notifications-panel" class="fixed right-3 top-16 hidden w-[calc(100%-1.5rem)] max-w-sm overflow-hidden lg:absolute lg:bottom-full lg:left-3 lg:right-3 lg:top-auto lg:mb-2 lg:w-auto lg:max-w-none rounded-xl border border-line bg-white text-ink shadow-xl">
-        <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <p class="text-sm font-medium">Notifications</p>
-          <form method="post" action="{{ basePath }}/user/read-notification">
-            <input type="hidden" name="redirect" value="/admin/view-room-editor">
-            <button id="notifications-read" type="submit" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
-          </form>
-        </div>
-        <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
-          {% for notification in notifications %}
-              <li>
-                  <div class="flex gap-2.5 px-4 py-3">
-                      <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-                      <span>
-                          <span class="block font-medium">{{ notification.description }}</span>
-                          <span class="block text-xs text-ink/45">{{ notification.notification_date|date('d/m/Y à H:i') }}</span>
-                      </span>
-                  </div>
-              </li>
-          {% endfor %}
-        </ul>
-      </div>
-
-      <div class="flex items-center gap-1">
-        <a href="{{ basePath }}/user/view-my-account" id="profile-link" aria-label="Profil" class="flex min-w-0 lg:flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">{{ currentUser ? ((currentUser.first_name|first|upper) ~ (currentUser.last_name|first|upper)) : '' }}</span>
-          <span class="hidden truncate text-xs text-white lg:inline">{{ currentUser ? (currentUser.first_name ~ ' ' ~ currentUser.last_name) : '' }}</span>
-        </a>
-        <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel" aria-expanded="false" class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-          </svg>
-          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white{% if notifications is empty %} hidden{% endif %}">{{ notifications|length }}</span>
-        </button>
-        <a href="{{ basePath }}/user/logout" id="logout-link" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-full shrink-0 items-center justify-start gap-2.5 rounded-md px-3 text-sm text-paper/80 lg:w-9 lg:justify-center lg:gap-0 lg:px-0 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <path d="M16 17l5-5-5-5"/>
-            <path d="M21 12H9"/>
-          </svg>
-          <span class="lg:hidden">Se déconnecter</span>
-        </a>
-      </div>
-    </div>
-  </aside>
-
-  <div class="lg:pl-64">
-    <!-- MOBILE BAR -->
-    <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
-      <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-      <svg width="24" height="24" viewBox="0 0 30 30" aria-hidden="true">
-        <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
-        <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
-      </svg>
-      <span class="min-w-0 truncate font-display text-lg leading-none">Compagnon Billard</span>
-      <div id="mobile-account" class="ml-auto flex shrink-0 items-center gap-1 lg:hidden"></div>
-    </div>
-
-    <!-- HEADER -->
-    <header class="page-header">
-      <div>
-        <h1 class="page-title">Éditer une salle</h1>
-        <p class="page-subtitle">Dessinez le plan de la salle puis positionnez les tables.</p>
-      </div>
+{% block header_actions %}
       <select id="room-select" aria-label="Salle" class="form-input-compact">
         {% for room in rooms %}
         <option value="{{ room.id }}">{{ room.name }}</option>
         {% endfor %}
         <option value="new">+ Nouvelle salle</option>
       </select>
-    </header>
+{% endblock %}
 
+{% block content %}
     <main class="p-4 sm:p-8">
       <form id="room-form" class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <!-- FLOOR PLAN -->
@@ -291,8 +169,9 @@
         </div>
       </form>
     </dialog>
-  </div>
+{% endblock %}
 
+{% block scripts %}
   <!-- ROOM EDITOR SCRIPT -->
   {# JSDoc types such as {{x: number}} are not Twig #}{% verbatim %}
   <script>
@@ -880,140 +759,4 @@
       syncDeleteButton();
     })();
   </script>
-
-  <!-- MENU & NOTIFICATIONS SCRIPT -->
-  <script>
-    (function () {
-      const DESKTOP_MIN_WIDTH = 1024;
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('menu-overlay');
-      const menuOpenButton = document.getElementById('menu-open');
-      const menuCloseButton = document.getElementById('menu-close');
-      const notificationsToggle = document.getElementById('notifications-toggle');
-      const notificationsPanel = document.getElementById('notifications-panel');
-      const notificationsCount = document.getElementById('notifications-count');
-      const notificationsReadButton = document.getElementById('notifications-read');
-      const accountFooter = document.getElementById('account-footer');
-      const mobileAccount = document.getElementById('mobile-account');
-      const profileLink = document.getElementById('profile-link');
-      const logoutLink = document.getElementById('logout-link');
-
-      /**
-       * Checks whether the viewport uses the desktop layout.
-       *
-       * @returns {boolean} True when the sidebar is permanently visible.
-       */
-      function isDesktop() {
-        return window.innerWidth >= DESKTOP_MIN_WIDTH;
-      }
-
-      /**
-       * Checks whether the mobile side menu is currently open.
-       *
-       * @returns {boolean} True when the sidebar is slid in on mobile.
-       */
-      function isMenuOpen() {
-        return !sidebar.classList.contains('-translate-x-full');
-      }
-
-      /**
-       * Opens or closes the mobile side menu.
-       *
-       * @param {boolean} isOpen - Whether the menu should be visible.
-       * @returns {void}
-       * Slides the sidebar, toggles the overlay, syncs the ARIA state
-       * and locks page scroll while the menu is open.
-       */
-      function setMenuOpen(isOpen) {
-        sidebar.classList.toggle('-translate-x-full', !isOpen);
-        overlay.classList.toggle('opacity-0', !isOpen);
-        overlay.classList.toggle('pointer-events-none', !isOpen);
-        menuOpenButton.setAttribute('aria-expanded', String(isOpen));
-        document.body.classList.toggle('overflow-hidden', isOpen && !isDesktop());
-
-        if (isOpen) {
-          menuCloseButton.focus();
-        } else if (document.activeElement === menuCloseButton) {
-          menuOpenButton.focus();
-        }
-      }
-
-      /**
-       * Shows or hides the notifications panel.
-       *
-       * @param {boolean} isOpen - Whether the panel should be visible.
-       * @returns {void}
-       */
-      function setNotificationsOpen(isOpen) {
-        notificationsPanel.classList.toggle('hidden', !isOpen);
-        notificationsToggle.setAttribute('aria-expanded', String(isOpen));
-      }
-
-      /**
-       * Marks every notification as read.
-       *
-       * @returns {void}
-       * Hides the unread counter and the unread dots of the list.
-       */
-      function markNotificationsAsRead() {
-        notificationsCount.classList.add('hidden');
-        notificationsPanel.querySelectorAll('.notification-dot').forEach(dot => dot.classList.add('invisible'));
-      }
-
-      /**
-       * Places the profile and notification controls for the current layout.
-       *
-       * @returns {void}
-       * On mobile they sit at the top right of the bar, the profile button being the rightmost one;
-       * on desktop they go back to the sidebar footer, before the logout button.
-       */
-      function placeAccountControls() {
-        if (isDesktop()) {
-          accountFooter.prepend(notificationsPanel);
-          logoutLink.before(profileLink, notificationsToggle);
-        } else {
-          mobileAccount.append(notificationsPanel, notificationsToggle, profileLink);
-        }
-      }
-
-      menuOpenButton.addEventListener('click', () => setMenuOpen(true));
-      menuCloseButton.addEventListener('click', () => setMenuOpen(false));
-      overlay.addEventListener('click', () => setMenuOpen(false));
-      sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
-
-      notificationsToggle.addEventListener('click', event => {
-        event.stopPropagation();
-        setNotificationsOpen(notificationsPanel.classList.contains('hidden'));
-      });
-      notificationsReadButton.addEventListener('click', markNotificationsAsRead);
-
-      document.addEventListener('click', event => {
-        if (!notificationsPanel.contains(event.target)) {
-          setNotificationsOpen(false);
-        }
-      });
-
-      document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') {
-          return;
-        }
-        setNotificationsOpen(false);
-        if (!isDesktop() && isMenuOpen()) {
-          setMenuOpen(false);
-        }
-      });
-
-      window.addEventListener('resize', () => {
-        placeAccountControls();
-        if (isDesktop() && isMenuOpen()) {
-          setMenuOpen(false);
-        }
-      });
-
-      placeAccountControls();
-    })();
-  </script>
-
-</body>
-
-</html>
+{% endblock %}

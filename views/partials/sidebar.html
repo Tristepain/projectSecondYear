@@ -1,0 +1,61 @@
+{% set menuGroups = [
+  {
+    title: 'Club',
+    visible: true,
+    links: [
+      { path: '/user/view-room', label: 'Salles & tables' },
+      { path: '/user/view-calendar', label: 'Calendrier' },
+      { path: '/user/view-reservation', label: 'Réservations' },
+      { path: '/user/view-event', label: 'Événements' },
+    ],
+  },
+  {
+    title: 'Administration',
+    visible: isAdmin,
+    links: [
+      { path: '/admin/view-members', label: 'Adhérents' },
+      { path: '/admin/view-inventory', label: 'Inventaire' },
+      { path: '/admin/view-report', label: 'Signalements' },
+      { path: '/admin/view-room-editor', label: 'Éditer une salle' },
+    ],
+  },
+] %}
+<!-- MENU -->
+<div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 motion-reduce:transition-none lg:hidden" aria-hidden="true"></div>
+
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 motion-reduce:transition-none lg:translate-x-0">
+  <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </svg>
+  </button>
+
+  <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
+    <a href="{{ basePath }}/user/view-room" class="flex items-center gap-3">
+      {% include 'partials/logo.html' with { size: 30 } only %}
+      <div>
+        <p class="font-display text-lg leading-none text-white">Compagnon Billard</p>
+        <p class="mt-1 text-xs text-paper/60">Billiard Club 63</p>
+      </div>
+    </a>
+  </div>
+
+  <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
+    {% for group in menuGroups|filter(group => group.visible) %}
+    <div>
+      <p class="nav-group-title">{{ group.title }}</p>
+      <ul class="space-y-1 text-sm">
+        {% for link in group.links %}
+        {% if link.path == currentPage %}
+        <li><a href="{{ basePath }}{{ link.path }}" aria-current="page" class="nav-link-active">{{ link.label }}</a></li>
+        {% else %}
+        <li><a href="{{ basePath }}{{ link.path }}" class="nav-link">{{ link.label }}</a></li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </nav>
+
+  {% include 'partials/account-menu.html' %}
+</aside>

@@ -1,160 +1,38 @@
-<!DOCTYPE html>
-<html lang="fr">
+{% extends 'layouts/app.html' %}
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calendrier — Compagnon Billard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ basePath }}/css/app.css">
-</head>
+{% set currentPage = '/user/view-calendar' %}
 
-<body class="bg-paper text-ink">
+{% block title %}Calendrier{% endblock %}
+{% block page_subtitle %}Réservations, tournois et assemblées générales du club.{% endblock %}
 
-  <!-- MENU OVERLAY -->
-  <div id="menu-overlay" class="pointer-events-none fixed inset-0 z-30 bg-ink/50 opacity-0 transition-opacity duration-200 lg:hidden" aria-hidden="true"></div>
+{% block header_actions %}
+      {% include 'partials/room-select.html' %}
+{% endblock %}
 
-  <!-- SIDEBAR -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-felt text-paper/90 transition-transform duration-200 lg:translate-x-0">
-    <button id="menu-close" type="button" aria-label="Fermer le menu" class="absolute right-3 top-4 flex h-9 w-9 items-center justify-center rounded-md text-paper/70 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass lg:hidden">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18"/>
-      </svg>
-    </button>
-
-    <div class="border-b border-white/10 px-6 py-6 pr-14 lg:pr-6">
-      <a href="{{ basePath }}/user/view-room" class="flex items-center gap-3">
-        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
-          <circle cx="15" cy="15" r="13" fill="none" stroke="#C69B3D" stroke-width="2"/>
-          <circle cx="15" cy="15" r="4" fill="#C69B3D"/>
-        </svg>
-        <div>
-          <p class="font-display text-lg leading-none text-white">Compagnon Billard</p>
-          <p class="mt-1 text-xs text-paper/60">Billiard Club 63</p>
-        </div>
-      </a>
-    </div>
-
-    <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-6">
-      <div>
-        <p class="nav-group-title">Club</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="{{ basePath }}/user/view-room" class="nav-link">Salles &amp; tables</a></li>
-          <li><a href="{{ basePath }}/user/view-calendar" aria-current="page" class="nav-link-active">Calendrier</a></li>
-          <li><a href="{{ basePath }}/user/view-reservation" class="nav-link">Réservations</a></li>
-          <li><a href="{{ basePath }}/user/view-event" class="nav-link">Événements</a></li>
-        </ul>
-      </div>
-      {% if isAdmin %}
-      <div>
-        <p class="nav-group-title">Administration</p>
-        <ul class="space-y-1 text-sm">
-          <li><a href="{{ basePath }}/admin/view-members" class="nav-link">Adhérents</a></li>
-          <li><a href="{{ basePath }}/admin/view-inventory" class="nav-link">Inventaire</a></li>
-          <li><a href="{{ basePath }}/admin/view-report" class="nav-link">Signalements</a></li>
-          <li><a href="{{ basePath }}/admin/view-room-editor" class="nav-link">Éditer une salle</a></li>
-        </ul>
-      </div>
-      {% endif %}
-    </nav>
-
-    <!-- PROFILE, NOTIFICATIONS & LOGOUT -->
-    <div class="relative border-t border-white/10 px-4 py-4">
-      <div id="notifications-panel" class="absolute bottom-full left-3 right-3 mb-2 hidden overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl">
-        <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <p class="text-sm font-medium">Notifications</p>
-          <form method="post" action="{{ basePath }}/user/read-notification">
-            <input type="hidden" name="redirect" value="/user/view-calendar">
-            <button id="notifications-read" type="submit" class="whitespace-nowrap text-xs text-felt hover:underline">Marquer comme lu</button>
-          </form>
-        </div>
-        <ul class="max-h-72 divide-y divide-line overflow-y-auto text-sm">
-          {% for notification in notifications %}
-              <li>
-                  <div class="flex gap-2.5 px-4 py-3">
-                      <span class="notification-dot mt-1.5 h-2 w-2 shrink-0 rounded-full bg-pending"></span>
-                      <span>
-                          <span class="block font-medium">{{ notification.description }}</span>
-                          <span class="block text-xs text-ink/45">{{ notification.notification_date|date('d/m/Y à H:i') }}</span>
-                      </span>
-                  </div>
-              </li>
-          {% endfor %}
-        </ul>
-      </div>
-
-      <div class="flex items-center gap-1">
-        <a href="{{ basePath }}/user/view-my-account" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-white/5">
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass/90 text-xs font-semibold text-felt-dark">{{ currentUser ? ((currentUser.first_name|first|upper) ~ (currentUser.last_name|first|upper)) : '' }}</span>
-          <span class="truncate text-xs text-white">{{ currentUser ? (currentUser.first_name ~ ' ' ~ currentUser.last_name) : '' }}</span>
-        </a>
-        <button id="notifications-toggle" type="button" aria-label="Notifications" aria-controls="notifications-panel" aria-expanded="false" class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-          </svg>
-          <span id="notifications-count" class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-occupied px-1 text-[10px] font-semibold text-white{% if notifications is empty %} hidden{% endif %}">{{ notifications|length }}</span>
-        </button>
-        <a href="{{ basePath }}/user/logout" aria-label="Se déconnecter" title="Se déconnecter" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-paper/80 hover:bg-white/10 hover:text-white focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <path d="M16 17l5-5-5-5"/>
-            <path d="M21 12H9"/>
-          </svg>
-        </a>
-      </div>
-    </div>
-  </aside>
-
-  <div class="lg:pl-64">
-    <!-- MOBILE TOPBAR -->
-    <div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
-      <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M4 6h16M4 12h16M4 18h16"/>
-        </svg>
-      </button>
-      <span class="font-display text-lg leading-none">Compagnon Billard</span>
-    </div>
-
-    <!-- HEADER -->
-    <header class="page-header">
-      <div>
-        <h1 class="page-title">Calendrier</h1>
-        <p class="page-subtitle">Réservations, tournois et assemblées générales du club.</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <select aria-label="Salle" class="form-input-compact">
-          <option>Salle du Puy-en-Velay</option>
-          <option>Salle d'Yssingeaux</option>
-        </select>
-      </div>
-    </header>
-
+{% block content %}
     <main class="space-y-6 p-4 sm:p-8">
-      <!-- CALENDAR + DETAIL -->
+      <!-- CALENDAR -->
       <div class="grid items-start gap-6 lg:grid-cols-[1fr_280px]">
         <div>
           <!-- WEEK VIEW -->
-          <section id="week-container" class="card shadow-xs p-6 overflow-hidden">
-            <div class="mb-4 flex items-center justify-between">
+          <section id="week-container" class="card shadow-xs p-4 sm:p-6 overflow-hidden">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-2">
                 <button id="btn-prev-week" type="button" aria-label="Semaine précédente" class="nav-arrow-btn">‹</button>
                 <button id="btn-today-week" type="button" class="rounded-md border border-line px-2.5 py-1 text-xs font-medium text-ink/70 hover:bg-paper">Aujourd'hui</button>
                 <button id="btn-next-week" type="button" aria-label="Semaine suivante" class="nav-arrow-btn">›</button>
               </div>
-              <div>
+              <div class="order-first w-full sm:order-none sm:w-auto">
                 <p id="week-title" class="card-title text-base sm:text-lg text-center select-none">Semaine du 21 au 27 Septembre 2026</p>
                 <p class="text-[11px] text-center text-ink/45">Horaires réels d'ouverture appliqués</p>
               </div>
-              <div class="w-16"></div>
+              <div class="hidden w-16 sm:block"></div>
             </div>
-            
+
             <div class="overflow-x-auto rounded-lg border border-line">
-              <div class="min-w-[700px]">
-                <div id="week-header-cols" class="grid grid-cols-8 border-b border-line bg-paper text-center text-xs"></div>
-                <div id="week-grid-rows" class="divide-y divide-line/60 text-xs"></div>
+              <div class="md:min-w-[700px]">
+                <div id="week-header-cols" class="grid grid-cols-7 md:grid-cols-8 border-b border-line bg-paper text-center text-xs"></div>
+                <div id="week-grid-rows" class="grid grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-8 text-xs"></div>
               </div>
             </div>
 
@@ -171,7 +49,7 @@
 
         <!-- SELECTED DAY DETAILS -->
         <section class="card shadow-xs p-5">
-          <p id="selected-day-label" class="section-label">22/09/2026</p>
+          <p id="selected-day-label" class="section-label"></p>
           <ul id="selected-day-list" class="space-y-3 text-sm"></ul>
           <a
             id="reserve-day-link"
@@ -188,13 +66,37 @@
         </section>
       </div>
     </main>
-  </div>
+{% endblock %}
 
+{% block scripts %}
   <!-- CALENDAR SCRIPT (WORKING NAVIGATION) -->
   <script>
-    // Events spread over several months to test the navigation
-    // Real reservations loaded from the server
+    // Reservations of the selected room, loaded from the server
     const EVENTS = {{ reservationsJson | raw }} || [];
+    // Weekly opening hours of every room { roomId, day (0 = Sunday), open, close } in minutes since midnight
+    const SCHEDULES = {{ schedulesJson | raw }} || [];
+    const roomSelect = document.getElementById('room-select');
+
+    /**
+     * Keeps the events of the room displayed by the room selector.
+     *
+     * @returns {Array<Object>} The events of the displayed room, none when the club has no room.
+     */
+    function getRoomEvents() {
+      return roomSelect ? EVENTS.filter(ev => String(ev.roomId) === roomSelect.value) : [];
+    }
+
+    /**
+     * Escapes a text before it is inserted with innerHTML.
+     *
+     * @param {string} text - Text coming from the server (account names, table numbers).
+     * @returns {string} The text with its HTML special characters replaced by entities.
+     */
+    function escapeHtml(text) {
+      return String(text ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
 
     function reserveFromCell(isoString) {
       const link = document.getElementById('reserve-day-link');
@@ -215,24 +117,129 @@
       assembly: 'bg-wood/20 border-l-2 border-wood text-wood font-semibold'
     };
 
-    // Opening hours of the room:
-    // Mon-Fri: 10am to 11pm | Sat-Sun: 9am to 8pm
-    const OPENING_HOURS = {
-      1: { start: 10, end: 23, label: '10h – 23h' },
-      2: { start: 10, end: 23, label: '10h – 23h' },
-      3: { start: 10, end: 23, label: '10h – 23h' },
-      4: { start: 10, end: 23, label: '10h – 23h' },
-      5: { start: 10, end: 23, label: '10h – 23h' },
-      6: { start: 9,  end: 20, label: '9h – 20h'  },
-      0: { start: 9,  end: 20, label: '9h – 20h'  }
-    };
+    // Height of one hour in the grid, in pixels
+    const HOUR_HEIGHT = 44;
+    // Hours displayed when the room has no opening hours nor events this week
+    const DEFAULT_RANGE = { start: 9 * 60, end: 23 * 60 };
 
-    let currentYear = 2026;
-    let currentMonth = 8;
-    let currentDay = 22;
-    let selectedDateISO = '2026-09-22';
+    /**
+     * Gets the opening slots of the displayed room for a day of the week.
+     *
+     * @param {number} dayOfWeek - Day of the week, 0 = Sunday (same as Date.getDay() and the database).
+     * @returns {Array<{open: number, close: number}>} The slots in minutes since midnight, sorted, empty when closed.
+     */
+    function getDaySlots(dayOfWeek) {
+      if (!roomSelect) return [];
+      return SCHEDULES
+        .filter(s => String(s.roomId) === roomSelect.value && s.day === dayOfWeek)
+        .sort((a, b) => a.open - b.open);
+    }
 
-    const BASE_PATH = '{{ basePath }}' || '';
+    /**
+     * Formats minutes since midnight as a French hour label.
+     *
+     * @param {number} minutes - Minutes since midnight.
+     * @returns {string} The label, e.g. "14h" or "14h30".
+     */
+    function formatMinutes(minutes) {
+      const m = minutes % 60;
+      return `${Math.floor(minutes / 60)}h${m ? String(m).padStart(2, '0') : ''}`;
+    }
+
+    /**
+     * Builds the opening hours label of a day.
+     *
+     * @param {number} dayOfWeek - Day of the week, 0 = Sunday.
+     * @returns {string} The slots, e.g. "14h – 23h", or "Fermé".
+     */
+    function getDayLabel(dayOfWeek) {
+      const slots = getDaySlots(dayOfWeek);
+      return slots.length
+        ? slots.map(s => `${formatMinutes(s.open)} – ${formatMinutes(s.close)}`).join(', ')
+        : 'Fermé';
+    }
+
+    /**
+     * Gets the start and the end of an event in minutes since midnight.
+     *
+     * @param {Object} ev - Calendar event with hour, minute and duration.
+     * @returns {Object} The time span of the event: `start` and `end`.
+     */
+    function getEventSpan(ev) {
+      const start = ev.hour * 60 + (ev.minute || 0);
+      return { start, end: start + Math.max(ev.duration || 60, 1) };
+    }
+
+    /**
+     * Places the events of a day side by side when they overlap.
+     *
+     * @param {Array<Object>} evs - Events of one day.
+     * @returns {Array<{ev: Object, start: number, end: number, lane: number, lanes: number}>} The events with their lane
+     *          and the number of lanes of their group of overlapping events.
+     */
+    function layoutDayEvents(evs) {
+      const items = evs
+        .map(ev => ({ ev, ...getEventSpan(ev) }))
+        .sort((a, b) => a.start - b.start || b.end - a.end);
+
+      let group = [];
+      let laneEnds = [];
+      let groupEnd = -1;
+
+      const closeGroup = () => group.forEach(item => { item.lanes = laneEnds.length; });
+
+      items.forEach(item => {
+        // A new group starts when the event begins after every event of the current group
+        if (item.start >= groupEnd) {
+          closeGroup();
+          group = [];
+          laneEnds = [];
+        }
+        let lane = laneEnds.findIndex(end => end <= item.start);
+        if (lane === -1) {
+          lane = laneEnds.length;
+          laneEnds.push(item.end);
+        } else {
+          laneEnds[lane] = item.end;
+        }
+        item.lane = lane;
+        group.push(item);
+        groupEnd = Math.max(groupEnd, item.end);
+      });
+      closeGroup();
+
+      return items;
+    }
+
+    /**
+     * Computes the hours shown by the grid: from the earliest opening to the latest closing of the week,
+     * widened to show the events of the week that are outside the opening hours.
+     *
+     * @param {Array<Date>} weekDays - The 7 days of the displayed week.
+     * @returns {Object} The `start` and `end` of the range in minutes since midnight, rounded to whole hours.
+     */
+    function getGridRange(weekDays) {
+      const isos = weekDays.map(d => formatISO(d.getFullYear(), d.getMonth(), d.getDate()));
+      const spans = [
+        ...weekDays.flatMap(d => getDaySlots(d.getDay()).map(s => ({ start: s.open, end: s.close }))),
+        ...getRoomEvents().filter(ev => isos.includes(ev.date)).map(getEventSpan)
+      ];
+
+      if (spans.length === 0) return DEFAULT_RANGE;
+
+      return {
+        start: Math.floor(Math.min(...spans.map(s => s.start)) / 60) * 60,
+        end: Math.min(24 * 60, Math.ceil(Math.max(...spans.map(s => s.end)) / 60) * 60)
+      };
+    }
+
+    const TODAY = new Date();
+    let currentYear = TODAY.getFullYear();
+    let currentMonth = TODAY.getMonth();
+    let currentDay = TODAY.getDate();
+    let selectedDateISO = formatISO(currentYear, currentMonth, currentDay);
+
+    const BASE_PATH = {{ basePath|json_encode|raw }} || '';
 
     function formatISO(y, m, d) {
       const mm = String(m + 1).padStart(2, '0');
@@ -256,7 +263,8 @@
     function updateDayDetails(isoString) {
       selectedDateISO = isoString;
       const [y, m, d] = isoString.split('-');
-      document.getElementById('selected-day-label').textContent = `${d}/${m}/${y}`;
+      const dayOfWeek = new Date(Number(y), Number(m) - 1, Number(d)).getDay();
+      document.getElementById('selected-day-label').textContent = `${d}/${m}/${y} · ${getDayLabel(dayOfWeek)}`;
 
       const reserveLink = document.getElementById('reserve-day-link');
       if (reserveLink) {
@@ -264,7 +272,7 @@
       }
 
       const listElem = document.getElementById('selected-day-list');
-      const matchingEvents = EVENTS.filter(ev => ev.date === isoString);
+      const matchingEvents = getRoomEvents().filter(ev => ev.date === isoString);
 
       if (matchingEvents.length === 0) {
         listElem.innerHTML = `
@@ -294,8 +302,8 @@
             <li class="flex gap-2.5 rounded-lg border border-line p-2.5 hover:bg-paper/50 transition-colors">
               <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${EVENT_COLORS[ev.type] || 'bg-felt'}"></span>
               <div>
-                <p class="font-medium text-ink">${hourLabel} — ${ev.title}</p>
-                <p class="text-xs text-ink/45">${ev.desc}</p>
+                <p class="font-medium text-ink">${hourLabel} — ${escapeHtml(ev.title)}</p>
+                <p class="text-xs text-ink/45">${escapeHtml(ev.desc)}</p>
               </div>
             </li>
           `;
@@ -312,8 +320,8 @@
                 <li class="flex gap-2.5 rounded-lg border border-line p-2.5">
                   <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full ${EVENT_COLORS[ev.type] || 'bg-felt'}"></span>
                   <div>
-                    <p class="font-medium text-ink">${ev.title}</p>
-                    <p class="text-xs text-ink/45">${ev.desc}</p>
+                    <p class="font-medium text-ink">${escapeHtml(ev.title)}</p>
+                    <p class="text-xs text-ink/45">${escapeHtml(ev.desc)}</p>
                   </div>
                 </li>
               `).join('')}
@@ -356,77 +364,115 @@
 
       const headerElem = document.getElementById('week-header-cols');
       const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-      let headerHtml = `<div class="py-2.5 font-medium text-ink/45">Horaire</div>`;
+      // The "Horaire" column only exists on desktop, on mobile the header is a day picker
+      let headerHtml = `<div class="hidden py-2.5 font-medium text-ink/45 md:block">Horaire</div>`;
 
       weekDays.forEach((wDate, idx) => {
         const iso = formatISO(wDate.getFullYear(), wDate.getMonth(), wDate.getDate());
         const isSelected = (iso === selectedDateISO);
-        const schedule = OPENING_HOURS[wDate.getDay()];
 
         headerHtml += `
-          <div class="py-2 border-l border-line/60 cursor-pointer hover:bg-white/80 transition-colors ${isSelected ? 'bg-felt/10 font-bold text-felt-dark' : ''}" data-iso="${iso}" data-day="${wDate.getDate()}" data-month="${wDate.getMonth()}" data-year="${wDate.getFullYear()}">
+          <div class="py-2 border-l border-line/60 first:border-l-0 md:first:border-l cursor-pointer hover:bg-white/80 transition-colors ${isSelected ? 'bg-felt/10 font-bold text-felt-dark' : ''}" data-iso="${iso}" data-day="${wDate.getDate()}" data-month="${wDate.getMonth()}" data-year="${wDate.getFullYear()}">
             <span class="block text-xs ${isSelected ? 'text-felt-dark font-bold' : 'text-ink font-semibold'}">${dayNames[idx]} ${wDate.getDate()}</span>
-            <span class="text-[10px] ${isSelected ? 'text-felt font-medium' : 'text-ink/40'}">${schedule.label}</span>
+            <span class="hidden text-[10px] md:inline ${isSelected ? 'text-felt font-medium' : 'text-ink/40'}">${getDayLabel(wDate.getDay())}</span>
           </div>
         `;
       });
       headerElem.innerHTML = headerHtml;
 
+      /**
+       * Selects the day of a header cell or a day column.
+       *
+       * @param {HTMLElement} col - Element holding the data-iso, data-day, data-month and data-year attributes.
+       * @returns {void}
+       */
+      const selectDay = col => {
+        currentYear = parseInt(col.getAttribute('data-year'), 10);
+        currentMonth = parseInt(col.getAttribute('data-month'), 10);
+        currentDay = parseInt(col.getAttribute('data-day'), 10);
+        updateDayDetails(col.getAttribute('data-iso'));
+        reserveFromCell(col.getAttribute('data-iso'));
+        renderWeekView();
+      };
+
       headerElem.querySelectorAll('[data-iso]').forEach(col => {
-        col.addEventListener('click', () => {
-          currentYear = parseInt(col.getAttribute('data-year'), 10);
-          currentMonth = parseInt(col.getAttribute('data-month'), 10);
-          currentDay = parseInt(col.getAttribute('data-day'), 10);
-          updateDayDetails(col.getAttribute('data-iso'));
-          reserveFromCell(col.getAttribute('data-iso'));
-          renderWeekView();
-        });
+        col.addEventListener('click', () => selectDay(col));
       });
 
       const rowsElem = document.getElementById('week-grid-rows');
-      rowsElem.innerHTML = '';
+      const range = getGridRange(weekDays);
+      const toPx = minutes => (minutes - range.start) / 60 * HOUR_HEIGHT;
+      const gridHeight = toPx(range.end);
 
-      for (let h = 9; h <= 23; h++) {
-        const row = document.createElement('div');
-        row.className = 'grid grid-cols-8 items-center min-h-[44px]';
+      // Hour lines, shared by every day column
+      let hourLinesHtml = '';
+      for (let m = range.start + 60; m < range.end; m += 60) {
+        hourLinesHtml += `<div class="pointer-events-none absolute inset-x-0 border-t border-line/60" style="top:${toPx(m)}px"></div>`;
+      }
 
-        const hourStr = `${h < 10 ? '0' + h : h}:00`;
-        let rowHtml = `<div class="text-center font-mono text-[11px] text-ink/40 py-2">${hourStr}</div>`;
+      // Time axis
+      let rowsHtml = `<div class="relative" style="height:${gridHeight}px">`;
+      for (let m = range.start; m < range.end; m += 60) {
+        const h = m / 60;
+        rowsHtml += `<div class="absolute inset-x-0 text-center font-mono text-[11px] text-ink/40 py-2" style="top:${toPx(m)}px">${h < 10 ? '0' + h : h}:00</div>`;
+      }
+      rowsHtml += `</div>`;
 
-        weekDays.forEach(wDate => {
-          const iso = formatISO(wDate.getFullYear(), wDate.getMonth(), wDate.getDate());
-          const isSelected = (iso === selectedDateISO);
-          const schedule = OPENING_HOURS[wDate.getDay()];
-          const isOpen = (h >= schedule.start && h < schedule.end);
+      weekDays.forEach(wDate => {
+        const iso = formatISO(wDate.getFullYear(), wDate.getMonth(), wDate.getDate());
+        const isSelected = (iso === selectedDateISO);
+        const slots = getDaySlots(wDate.getDay());
+        const label = getDayLabel(wDate.getDay());
 
-          if (!isOpen) {
-            rowHtml += `
-              <div class="h-full border-l border-line/60 closed-slot py-2 px-1 text-center" title="Salle fermée (${schedule.start}h - ${schedule.end}h)">
-                <span class="opacity-50 text-[10px]">Fermé</span>
-              </div>
-            `;
-          } else {
-            const evs = EVENTS.filter(e => e.date === iso && e.hour === h);
-            let evHtml = '';
-
-            if (evs.length === 1) {
-              const ev = evs[0];
-              evHtml = `<div class="mx-0.5 rounded-sm p-1 text-[10px] truncate shadow-2xs ${EVENT_BADGE_STYLES[ev.type]}" title="${ev.title}">${ev.title}</div>`;
-            } else if (evs.length > 1) {
-              evHtml = `<div class="mx-0.5 rounded-sm p-1 text-[10px] font-semibold shadow-2xs bg-brass/25 border-l-2 border-brass text-ink" title="Plusieurs réservations à cette heure">Réservations multiples</div>`;
-            }
-
-            rowHtml += `
-              <div class="h-full border-l border-line/60 ${isSelected ? 'bg-felt/3' : ''} open-slot p-1 flex items-center">
-                ${evHtml}
+        // Closed periods = the parts of the grid outside the opening slots
+        let closedHtml = '';
+        let cursor = range.start;
+        [...slots, { open: range.end, close: range.end }].forEach(slot => {
+          const open = Math.max(slot.open, range.start);
+          if (open > cursor) {
+            const height = toPx(open) - toPx(cursor);
+            closedHtml += `
+              <div class="absolute inset-x-0 closed-slot" style="top:${toPx(cursor)}px;height:${height}px" title="Salle fermée (${label})">
+                ${height >= 24 ? '<span class="opacity-50 text-[10px]">Fermé</span>' : ''}
               </div>
             `;
           }
+          cursor = Math.max(cursor, Math.min(slot.close, range.end));
         });
 
-        row.innerHTML = rowHtml;
-        rowsElem.appendChild(row);
-      }
+        // Events, side by side when they overlap
+        const evHtml = layoutDayEvents(getRoomEvents().filter(e => e.date === iso)).map(item => {
+          const top = toPx(Math.max(item.start, range.start));
+          const height = Math.max(toPx(Math.min(item.end, range.end)) - top, 18);
+          const ev = item.ev;
+          return `
+            <div class="absolute z-10 overflow-hidden rounded-sm px-1 py-0.5 text-[10px] leading-tight shadow-2xs ${EVENT_BADGE_STYLES[ev.type] || EVENT_BADGE_STYLES.reservation}"
+                 style="top:${top}px;height:${height}px;left:calc(${item.lane * 100 / item.lanes}% + 2px);width:calc(${100 / item.lanes}% - 4px)"
+                 title="${escapeHtml(ev.title)} (${escapeHtml(ev.desc)})">
+              <p class="truncate">${escapeHtml(ev.title)}</p>
+              ${height >= 30 ? `<p class="truncate font-normal opacity-70">${escapeHtml(ev.desc)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // On mobile only the selected day is displayed
+        rowsHtml += `
+          <div class="relative border-l border-line/60 open-slot cursor-pointer ${isSelected ? 'bg-felt/3' : 'hidden md:block'}" style="height:${gridHeight}px"
+               data-iso="${iso}" data-day="${wDate.getDate()}" data-month="${wDate.getMonth()}" data-year="${wDate.getFullYear()}">
+            ${closedHtml}
+            ${hourLinesHtml}
+            ${evHtml}
+          </div>
+        `;
+      });
+
+      rowsElem.innerHTML = rowsHtml;
+
+      rowsElem.querySelectorAll('[data-iso]').forEach(col => {
+        col.addEventListener('click', () => {
+          if (col.getAttribute('data-iso') !== selectedDateISO) selectDay(col);
+        });
+      });
     }
 
     function changeWeek(deltaDays) {
@@ -445,10 +491,16 @@
     document.getElementById('btn-prev-week').addEventListener('click', () => changeWeek(-7));
     document.getElementById('btn-next-week').addEventListener('click', () => changeWeek(7));
     document.getElementById('btn-today-week').addEventListener('click', () => {
-      currentYear = 2026;
-      currentMonth = 8;
-      currentDay = 22;
-      selectedDateISO = '2026-09-22';
+      const today = new Date();
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+      currentDay = today.getDate();
+      selectedDateISO = formatISO(currentYear, currentMonth, currentDay);
+      renderWeekView();
+      updateDayDetails(selectedDateISO);
+    });
+
+    document.addEventListener('room-change', () => {
       renderWeekView();
       updateDayDetails(selectedDateISO);
     });
@@ -457,116 +509,4 @@
     updateDayDetails(selectedDateISO);
 
   </script>
-
-  <!-- MENU & NOTIFICATIONS SCRIPT -->
-  <script>
-    (function () {
-      const DESKTOP_MIN_WIDTH = 1024;
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('menu-overlay');
-      const menuOpenButton = document.getElementById('menu-open');
-      const menuCloseButton = document.getElementById('menu-close');
-      const notificationsToggle = document.getElementById('notifications-toggle');
-      const notificationsPanel = document.getElementById('notifications-panel');
-      const notificationsCount = document.getElementById('notifications-count');
-      const notificationsReadButton = document.getElementById('notifications-read');
-
-      /**
-       * Checks whether the viewport uses the desktop layout.
-       *
-       * @returns {boolean} True when the sidebar is permanently visible.
-       */
-      function isDesktop() {
-        return window.innerWidth >= DESKTOP_MIN_WIDTH;
-      }
-
-      /**
-       * Checks whether the mobile side menu is currently open.
-       *
-       * @returns {boolean} True when the sidebar is slid in on mobile.
-       */
-      function isMenuOpen() {
-        return !sidebar.classList.contains('-translate-x-full');
-      }
-
-      /**
-       * Opens or closes the mobile side menu.
-       *
-       * @param {boolean} isOpen - Whether the menu should be visible.
-       * @returns {void}
-       * Slides the sidebar, toggles the overlay, syncs the ARIA state
-       * and locks page scroll while the menu is open.
-       */
-      function setMenuOpen(isOpen) {
-        sidebar.classList.toggle('-translate-x-full', !isOpen);
-        overlay.classList.toggle('opacity-0', !isOpen);
-        overlay.classList.toggle('pointer-events-none', !isOpen);
-        menuOpenButton.setAttribute('aria-expanded', String(isOpen));
-        document.body.classList.toggle('overflow-hidden', isOpen && !isDesktop());
-
-        if (isOpen) {
-          menuCloseButton.focus();
-        } else if (document.activeElement === menuCloseButton) {
-          menuOpenButton.focus();
-        }
-      }
-
-      /**
-       * Shows or hides the notifications panel.
-       *
-       * @param {boolean} isOpen - Whether the panel should be visible.
-       * @returns {void}
-       */
-      function setNotificationsOpen(isOpen) {
-        notificationsPanel.classList.toggle('hidden', !isOpen);
-        notificationsToggle.setAttribute('aria-expanded', String(isOpen));
-      }
-
-      /**
-       * Marks every notification as read.
-       *
-       * @returns {void}
-       * Hides the unread counter and the unread dots of the list.
-       */
-      function markNotificationsAsRead() {
-        notificationsCount.classList.add('hidden');
-        notificationsPanel.querySelectorAll('.notification-dot').forEach(dot => dot.classList.add('invisible'));
-      }
-
-      menuOpenButton.addEventListener('click', () => setMenuOpen(true));
-      menuCloseButton.addEventListener('click', () => setMenuOpen(false));
-      overlay.addEventListener('click', () => setMenuOpen(false));
-      sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
-
-      notificationsToggle.addEventListener('click', event => {
-        event.stopPropagation();
-        setNotificationsOpen(notificationsPanel.classList.contains('hidden'));
-      });
-      notificationsReadButton.addEventListener('click', markNotificationsAsRead);
-
-      document.addEventListener('click', event => {
-        if (!notificationsPanel.contains(event.target)) {
-          setNotificationsOpen(false);
-        }
-      });
-
-      document.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') {
-          return;
-        }
-        setNotificationsOpen(false);
-        if (!isDesktop() && isMenuOpen()) {
-          setMenuOpen(false);
-        }
-      });
-
-      window.addEventListener('resize', () => {
-        if (isDesktop() && isMenuOpen()) {
-          setMenuOpen(false);
-        }
-      });
-    })();
-  </script>
-
-</body>
-</html>
+{% endblock %}

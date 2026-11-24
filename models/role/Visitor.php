@@ -9,9 +9,6 @@ use models\gateways\AdhesionGateway;
 
 final class Visitor
 {
-    /**
-     * ID of the club whose membership grants access. The application manages only one club for now.
-     */
     private const CLUB_ID = 1;
 
     public static function isVisitor(): bool

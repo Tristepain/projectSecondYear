@@ -1,0 +1,11 @@
+<!-- MOBILE BAR -->
+<div class="sticky top-0 z-20 flex items-center gap-3 bg-felt px-4 py-3 text-paper lg:hidden">
+  <button id="menu-open" type="button" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" class="-ml-2 flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-brass">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+  </button>
+  {% include 'partials/logo.html' with { size: 24 } only %}
+  <span class="min-w-0 truncate font-display text-lg leading-none">Compagnon Billard</span>
+  <div id="mobile-account" class="ml-auto flex shrink-0 items-center gap-1 lg:hidden"></div>
+</div>

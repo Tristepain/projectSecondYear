@@ -1,0 +1,132 @@
+<!-- MENU & NOTIFICATIONS SCRIPT -->
+<script>
+  (function () {
+    const DESKTOP_MIN_WIDTH = 1024;
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('menu-overlay');
+    const menuOpenButton = document.getElementById('menu-open');
+    const menuCloseButton = document.getElementById('menu-close');
+    const notificationsToggle = document.getElementById('notifications-toggle');
+    const notificationsPanel = document.getElementById('notifications-panel');
+    const notificationsCount = document.getElementById('notifications-count');
+    const notificationsReadButton = document.getElementById('notifications-read');
+    const accountFooter = document.getElementById('account-footer');
+    const mobileAccount = document.getElementById('mobile-account');
+    const profileLink = document.getElementById('profile-link');
+    const logoutLink = document.getElementById('logout-link');
+
+    /**
+     * Checks whether the viewport uses the desktop layout.
+     *
+     * @returns {boolean} True when the sidebar is permanently visible.
+     */
+    function isDesktop() {
+      return window.innerWidth >= DESKTOP_MIN_WIDTH;
+    }
+
+    /**
+     * Checks whether the mobile side menu is currently open.
+     *
+     * @returns {boolean} True when the sidebar is slid in on mobile.
+     */
+    function isMenuOpen() {
+      return !sidebar.classList.contains('-translate-x-full');
+    }
+
+    /**
+     * Opens or closes the mobile side menu.
+     *
+     * @param {boolean} isOpen - Whether the menu should be visible.
+     * @returns {void}
+     * Slides the sidebar, toggles the overlay, syncs the ARIA state
+     * and locks page scroll while the menu is open.
+     */
+    function setMenuOpen(isOpen) {
+      sidebar.classList.toggle('-translate-x-full', !isOpen);
+      overlay.classList.toggle('opacity-0', !isOpen);
+      overlay.classList.toggle('pointer-events-none', !isOpen);
+      menuOpenButton.setAttribute('aria-expanded', String(isOpen));
+      document.body.classList.toggle('overflow-hidden', isOpen && !isDesktop());
+
+      if (isOpen) {
+        menuCloseButton.focus();
+      } else if (document.activeElement === menuCloseButton) {
+        menuOpenButton.focus();
+      }
+    }
+
+    /**
+     * Shows or hides the notifications panel.
+     *
+     * @param {boolean} isOpen - Whether the panel should be visible.
+     * @returns {void}
+     */
+    function setNotificationsOpen(isOpen) {
+      notificationsPanel.classList.toggle('hidden', !isOpen);
+      notificationsToggle.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    /**
+     * Marks every notification as read.
+     *
+     * @returns {void}
+     * Hides the unread counter and the unread dots of the list.
+     */
+    function markNotificationsAsRead() {
+      notificationsCount.classList.add('hidden');
+      notificationsPanel.querySelectorAll('.notification-dot').forEach(dot => dot.classList.add('invisible'));
+    }
+
+    /**
+     * Places the profile and notification controls for the current layout.
+     *
+     * @returns {void}
+     * On mobile they sit at the top right of the bar, the profile button being the rightmost one;
+     * on desktop they go back to the sidebar footer, before the logout button.
+     */
+    function placeAccountControls() {
+      if (isDesktop()) {
+        accountFooter.prepend(notificationsPanel);
+        logoutLink.before(profileLink, notificationsToggle);
+      } else {
+        mobileAccount.append(notificationsPanel, notificationsToggle, profileLink);
+      }
+    }
+
+    menuOpenButton.addEventListener('click', () => setMenuOpen(true));
+    menuCloseButton.addEventListener('click', () => setMenuOpen(false));
+    overlay.addEventListener('click', () => setMenuOpen(false));
+    sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
+
+    notificationsToggle.addEventListener('click', event => {
+      event.stopPropagation();
+      setNotificationsOpen(notificationsPanel.classList.contains('hidden'));
+    });
+    notificationsReadButton.addEventListener('click', markNotificationsAsRead);
+
+    document.addEventListener('click', event => {
+      if (!notificationsPanel.contains(event.target)) {
+        setNotificationsOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') {
+        return;
+      }
+      setNotificationsOpen(false);
+      if (!isDesktop() && isMenuOpen()) {
+        setMenuOpen(false);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      placeAccountControls();
+      if (isDesktop() && isMenuOpen()) {
+        setMenuOpen(false);
+      }
+    });
+
+    placeAccountControls();
+  })();
+</script>

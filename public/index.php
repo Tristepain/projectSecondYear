@@ -31,9 +31,21 @@ try {
     $frontController = new FrontController();
 
 } catch(\Throwable $e) {
-    http_response_code(500);
-    error_log(sprintf('%s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
-    $errors = ["Internal server error"];
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+
+    error_log(sprintf(
+        '%s: %s in %s:%d',
+        $e::class,
+        $e->getMessage(),
+        $e->getFile(),
+        $e->getLine()
+    ));
+
+    $statusCode = http_response_code();
+    $message = "Internal server error";
+    $basePath = $basePath ?? '';
     require $rootPath . '/views/error.php';
     exit;
 }

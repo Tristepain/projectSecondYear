@@ -9,7 +9,11 @@ use models\gateways\AccountGateway;
 use models\gateways\AdhesionGateway;
 use models\gateways\ReservationGateway;
 use models\gateways\PoolTableGateway;
+use models\gateways\PointGateway;
+use models\gateways\ScheduleGateway;
 use models\gateways\GeneralAssemblyGateway;
+use models\gateways\RoomGateway;
+use models\objects\Room;
 use DateTimeImmutable;
 
 final class User
@@ -158,15 +162,39 @@ final class User
     }
 
     /**
-     * Get all the general assemblies of the club.
+     * Get the general assemblies that have not started yet.
      *
-     * @return array The general assemblies, the most recent first.
+     * @return array The upcoming general assemblies with their `room_id`, the soonest first.
      */
-    public function getGeneralAssemblies(): array
+    public function getUpcomingGeneralAssemblies(): array
     {
         $g = new GeneralAssemblyGateway();
 
-        return $g->findAll();
+        return $g->findUpcoming();
+    }
+
+    // Rooms
+
+    /**
+     * Get the rooms of the club.
+     *
+     * @return Room[] The rooms of the club, sorted by name.
+     */
+    public function getRooms(): array
+    {
+        $gateway = new RoomGateway();
+
+        return array_map(
+            fn(array $row): Room => new Room([
+                'id'         => (int) $row['room_id'],
+                'name'       => (string) $row['name'],
+                'street'     => (string) ($row['street'] ?? ''),
+                'city'       => (string) ($row['city'] ?? ''),
+                'postalCode' => (string) ($row['postal_code'] ?? ''),
+                'clubId'     => (int) $row['club_id'],
+            ]),
+            $gateway->findByClub(self::CLUB_ID)
+        );
     }
 
     // Tournament
@@ -174,7 +202,7 @@ final class User
     /**
      * Get the tournaments that have not started yet.
      *
-     * @return array The upcoming tournaments, the soonest first.
+     * @return array The upcoming tournaments, one row per room they use (`room_id`), the soonest first.
      */
     public function getTournaments(): array
     {
@@ -314,7 +342,7 @@ final class User
     /**
      * Get all reservations to display on the calendar.
      *
-     * @return array The reservations, enriched with table and account data.
+     * @return array The reservations, enriched with room, table and account data.
      */
     public function getCalendarReservations(): array
     {
@@ -324,15 +352,39 @@ final class User
     }
 
     /**
-     * Get all the pool tables of the club.
+     * Get the pool tables of every room.
      *
-     * @return array The pool tables.
+     * @return array The pool tables with their `room_id`, sorted by room then by number.
      */
     public function getTables(): array
     {
         $tableGateway = new PoolTableGateway();
 
-        return $tableGateway->findAll();
+        return $tableGateway->findAllByRoom();
+    }
+
+    /**
+     * Get the outline points of every room.
+     *
+     * @return array The points with their `room_id`, sorted by room then by number.
+     */
+    public function getPoints(): array
+    {
+        $pointGateway = new PointGateway();
+
+        return $pointGateway->findAllByRoom();
+    }
+
+    /**
+     * Get the weekly opening hours of every room.
+     *
+     * @return array The schedules with their `room_id`, sorted by room, day then opening time.
+     */
+    public function getSchedules(): array
+    {
+        $scheduleGateway = new ScheduleGateway();
+
+        return $scheduleGateway->findAllByRoom();
     }
 
     /**
@@ -345,7 +397,7 @@ final class User
      *
      * @return int The identifier of the created reservation.
      *
-     * @throws \Exception When the reservation overlaps an existing one.
+     * @throws \DomainException 409 when the reservation overlaps an existing one.
      */
     public function makeReservation(\DateTimeImmutable $startDate, int $duration, int $poolTableId, int $accountId): int
     {
@@ -353,7 +405,7 @@ final class User
 
         // Une table ne peut être réservée que si aucun créneau ne chevauche celui demandé.
         if (count($reservationGateway->findOverlapping($poolTableId, $startDate, $duration)) > 0) {
-            throw new \Exception('Ce créneau est déjà réservé sur cette table.');
+            throw new \DomainException('Ce créneau est déjà réservé sur cette table.', 409);
         }
 
         return $reservationGateway->insert($startDate, $duration, false, $poolTableId, $accountId);
