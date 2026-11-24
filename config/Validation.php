@@ -140,13 +140,13 @@ class Validation
     {
         global $errors;
 
-        foreach($paramsA as $key => $value)
+        foreach($paramsA as $value)
         {
-            $errors = self::validate_update_var($value, $errors);
+            $errors = self::validate_update_var($value);
         }
 
-        $errors = self::validate_update_password($password, $errors);
-        $errors = self::validate_update_email($email, $errors);
+        $errors = self::validate_update_password($password);
+        $errors = self::validate_update_email($email);
 
         if (!empty($errors)) {
             throw new Exception(implode(', ', $errors));
