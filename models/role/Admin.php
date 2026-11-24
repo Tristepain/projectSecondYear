@@ -38,9 +38,15 @@ final class Admin
      */
     public function getMembers(): array
     {
-        $gateway = new AccountGateway();
+        $accountGateway = new AccountGateway();
+        $adhesionGateway = new AdhesionGateway();
 
-        $accounts = $gateway->findAllWithMembership(self::CLUB_ID);
+        $adhesions = array_column($adhesionGateway->findAllByClub(self::CLUB_ID), null, 'account_id');
+
+        $accounts = array_map(
+            fn(array $account): array => self::withMembership($account, $adhesions[$account['account_id']] ?? null),
+            $accountGateway->findAll()
+        );
 
         $newAdherents = self::filterByMembershipState($accounts, 'pending');
         $adherents = self::filterByMembershipState($accounts, 'validated');
@@ -59,7 +65,7 @@ final class Admin
      *
      * @param int $id The ID of the account.
      *
-     * @return ?array The account row with its club `is_admin` and `is_tournament` rights,
+     * @return ?array The account row with its club `membership_state`, `is_admin` and `is_tournament`,
      *                or `null` if no account has this ID.
      */
     public function getMemberById(int $id): ?array
@@ -73,9 +79,23 @@ final class Admin
         }
 
         $adhesionGateway = new AdhesionGateway();
-        $adhesion = $adhesionGateway->findByAccount($id, self::CLUB_ID);
 
-        return $account + [
+        return self::withMembership($account, $adhesionGateway->findByAccount($id, self::CLUB_ID));
+    }
+
+    /**
+     * Add to an account row the membership data of the club, read from its adhesion row.
+     *
+     * @param array $account The account row.
+     * @param ?array $adhesion The adhesion row of the account in the club, or `null` if it has none.
+     *
+     * @return array The account row with `membership_state` (`null` without adhesion), `is_admin` and `is_tournament`.
+     */
+    private static function withMembership(array $account, ?array $adhesion): array
+    {
+        return [
+            ...$account,
+            'membership_state' => $adhesion['state'] ?? null,
             'is_admin' => (bool) ($adhesion['is_admin'] ?? false),
             'is_tournament' => (bool) ($adhesion['is_tournament'] ?? false),
         ];

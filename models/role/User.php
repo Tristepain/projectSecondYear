@@ -14,9 +14,6 @@ use DateTimeImmutable;
 
 final class User
 {
-    /**
-     * ID of the club whose membership rights are read. The application manages only one club for now.
-     */
     private const CLUB_ID = 1;
 
     public static function isUser(): bool
@@ -62,10 +59,10 @@ final class User
 
         if ($isEmail) {
             $accountGateway = new AccountGateway();
-            $account = $accountGateway->findById($accountId);
+            $account = $accountGateway->findById($accountId)[0] ?? null;
 
-            if ($account !== null && $account['isEmail']) {
-                sendEmail($account['email'], $description, $date);
+            if ($account !== null && $account['is_email']) {
+                sendEmail($account['email'], 'Nouvelle notification', $description, $date);
             }
         }
     }

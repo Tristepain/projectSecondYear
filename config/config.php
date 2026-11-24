@@ -53,6 +53,8 @@ $dbPort = getEnvValue('DB_PORT');
 $dbName = getEnvValue('DB_NAME');
 $dbUser = getEnvValue('DB_USER');
 $dbPassword = getEnvValue('DB_PASSWORD');
-$smtpHost = getEnvValue('SMTP_HOST');
-$smtpUser = getEnvValue('SMTP_USER');
-$smtpPassword = getEnvValue('SMTP_PASSWORD');
+
+// SMTP
+$smtpHost = getEnvValue('SMTP_HOST', false);
+$smtpUser = getEnvValue('SMTP_USER', false);
+$smtpPassword = getEnvValue('SMTP_PASSWORD', false);

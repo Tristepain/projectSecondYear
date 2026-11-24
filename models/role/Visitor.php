@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace models\role;
 
 use models\gateways\AccountGateway;
+use models\gateways\AdhesionGateway;
 
 final class Visitor
 {
@@ -30,16 +31,21 @@ final class Visitor
     {
         $accountGateway = new AccountGateway();
 
-        $account = $accountGateway->findCredentialsByEmail($email, self::CLUB_ID);
+        $account = $accountGateway->findByEmail($email)[0] ?? null;
 
         if ($account === null || !password_verify($password, $account['password_hash'])) {
             return false;
         }
 
-        $isAdmin = (bool) $account['is_admin'];
+        // The rights live on the membership of the club, not on the account
+        $adhesionGateway = new AdhesionGateway();
+        $adhesion = $adhesionGateway->findByAccount((int) $account['account_id'], self::CLUB_ID);
+
+        $isAdmin = (bool) ($adhesion['is_admin'] ?? false);
+        $membershipState = $adhesion['state'] ?? null;
 
         // Administrators skip the membership check so the club can never be locked out of its back office.
-        if (!$isAdmin && $account['membership_state'] !== 'validated') {
+        if (!$isAdmin && $membershipState !== 'validated') {
             return false;
         }
 
